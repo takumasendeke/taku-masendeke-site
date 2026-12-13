@@ -9,7 +9,7 @@
   "currentFocus": [
     "RF engineering & link budgets",
     "Directional antenna & signal systems",
-    "Digital hardware design (Verilog / FPGA)",
+    "Digital hardware design — Verilog, FPGA, RISC-V",
     "Signal processing in MATLAB"
   ],
   "contact": {
@@ -20,32 +20,36 @@
   "cvUrl": "",
   "infobox": [
     {
-      "label": "Born",
-      "value": "TODO: POPULATE_USER_DATA (date, city)"
+      "label": "Full name",
+      "value": "Takudzwa Antony Masendeke"
     },
     {
-      "label": "Residence",
+      "label": "Discipline",
+      "value": "RF Engineering · Digital Hardware"
+    },
+    {
+      "label": "Base",
       "value": "Cape Town, South Africa"
     },
     {
-      "label": "Field",
-      "value": "RF Engineering · Digital Hardware"
+      "label": "Born",
+      "value": "TODO: POPULATE_USER_DATA (date, city)"
     },
     {
       "label": "Education",
       "value": "TODO: POPULATE_USER_DATA (degree, university, year)"
     },
     {
-      "label": "Known for",
-      "value": "Hygiene Hero"
-    },
-    {
-      "label": "Sports",
+      "label": "Athletics",
       "value": "TODO: POPULATE_USER_DATA"
     },
     {
       "label": "Worldview",
-      "value": "Atheism · Anti-natalism"
+      "value": "Atheist · Anti-natalist"
+    },
+    {
+      "label": "Known for",
+      "value": "Hygiene Hero"
     }
   ],
   "skills": [
@@ -74,8 +78,8 @@
     },
     {
       "id": "vlsi",
-      "title": "Digital Hardware / VLSI",
-      "summary": "RTL to bitstream.",
+      "title": "Digital Hardware & VLSI",
+      "summary": "RTL to bitstream, RTL to GDSII.",
       "items": [
         {
           "name": "Verilog HDL",
@@ -88,6 +92,10 @@
         {
           "name": "Timing",
           "detail": "Static timing analysis, clock-domain crossing"
+        },
+        {
+          "name": "RISC-V physical design",
+          "detail": "Synthesis, floorplan, place & route, CTS, signoff — TODO: POPULATE_USER_DATA (flow, e.g. OpenLane / OpenROAD, PDK)"
         }
       ]
     },

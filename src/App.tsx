@@ -1,77 +1,108 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useCallback, useEffect, useState } from 'react'
-import { Dock } from './components/Dock'
-import { SearchPalette } from './components/SearchPalette'
+import { MenuDrawer } from './components/MenuDrawer'
+import { SearchOverlay } from './components/SearchOverlay'
 import { TopBar } from './components/TopBar'
-import { VaultDialog } from './components/VaultDialog'
-import { type View, useHashRoute } from './lib/useHashRoute'
+import { VaultModal } from './components/VaultModal'
+import { LenisProvider, scrollToId, useLenis } from './lib/lenis'
+import { lux } from './lib/motion'
+import { type Mode, useHashRoute } from './lib/useHashRoute'
 import { isVaultUnlocked, lockVault } from './lib/vault'
-import { Archive } from './views/Archive'
-import { Engineering } from './views/Engineering'
-import { Overview } from './views/Overview'
-import { Stream } from './views/Stream'
-import { Worldview } from './views/Worldview'
+import { Archive } from './sections/Archive'
+import { Calibre } from './sections/Calibre'
+import { Footer } from './sections/Footer'
+import { Hero } from './sections/Hero'
+import { Stream } from './sections/Stream'
+import { Worldview } from './sections/Worldview'
 
-export default function App() {
-  const { view, anchor, go } = useHashRoute()
-  const [searchOpen, setSearchOpen] = useState(false)
-  const [vaultOpen, setVaultOpen] = useState(false)
+function Site() {
+  const lenis = useLenis()
+  const { mode, anchor, go } = useHashRoute()
+  const [menu, setMenu] = useState(false)
+  const [search, setSearch] = useState(false)
+  const [vault, setVault] = useState(false)
   const [unlocked, setUnlocked] = useState(isVaultUnlocked)
 
-  // ⌘K / Ctrl+K opens search from anywhere.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault()
-        setSearchOpen((o) => !o)
+        setSearch((s) => !s)
       }
     }
     addEventListener('keydown', onKey)
     return () => removeEventListener('keydown', onKey)
   }, [])
 
-  // New view → top of page; then scroll to an in-page anchor if one was requested.
+  // Switching mode starts at the top of the new chapter.
   useEffect(() => {
-    window.scrollTo({ top: 0 })
-  }, [view])
+    lenis?.scrollTo(0, { immediate: true, force: true })
+    if (!lenis) window.scrollTo(0, 0)
+  }, [mode, lenis])
+
+  // Deep links scroll once the page (and any mode transition) has settled.
+  // The target may not exist yet while the previous mode is still fading out, so wait for it.
   useEffect(() => {
     if (!anchor) return
-    const t = setTimeout(() => document.getElementById(anchor)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 450)
+    let tries = 0
+    let t = window.setTimeout(function attempt() {
+      if (document.getElementById(anchor)) {
+        t = window.setTimeout(() => scrollToId(lenis, anchor), 250)
+      } else if (++tries < 40) t = window.setTimeout(attempt, 100)
+    }, 200)
     return () => clearTimeout(t)
-  }, [view, anchor])
+  }, [mode, anchor, lenis])
 
-  const navigate = useCallback((v: View, a?: string) => go(v, a), [go])
+  const navigate = useCallback((m: Mode, a?: string) => {
+    if (m === mode && !a) {
+      go(m)
+      lenis?.scrollTo(0, { duration: 1.6 })
+      return
+    }
+    go(m, a)
+  }, [go, mode, lenis])
 
   const onVault = () => {
     if (unlocked) {
       lockVault()
       setUnlocked(false)
-    } else setVaultOpen(true)
+    } else setVault(true)
   }
 
   return (
-    <div className="min-h-[100dvh] bg-obsidian text-ink">
-      <TopBar view={view} onNavigate={navigate} onSearch={() => setSearchOpen(true)} />
+    <>
+      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[90] focus:bg-ivory focus:px-4 focus:py-2 focus:text-obsidian">
+        Skip to content
+      </a>
+      <TopBar mode={mode} onMode={(m) => navigate(m)} onMenu={() => setMenu(true)} onSearch={() => setSearch(true)} onVault={onVault} unlocked={unlocked} />
 
       <AnimatePresence mode="wait">
-        <motion.main
-          key={view}
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -8 }}
-          transition={{ duration: 0.35, ease: [0.28, 0.11, 0.32, 1] }}
-        >
-          {view === 'overview' && <Overview go={navigate} />}
-          {view === 'stream' && <Stream unlocked={unlocked} anchor={anchor} />}
-          {view === 'engineering' && <Engineering anchor={anchor} />}
-          {view === 'archive' && <Archive />}
-          {view === 'worldview' && <Worldview />}
+        <motion.main key={mode} id="main" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={lux(0.7)}>
+          {mode === 'engineer' ? (
+            <>
+              <Hero />
+              <Calibre anchor={anchor} />
+              <Archive anchor={anchor} />
+              <Stream unlocked={unlocked} anchor={anchor} />
+            </>
+          ) : (
+            <Worldview />
+          )}
+          <Footer onNavigate={navigate} />
         </motion.main>
       </AnimatePresence>
 
-      <Dock view={view} onNavigate={(v) => navigate(v)} onSearch={() => setSearchOpen(true)} onVault={onVault} unlocked={unlocked} />
-      <SearchPalette open={searchOpen} onClose={() => setSearchOpen(false)} onSelect={navigate} unlocked={unlocked} />
-      <VaultDialog open={vaultOpen} onClose={() => setVaultOpen(false)} onUnlocked={() => setUnlocked(true)} />
-    </div>
+      <MenuDrawer open={menu} onClose={() => setMenu(false)} mode={mode} onNavigate={navigate} />
+      <SearchOverlay open={search} onClose={() => setSearch(false)} onSelect={navigate} unlocked={unlocked} />
+      <VaultModal open={vault} onClose={() => setVault(false)} onUnlocked={() => setUnlocked(true)} />
+    </>
+  )
+}
+
+export default function App() {
+  return (
+    <LenisProvider>
+      <Site />
+    </LenisProvider>
   )
 }

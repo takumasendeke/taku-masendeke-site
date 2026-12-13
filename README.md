@@ -1,60 +1,43 @@
-# Takudzwa Antony Masendeke — Personal Hub & Archive
+# Takudzwa Antony Masendeke — Engineering Monograph & Personal Archive
 
-Vite + React 19 + TypeScript + Tailwind CSS v4. Deploys to GitHub Pages.
-
-## Run
+Vite · React 19 · TypeScript · Tailwind CSS v4 · motion · Lenis · fuse.js. Deploys to GitHub Pages.
 
 ```bash
 npm install
 npm run dev      # http://localhost:5173
-npm run build    # type-check + production build to dist/
+npm run build    # type-check + production build → dist/
 ```
 
 ## Editing content
 
-All content lives in `src/data/*.json`. No component changes needed.
+Everything lives in `src/data/*.json`. No component changes needed.
 
 | File | Holds |
 | --- | --- |
-| `profile.json` | Bio, infobox, contact, skills table, CV link, training benchmarks + session dates (heatmap), vault hash |
-| `wiki.json` | Archive chapters, athletics table, glossary for inline wiki links |
-| `projects.json` | Hygiene Hero showcase + portfolio projects |
-| `stream.json` | Photos / training / lab / life entries (`private: true` hides behind the vault) |
-| `philosophy.json` | Worldview essays and principles |
+| `profile.json` | Dossier infobox, bio, disciplines, CV link, training records + session dates, vault hash |
+| `wiki.json` | Archive chapters I–IV, athletics ledger, footnote glossary (optional `image` per note) |
+| `projects.json` | Calibre 01 (Hygiene Hero: stages, technical breakdown, pipeline) + monograph works |
+| `stream.json` | Plates (`aspect`: `"4:5"` or `"16:9"`; `private: true` hides behind the vault) |
+| `philosophy.json` | Worldview essays and Personal Philosophy principles |
 
-- Any value containing `TODO: POPULATE_USER_DATA` renders as a small **To add** tag on the site.
-- `training.sessions` in `profile.json` is **sample data** so the heatmap renders. Replace it.
-- Inline wiki links: write `[[glossary-id|Display text]]` in chapter text or the summary.
-- Photos: drop files in `public/media/` and set `"image": "media/your-file.jpg"`.
-- CV: put the PDF in `public/` and set `"cvUrl": "cv.pdf"`.
+- `TODO: POPULATE_USER_DATA` shows on the site as a small gold **to add** mark.
+- `training.sessions` is **sample data** so the telemetry grid renders. Replace it with real dates.
+- Every project `github` field is empty; dossiers say "Repository link to follow" until filled.
+- Photos go in `public/media/`, referenced as `"image": "media/file.jpg"`. CV: `public/cv.pdf` + `"cvUrl": "cv.pdf"`.
+- Footnotes: write `[[glossary-id|Display text]]` in chapter text or the summary.
 
-## Private vault
+## Vault
 
-The lock in the dock asks for a passphrase. Its SHA-256 is compared against
-`profile.json → vault.passphraseSha256`. The default passphrase is **`change-me`**. Set your own:
+Default passphrase: **`change-me`**. Set your own:
 
 ```bash
 printf 'your passphrase' | sha256sum
 ```
 
-**This is a privacy curtain, not security.** GitHub Pages is static, so private entries ship in the
-public JavaScript bundle and anyone can read them in the page source. Don't put anything sensitive in
-`stream.json`.
+Put the hash in `profile.json → vault.passphraseSha256`. **This is a privacy curtain, not security**:
+a static site ships private entries in its public JavaScript. Keep anything sensitive out of `stream.json`.
 
 ## Deploying
 
-1. Push to a GitHub repo on `main`.
-2. Repo **Settings → Pages → Source: GitHub Actions**.
-3. `.github/workflows/deploy.yml` builds with `BASE_PATH=/<repo-name>/`. For a `<user>.github.io`
-   repo, change that to `/`.
-
-Routing is hash-based (`#/stream`, `#/engineering/hygiene-hero`), so deep links work on Pages.
-
-## Libraries
-
-- `motion`: scroll-linked hero, springs (`stiffness 380, damping 30`), `layoutId` transitions
-- `vaul`: swipe-to-dismiss sheets (stream lightbox, project details)
-- `fuse.js`: ⌘K search across every data file
-- `@glinui/ui`: the `useLiquidGlass` SVG-refraction hook (Chromium; frosted fallback elsewhere).
-  Imported through a Vite alias straight to the hook, because the package's barrel isn't tree-shakeable.
-- `lucide-react`: icons at 1.5px stroke
+Push to `main`, then set **Settings → Pages → Source: GitHub Actions**. The workflow builds with
+`BASE_PATH=/<repo-name>/` (use `/` for a `<user>.github.io` repo). Hash routing means deep links work on Pages.

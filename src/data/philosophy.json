@@ -4,7 +4,7 @@
   "essays": [
     {
       "id": "atheism",
-      "title": "Atheism & Epistemology",
+      "title": "Atheism & Rational Inquiry",
       "kicker": "On belief",
       "thesis": "Belief should be proportioned to evidence. Absent good evidence for a god, the reasonable position is not to believe in one.",
       "sections": [
@@ -85,20 +85,21 @@
   ],
   "principles": [
     {
-      "title": "Live intentionally",
-      "body": "Off social media by choice. Attention is finite; spend it on work, people and craft that compound."
+      "title": "Off social media",
+      "body": "By choice. Attention is finite; spend it on work, people and craft that compound."
     },
     {
-      "title": "Autonomy",
-      "body": "TODO: POPULATE_USER_DATA — what autonomy means in practice for you."
+      "title": "Systems thinking",
+      "body": "Treat a life like a system: inputs, feedback loops, failure modes. TODO: POPULATE_USER_DATA — how you apply this."
     },
     {
-      "title": "Physical optimisation",
+      "title": "Physical discipline",
       "body": "Train consistently. Strength, conditioning, sleep and nutrition are the substrate everything else runs on."
     },
     {
-      "title": "Mental optimisation",
-      "body": "TODO: POPULATE_USER_DATA — reading, deep work, reflection practices."
+      "title": "Intentionality",
+      "body": "TODO: POPULATE_USER_DATA — decide deliberately what deserves time, and say no to the rest."
     }
-  ]
+  ],
+  "principlesTitle": "Personal Philosophy"
 }

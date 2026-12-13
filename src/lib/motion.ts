@@ -1,3 +1,7 @@
-/** Shared spring — the house physics for every transition. */
-export const spring = { type: 'spring', stiffness: 380, damping: 30 } as const
-export const softSpring = { type: 'spring', stiffness: 220, damping: 32 } as const
+/** House easing — slow out, precise settle. */
+export const LUX = [0.16, 1, 0.3, 1] as const
+export const lux = (duration = 1.2, delay = 0) => ({ duration, delay, ease: LUX })
+
+const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII']
+export const roman = (n: number) => ROMAN[n - 1] ?? String(n)
+export const pad = (n: number) => String(n).padStart(2, '0')

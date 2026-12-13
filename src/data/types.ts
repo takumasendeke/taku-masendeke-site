@@ -79,6 +79,8 @@ export interface GlossaryTerm {
   kind: 'School' | 'Team' | 'Concept' | 'Person' | 'Place'
   summary: string
   link?: string
+  /** Optional image under public/ shown in the footnote card. */
+  image?: string
 }
 
 export interface Wiki {
@@ -91,7 +93,7 @@ export interface Wiki {
 }
 
 // ---------- projects.json ----------
-export type ProjectCategory = 'RF' | 'FPGA' | 'Signal Processing' | 'Embedded' | 'Software'
+export type ProjectCategory = 'RF' | 'FPGA' | 'Physical Design' | 'Signal Processing' | 'Embedded'
 
 export interface Project {
   id: string
@@ -115,8 +117,18 @@ export interface FlagshipStage {
   duration: number
 }
 
+export interface BreakdownTab {
+  id: string
+  label: string
+  title: string
+  body: string
+  specs: InfoboxRow[]
+}
+
 export interface Flagship {
   id: string
+  calibre: string
+  breakdown: BreakdownTab[]
   name: string
   tagline: string
   problem: string
@@ -136,7 +148,7 @@ export interface Projects {
 }
 
 // ---------- stream.json ----------
-export type StreamCategory = 'Photography' | 'Training & Physique' | 'Hardware & Lab' | 'Life'
+export type StreamCategory = 'Photography' | 'Training & Physique' | 'RF & Lab' | 'Life'
 
 export interface StreamEntry {
   id: string
@@ -146,7 +158,8 @@ export interface StreamEntry {
   location?: string
   /** Path under public/ (e.g. "media/cape-point.jpg") or absolute URL. Empty → generated plate. */
   image?: string
-  aspect: '4:5' | '1:1' | '3:2' | '9:16'
+  /** Portrait plate or landscape plate. */
+  aspect: '4:5' | '16:9'
   gear?: string
   caption: string
   metrics?: InfoboxRow[]
@@ -172,5 +185,6 @@ export interface Philosophy {
   _todo?: string
   intro: string
   essays: Essay[]
+  principlesTitle: string
   principles: { title: string; body: string }[]
 }
