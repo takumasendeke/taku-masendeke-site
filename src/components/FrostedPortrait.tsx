@@ -167,7 +167,7 @@ export function FrostedPortrait({ src, alt, frostRef, className = '' }: { src: s
 
     // The clear window follows the pointer while it moves over the cover. When the pointer
     // rests (or leaves, or a touch ends) the window closes and the glass frosts over entirely.
-    const EYES = { x: 0.505, y: 0.514 } // in the photo, used to keep the face in frame
+    const EYES = { x: 0.497, y: 0.43 } // in the photo, used to keep the face in frame
     const target = { x: 0.5, y: 0.45 }
     const pos = { ...target }
     let lastMove = -1e9

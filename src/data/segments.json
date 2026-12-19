@@ -1,5 +1,5 @@
 {
-  "_todo": "Each part of the site shows `image` (a path under public/). Leave it empty and the site shows a placeholder asking for a photograph. Keep images at least 1200px on the long side.",
+  "_todo": "Each part of the site shows `image` (a path under public/). Leave it empty and the site shows a placeholder asking for a photograph. Keep images at least 1200px on the long side. Optional `imagePosition` (CSS object-position, e.g. \"68% 50%\") keeps the subject in frame when the image is cropped.",
   "segments": [
     {
       "id": "career",
@@ -26,8 +26,8 @@
       "title": "Life story",
       "kicker": "The archive",
       "summary": "From pre-school to university, chapter by chapter.",
-      "image": "",
-      "imageAlt": "",
+      "image": "media/sections/story.jpg",
+      "imageAlt": "Taku as a toddler, from an old print photograph",
       "mode": "engineer",
       "anchor": "archive"
     },
@@ -36,19 +36,21 @@
       "title": "Stream",
       "kicker": "Photographs & life",
       "summary": "Photographs, bench work and everyday life, in the order they happened.",
-      "image": "",
-      "imageAlt": "",
+      "image": "media/sections/stream.jpg",
+      "imageAlt": "Taku on a lawn below a mountain under low cloud",
       "mode": "engineer",
-      "anchor": "stream"
+      "anchor": "stream",
+      "imagePosition": "68% 50%"
     },
     {
       "id": "worldview",
       "title": "Worldview",
       "kicker": "Essays",
       "summary": "How I think about belief, existence and how to live.",
-      "image": "",
-      "imageAlt": "",
-      "mode": "worldview"
+      "image": "media/sections/worldview.jpg",
+      "imageAlt": "Two figures, one of them Taku, silhouetted on a granite outcrop against a clear sky",
+      "mode": "worldview",
+      "imagePosition": "50% 62%"
     }
   ]
 }

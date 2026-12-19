@@ -166,6 +166,8 @@ export interface Segment {
   /** Path under public/, e.g. "media/sections/career.jpg". Empty → placeholder. */
   image: string
   imageAlt: string
+  /** CSS object-position for the crop, e.g. "68% 50%". */
+  imagePosition?: string
   mode: 'engineer' | 'worldview'
   anchor?: string
 }
