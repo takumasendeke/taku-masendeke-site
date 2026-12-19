@@ -19,10 +19,8 @@ interface Doc {
 const clean = (s: string) => s.replaceAll('TODO: POPULATE_USER_DATA', '').replace(/\s+/g, ' ').trim()
 
 function buildDocs(unlocked: boolean): Doc[] {
-  const f = projects.flagship
   return [
     { id: 'profile', title: profile.name, kind: 'Profile', text: `${profile.title} ${profile.location} ${profile.bio}`, mode: 'engineer' as Mode },
-    { id: f.id, title: f.name, kind: `Calibre ${f.calibre}`, text: `${f.tagline} ${f.problem} ${f.solution} ${f.breakdown.map((b) => b.body).join(' ')}`, mode: 'engineer' as Mode, anchor: 'calibre' },
     ...projects.projects.map((p) => ({ id: `p-${p.id}`, title: p.title, kind: p.category, text: `${p.summary} ${p.tags.join(' ')}`, mode: 'engineer' as Mode, anchor: `project-${p.id}` })),
     ...profile.skills.map((s) => ({ id: `s-${s.id}`, title: s.title, kind: 'Discipline', text: s.items.map((i) => `${i.name} ${i.detail}`).join(' '), mode: 'engineer' as Mode, anchor: 'disciplines' })),
     ...wiki.chapters.map((c) => ({ id: `c-${c.id}`, title: c.title, kind: 'Archive', text: stripWiki(`${c.lede} ${c.body.join(' ')}`), mode: 'engineer' as Mode, anchor: c.id })),

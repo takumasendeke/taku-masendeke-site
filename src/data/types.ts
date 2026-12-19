@@ -93,7 +93,7 @@ export interface Wiki {
 }
 
 // ---------- projects.json ----------
-export type ProjectCategory = 'RF' | 'Signal Processing' | 'Embedded'
+export type ProjectCategory = 'RF'
 
 export interface Project {
   id: string
@@ -109,41 +109,8 @@ export interface Project {
   github?: string
 }
 
-export interface FlagshipStage {
-  id: string
-  label: string
-  caption: string
-  /** Seconds the demo dwells on this stage. */
-  duration: number
-}
-
-export interface BreakdownTab {
-  id: string
-  label: string
-  title: string
-  body: string
-  specs: InfoboxRow[]
-}
-
-export interface Flagship {
-  id: string
-  calibre: string
-  breakdown: BreakdownTab[]
-  name: string
-  tagline: string
-  problem: string
-  solution: string
-  impact: string[]
-  architecture: { layer: string; components: string[] }[]
-  pipeline: { step: string; detail: string }[]
-  stages: FlagshipStage[]
-  specs: InfoboxRow[]
-  github?: string
-}
-
 export interface Projects {
   _todo?: string
-  flagship: Flagship
   projects: Project[]
 }
 

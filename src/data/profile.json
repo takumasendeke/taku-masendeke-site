@@ -8,8 +8,7 @@
   "bio": "RF engineer based in Cape Town working across directional antennas and signal chains. TODO: POPULATE_USER_DATA — expand with a two-to-three sentence professional summary.",
   "currentFocus": [
     "RF engineering & link budgets",
-    "Directional antenna & signal systems",
-    "Signal processing in MATLAB"
+    "Directional antenna & signal systems"
   ],
   "contact": {
     "email": "",
@@ -45,10 +44,6 @@
     {
       "label": "Worldview",
       "value": "Atheist · Anti-natalist"
-    },
-    {
-      "label": "Known for",
-      "value": "Hygiene Hero"
     }
   ],
   "skills": [
@@ -72,44 +67,6 @@
         {
           "name": "Simulation",
           "detail": "TODO: POPULATE_USER_DATA (e.g. CST, HFSS, Sonnet, openEMS)"
-        }
-      ]
-    },
-    {
-      "id": "embedded",
-      "title": "Embedded Systems",
-      "summary": "Sensors, microcontrollers and firmware.",
-      "items": [
-        {
-          "name": "Microcontrollers",
-          "detail": "TODO: POPULATE_USER_DATA (e.g. ESP32, STM32, AVR)"
-        },
-        {
-          "name": "Sensing",
-          "detail": "Proximity, flow and IR sensing; debouncing and filtering"
-        },
-        {
-          "name": "Firmware",
-          "detail": "C/C++, interrupt-driven state machines, low-power modes"
-        }
-      ]
-    },
-    {
-      "id": "dsp",
-      "title": "Signal Processing",
-      "summary": "From samples to decisions.",
-      "items": [
-        {
-          "name": "MATLAB",
-          "detail": "Filter design, FFT analysis, modulation and channel models"
-        },
-        {
-          "name": "Digital filters",
-          "detail": "FIR/IIR design, windowing, fixed-point considerations"
-        },
-        {
-          "name": "Communications",
-          "detail": "Modulation schemes, BER analysis, SNR estimation"
         }
       ]
     }

@@ -20,9 +20,9 @@
 
 ## 3. Layout
 - **Header** (`TopBar.tsx`): `Taku.` wordmark · pills for Search (⌘K), Vault, `ENGINEER | WORLDVIEW`, and Menu (full-screen two-column drawer with live previews).
-- **Engineer mode** (`#/engineer`): Cover → sheet: Intro statement → **Contents** (`Segments.tsx`: one large image card per part — Career, Sport, Life story, Stream, Worldview) → `01` Career (`#calibre`: Hygiene Hero as *Calibre 01*, RF project cards with slide-over dossiers, Disciplines) → `02` Sport (`#sport`: training telemetry + records, sortable Athletics & Teams ledger) → `03` Life story (`#archive`: dossier infobox, chapters accordion + sticky index, numbered footnotes) → `04` Stream (pill tab filters, 4:5 / 16:9 plates, lightbox) → dark footer.
+- **Engineer mode** (`#/engineer`): Cover → sheet: Intro statement → **Contents** (`Segments.tsx`: one large image card per part — Career, Sport, Life story, Stream, Worldview) → `01` Career (`#calibre`: RF project cards with slide-over dossiers, RF skills) → `02` Sport (`#sport`: training telemetry + records, sortable Athletics & Teams ledger) → `03` Life story (`#archive`: dossier infobox, chapters accordion + sticky index, numbered footnotes) → `04` Stream (pill tab filters, 4:5 / 16:9 plates, lightbox) → dark footer.
 - Each part's photograph comes from `src/data/segments.json` (`image`, a path under `public/`); empty shows a "Photograph to follow" placeholder (`SegmentImage.tsx`). It appears on its Contents card, beside its section title (`SectionHead segment=…`) and in the menu preview.
-- Scope: RF engineering only — no VLSI / FPGA / Verilog / RISC-V content.
+- Scope: RF engineering only — no VLSI / FPGA / Verilog / RISC-V, embedded or MATLAB/DSP project work (Hygiene Hero was removed at the owner's request).
 - **Worldview mode** (`#/worldview`): Atheism & Rational Inquiry · Anti-Natalism (Benatar) · Personal Philosophy.
 - Deep links: `#/<mode>/<element-id>`, e.g. `#/engineer/project-yagi-array`, `#/engineer/plate-s01`, `#/worldview/anti-natalism`.
 - Project covers are generated per discipline (`ProjectArt.tsx`) until real images exist.

@@ -1,7 +1,7 @@
 {
   "_todo": "Chapters, athletics and school/team glossary entries are placeholders. Inline links use [[term-id|Display text]] and must match a glossary id. Glossary entries accept an optional 'image' (path under public/) shown in the footnote card.",
   "title": "Takudzwa Antony Masendeke",
-  "summary": "Takudzwa Antony Masendeke is an RF engineer based in [[cape-town|Cape Town]], South Africa, working on directional antennas and signal systems. He is the creator of [[hygiene-hero|Hygiene Hero]], an embedded system that teaches children proper handwashing.",
+  "summary": "Takudzwa Antony Masendeke is an RF engineer based in [[cape-town|Cape Town]], South Africa, working on directional antennas and signal systems.",
   "chapters": [
     {
       "id": "early-years",
@@ -70,7 +70,7 @@
       "lede": "Formal training in electrical engineering, specialising toward RF.",
       "body": [
         "Studied TODO: POPULATE_USER_DATA (degree) at [[university|TODO: POPULATE_USER_DATA (university name)]]. Coursework spanning electromagnetics, RF and [[dsp|digital signal processing]].",
-        "Design work culminated in [[hygiene-hero|Hygiene Hero]], an embedded bathroom system that guides children through a complete handwashing routine, and in RF projects centred on the [[yagi|Yagi–Uda antenna]] and directional link design.",
+        "Design work centred on RF projects: the [[yagi|Yagi–Uda antenna]] and directional link design.",
         "Final-year project and thesis: TODO: POPULATE_USER_DATA."
       ],
       "facts": [
@@ -135,13 +135,6 @@
       "title": "Cape Town",
       "kind": "Place",
       "summary": "Legislative capital of South Africa, on the south-western tip of the continent between Table Mountain and the Atlantic.",
-      "image": ""
-    },
-    {
-      "id": "hygiene-hero",
-      "title": "Hygiene Hero",
-      "kind": "Concept",
-      "summary": "An embedded bathroom system for children that detects a handwashing attempt and guides each step — wet, soap, a timed 20-second scrub, rinse — with light and sound feedback.",
       "image": ""
     },
     {
