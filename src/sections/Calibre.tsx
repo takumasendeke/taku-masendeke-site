@@ -1,6 +1,7 @@
 import { ArrowUpRight, Download, X } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { Loops } from '../components/Loops'
 import { Overlay } from '../components/Overlay'
 import { mediaSrc } from '../components/Plate'
 import { Fade, MaskText, SectionHead } from '../components/Reveal'
@@ -165,9 +166,11 @@ function Monograph({ anchor }: { anchor?: string }) {
 /* --------------------------- Discipline specs --------------------------- */
 
 function Disciplines() {
+  const ref = useRef<HTMLDivElement>(null)
   return (
-    <div id="disciplines" className="mt-40 scroll-mt-24">
-      <div className="flex flex-wrap items-end justify-between gap-6">
+    <div id="disciplines" ref={ref} className="relative isolate mt-40 scroll-mt-24">
+      <Loops target={ref} variant="skills" />
+      <div className="relative z-10 flex flex-wrap items-end justify-between gap-6">
         <div>
           <p className="label">Specifications</p>
           <MaskText as="h3" className="serif mt-5 text-[clamp(2.75rem,5.5vw,4.75rem)]">
@@ -184,7 +187,7 @@ function Disciplines() {
           </span>
         )}
       </div>
-      <div className="mt-10 grid max-w-3xl gap-3">
+      <div className="relative z-10 mt-10 grid max-w-3xl gap-3">
         {profile.skills.map((g, i) => (
           <Fade key={g.id} delay={i * 0.06} className="rounded-[1.75rem] bg-surface p-7 transition-colors duration-500 hover:bg-surface-2">
             <span className="mono text-[11px] text-accent">{pad(i + 1)}</span>
