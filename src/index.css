@@ -21,6 +21,9 @@
   --color-steel: #d8dce3;
   --color-hairline: rgba(255, 255, 255, 0.09);
   --color-hairline-2: rgba(255, 255, 255, 0.16);
+  --color-paper: #ededea;
+  --color-ink: #0e0f12;
+  --color-ink-2: #6b6e74;
 
   /* Architectural geometry: nothing rounder than 2px. */
   --radius-*: initial;

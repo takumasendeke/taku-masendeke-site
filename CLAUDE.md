@@ -5,8 +5,9 @@
 - **Primary Title:** RF Engineer
 - **Location:** Cape Town, South Africa
 - **Design Direction:** Inspired by Audemars Piguet's editorial site — high-horology luxury editorial meets precision RF & hardware engineering. (Inspiration only: never use their name, marks or assets on the site.)
-- **Anti-AI Rules (STRICT):**
-  - **NO** glassmorphism, backdrop-blur cards, floating iOS docks, neon gradients, or bubbly rounded UI.
+- **Cover (override, requested by the owner):** an editorial portrait hero — `src/sections/Hero.tsx` on a light paper page (`paper #EDEDEA`, `ink #0E0F12`, `ink-2 #6B6E74`), the portrait (`public/media/portrait.jpg`) behind a fluted frosted-glass **WebGL** shader (`src/components/FrostedPortrait.tsx`, raw WebGL1, no deps) that clears around the pointer and drifts when idle, with the name set across it in `mix-blend-difference`. The top bar takes dark ink over it (`light` prop) until it turns solid. Reference: hurma.dev "editorial portrait hero with frosted glass shader".
+- **Anti-AI Rules (STRICT, everywhere except that shader cover):**
+  - **NO** glassmorphism UI, backdrop-blur cards, floating iOS docks, neon gradients, or bubbly rounded UI.
   - Sharp architectural geometry (`0px`–`2px` radius — enforced in `src/index.css` `@theme`), `1px` hairlines (`rgba(255,255,255,0.09)`), generous negative space, high-contrast editorial pacing.
   - **Palette:** canvas `#08090B` · surface `#111317` · ink `#F4F4F2` · secondary `#8E9299` · accents `#C5A880` (champagne gold), `#D8DCE3` (polished steel).
 

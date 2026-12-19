@@ -74,7 +74,7 @@ function Site() {
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[90] focus:bg-ivory focus:px-4 focus:py-2 focus:text-obsidian">
         Skip to content
       </a>
-      <TopBar mode={mode} onMode={(m) => navigate(m)} onMenu={() => setMenu(true)} onSearch={() => setSearch(true)} onVault={onVault} unlocked={unlocked} />
+      <TopBar light={mode === 'engineer'} mode={mode} onMode={(m) => navigate(m)} onMenu={() => setMenu(true)} onSearch={() => setSearch(true)} onVault={onVault} unlocked={unlocked} />
 
       <AnimatePresence mode="wait">
         <motion.main key={mode} id="main" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={lux(0.7)}>
