@@ -1,0 +1,54 @@
+{
+  "_todo": "Each part of the site shows `image` (a path under public/). Leave it empty and the site shows a placeholder asking for a photograph. Keep images at least 1200px on the long side.",
+  "segments": [
+    {
+      "id": "career",
+      "title": "Career",
+      "kicker": "RF engineering",
+      "summary": "Directional antennas, link budgets and signal systems: the engineering work and the projects behind it.",
+      "image": "media/sections/career.jpg",
+      "imageAlt": "A large dish antenna at dusk",
+      "mode": "engineer",
+      "anchor": "calibre"
+    },
+    {
+      "id": "sport",
+      "title": "Sport",
+      "kicker": "Training & athletics",
+      "summary": "Training logs, records and every team played for.",
+      "image": "media/sections/sport.jpg",
+      "imageAlt": "A pair of hexagonal dumbbells",
+      "mode": "engineer",
+      "anchor": "sport"
+    },
+    {
+      "id": "story",
+      "title": "Life story",
+      "kicker": "The archive",
+      "summary": "From pre-school to university, chapter by chapter.",
+      "image": "",
+      "imageAlt": "",
+      "mode": "engineer",
+      "anchor": "archive"
+    },
+    {
+      "id": "stream",
+      "title": "Stream",
+      "kicker": "Photographs & life",
+      "summary": "Photographs, bench work and everyday life, in the order they happened.",
+      "image": "",
+      "imageAlt": "",
+      "mode": "engineer",
+      "anchor": "stream"
+    },
+    {
+      "id": "worldview",
+      "title": "Worldview",
+      "kicker": "Essays",
+      "summary": "How I think about belief, existence and how to live.",
+      "image": "",
+      "imageAlt": "",
+      "mode": "worldview"
+    }
+  ]
+}

@@ -30,14 +30,16 @@ uniform float uSoft;     // edge softness, device px
 uniform float uFrost;    // overall glass strength 0..1
 uniform float uFlute;    // flute width, device px
 uniform float uTime;
+uniform vec2  uFocus;    // image point to keep in view (0..1, origin bottom-left)
+uniform vec2  uAnchor;   // where on screen that point sits (0..1, origin bottom-left)
 
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 
-// object-fit: cover, anchored slightly above centre so the face stays in frame
+// object-fit: cover, positioned so uFocus lands on uAnchor without exposing an edge
 vec2 coverUv(vec2 uv) {
   float s = max(uRes.x / uImg.x, uRes.y / uImg.y);
   vec2 size = uImg * s;
-  vec2 off = (uRes - size) * vec2(0.5, 0.62);
+  vec2 off = clamp(uRes * uAnchor - uFocus * size, uRes - size, vec2(0.0));
   return (uv * uRes - off) / size;
 }
 
@@ -100,8 +102,6 @@ function compile(gl: WebGLRenderingContext, type: number, src: string) {
   return s
 }
 
-const ease = (t: number) => 1 - Math.pow(1 - Math.min(1, Math.max(0, t)), 4)
-
 export function FrostedPortrait({ src, alt, frostRef, className = '' }: { src: string; alt: string; frostRef?: React.RefObject<number>; className?: string }) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const [failed, setFailed] = useState(false)
@@ -135,7 +135,7 @@ export function FrostedPortrait({ src, alt, frostRef, className = '' }: { src: s
     gl.enableVertexAttribArray(aPos)
     gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0)
     const U = (n: string) => gl.getUniformLocation(prog, n)
-    const u = { res: U('uRes'), img: U('uImg'), mouse: U('uMouse'), half: U('uHalf'), soft: U('uSoft'), frost: U('uFrost'), flute: U('uFlute'), time: U('uTime') }
+    const u = { res: U('uRes'), img: U('uImg'), mouse: U('uMouse'), half: U('uHalf'), soft: U('uSoft'), frost: U('uFrost'), flute: U('uFlute'), time: U('uTime'), focus: U('uFocus'), anchor: U('uAnchor') }
 
     const tex = gl.createTexture()
     gl.bindTexture(gl.TEXTURE_2D, tex)
@@ -165,49 +165,54 @@ export function FrostedPortrait({ src, alt, frostRef, className = '' }: { src: s
     })
     ro.observe(cv)
 
-    // The window rests over the eyes (fractions of the frame), and follows the pointer only
-    // while it is over the portrait. A touch keeps it for a moment, then it returns.
-    const EYES = { x: 0.505, y: 0.514 }
-    const target = { ...EYES }
-    const pos = { ...EYES }
-    let release = 0
-    const toEyes = () => Object.assign(target, EYES)
+    // The clear window follows the pointer while it moves over the cover. When the pointer
+    // rests (or leaves, or a touch ends) the window closes and the glass frosts over entirely.
+    const EYES = { x: 0.505, y: 0.514 } // in the photo, used to keep the face in frame
+    const target = { x: 0.5, y: 0.45 }
+    const pos = { ...target }
+    let lastMove = -1e9
+    const IDLE_MS = 1300
     const onMove = (e: PointerEvent) => {
       const r = cv.getBoundingClientRect()
       const x = (e.clientX - r.left) / r.width
       const y = (e.clientY - r.top) / r.height
       const inside = x >= 0 && x <= 1 && y >= 0 && y <= 1
       if (inside && (e.pointerType === 'mouse' || e.type === 'pointerdown' || e.buttons)) {
+        if (performance.now() - lastMove > IDLE_MS) Object.assign(pos, { x, y }) // reopen where the pointer is
         target.x = x
         target.y = y
-        clearTimeout(release)
-        if (e.pointerType !== 'mouse') release = window.setTimeout(toEyes, 1400)
-      } else if (e.pointerType === 'mouse') toEyes()
+        lastMove = performance.now()
+      } else if (e.pointerType === 'mouse') lastMove = -1e9
     }
-    const onLeave = () => toEyes()
+    const onLeave = () => (lastMove = -1e9)
     window.addEventListener('pointermove', onMove, { passive: true })
     window.addEventListener('pointerdown', onMove, { passive: true })
     document.documentElement.addEventListener('pointerleave', onLeave)
 
     let imgW = 1
+    let openness = 0
     let imgH = 1
     let ready = false
     const start = performance.now()
 
     function draw(now: number) {
       const t = (now - start) / 1000
-      const k = still ? 1 : 0.1
+      const k = still ? 1 : 0.14
       pos.x += (target.x - pos.x) * k
       pos.y += (target.y - pos.y) * k
+      const want = !still && now - lastMove < IDLE_MS ? 1 : 0
+      openness += (want - openness) * (want ? 0.16 : 0.07)
 
-      const intro = still ? 1 : ease((t - 0.4) / 2.2)
       const scrollFrost = frostRef?.current ?? 0
-      const open = intro * (1 - scrollFrost)
+      const open = openness * (1 - scrollFrost)
+      const base = Math.min(W, H)
       gl!.uniform2f(u.res, W, H)
       gl!.uniform2f(u.img, imgW, imgH)
+      gl!.uniform2f(u.focus, EYES.x, 1 - EYES.y)
+      gl!.uniform2f(u.anchor, 0.5, 1 - (W > H ? 0.46 : 0.42))
       gl!.uniform2f(u.mouse, pos.x * W, (1 - pos.y) * H)
-      gl!.uniform2f(u.half, W * 0.3 * open, H * 0.062 * Math.max(open, 0.25))
-      gl!.uniform1f(u.soft, Math.min(W, H) * 0.035)
+      gl!.uniform2f(u.half, base * 0.5 * open, base * 0.13 * open)
+      gl!.uniform1f(u.soft, base * 0.035)
       gl!.uniform1f(u.frost, 1)
       gl!.uniform1f(u.flute, Math.max(14, 26 * dpr * (W / dpr > 700 ? 1.15 : 0.8)))
       gl!.uniform1f(u.time, t)
@@ -249,7 +254,6 @@ export function FrostedPortrait({ src, alt, frostRef, className = '' }: { src: s
       window.removeEventListener('pointermove', onMove)
       window.removeEventListener('pointerdown', onMove)
       document.documentElement.removeEventListener('pointerleave', onLeave)
-      clearTimeout(release)
       gl.deleteTexture(tex)
       gl.deleteBuffer(buf)
       gl.deleteProgram(prog)

@@ -1,13 +1,12 @@
 import { X } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
 import { useState } from 'react'
-import { philosophy, profile, projects, stream, wiki } from '../data'
+import { profile, segment, segments, type Segment } from '../data'
 import { lux, roman } from '../lib/motion'
 import type { Mode } from '../lib/useHashRoute'
-import { Guilloche } from './Guilloche'
-import { Heatmap } from './Heatmap'
 import { Overlay } from './Overlay'
 import { Roll } from './Roll'
+import { SegmentImage } from './SegmentImage'
 import { ModeSwitch } from './TopBar'
 
 interface Item {
@@ -19,86 +18,35 @@ interface Item {
   preview: () => React.ReactNode
 }
 
+const segPreview = (id: Segment['id']) => () => {
+  const s = segment(id)
+  return (
+    <div className="flex h-full flex-col">
+      <div className="aspect-[16/10] overflow-hidden rounded-[1.5rem]">
+        <SegmentImage s={s} />
+      </div>
+      <p className="label mt-6">{s.kicker}</p>
+      <p className="mt-2 max-w-md text-[15px] leading-relaxed text-muted">{s.summary}</p>
+    </div>
+  )
+}
+
 const ITEMS: Item[] = [
   {
     id: 'cover',
     mode: 'engineer',
     title: 'Cover',
-    kicker: 'The monograph',
+    kicker: profile.title,
     preview: () => (
-      <div className="flex h-full items-center justify-center">
-        <Guilloche className="aspect-square w-[70%]" />
+      <div className="flex h-full flex-col">
+        <div className="aspect-[16/10] overflow-hidden rounded-[1.5rem]">
+          <img src={`${import.meta.env.BASE_URL}media/portrait.jpg`} alt="" className="h-full w-full object-cover object-[50%_45%] blur-[6px] scale-110" />
+        </div>
+        <p className="label mt-6">{profile.title} — {profile.location}</p>
       </div>
     ),
   },
-  {
-    id: 'calibre',
-    mode: 'engineer',
-    anchor: 'calibre',
-    title: 'Calibre',
-    kicker: 'Engineering portfolio',
-    preview: () => (
-      <div>
-        <p className="label !text-accent">Calibre {projects.flagship.calibre}</p>
-        <p className="serif mt-4 text-[56px]">{projects.flagship.name}</p>
-        <p className="mt-4 max-w-sm text-muted">{projects.flagship.tagline}</p>
-        <ul className="mt-10 border-t border-line">
-          {projects.projects.slice(0, 5).map((p) => (
-            <li key={p.id} className="flex justify-between border-b border-line py-3 text-[13px]">
-              <span>{p.title}</span>
-              <span className="label">{p.category}</span>
-            </li>
-          ))}
-        </ul>
-      </div>
-    ),
-  },
-  {
-    id: 'archive',
-    mode: 'engineer',
-    anchor: 'archive',
-    title: 'Archive',
-    kicker: 'A personal encyclopaedia',
-    preview: () => (
-      <ol className="border-t border-line">
-        {wiki.chapters.map((c, i) => (
-          <li key={c.id} className="flex items-baseline gap-6 border-b border-line py-5">
-            <span className="mono w-8 text-accent">{roman(i + 1)}</span>
-            <span className="serif text-[30px]">{c.title}</span>
-          </li>
-        ))}
-      </ol>
-    ),
-  },
-  {
-    id: 'stream',
-    mode: 'engineer',
-    anchor: 'stream',
-    title: 'Stream',
-    kicker: 'Plates & training journal',
-    preview: () => (
-      <div>
-        <p className="label mb-6">{stream.entries.filter((e) => !e.private).length} public plates · 52-week telemetry</p>
-        <Heatmap sessions={profile.training.sessions} weeks={36} />
-      </div>
-    ),
-  },
-  {
-    id: 'worldview',
-    mode: 'worldview',
-    title: 'Worldview',
-    kicker: 'Essays from first principles',
-    preview: () => (
-      <ol className="border-t border-line">
-        {[...philosophy.essays.map((e) => e.title), philosophy.principlesTitle].map((t, i) => (
-          <li key={t} className="flex items-baseline gap-6 border-b border-line py-5">
-            <span className="mono w-8 text-accent">{roman(i + 1)}</span>
-            <span className="serif text-[30px]">{t}</span>
-          </li>
-        ))}
-      </ol>
-    ),
-  },
+  ...segments.map((s) => ({ id: s.id, mode: s.mode, anchor: s.anchor, title: s.title, kicker: s.kicker, preview: segPreview(s.id) })),
 ]
 
 /** Full-screen two-column navigation: large serif index left, live preview right. */

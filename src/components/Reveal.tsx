@@ -1,6 +1,8 @@
 import { motion, useScroll, useTransform } from 'motion/react'
 import { useRef, type ElementType, type ReactNode } from 'react'
+import { segment, type SegmentId } from '../data'
 import { lux } from '../lib/motion'
+import { SegmentImage } from './SegmentImage'
 
 const VIEW = { once: true, margin: '-8% 0px' } as const
 
@@ -60,8 +62,9 @@ export function SettlePlate({ children, className = '' }: { children: ReactNode;
   )
 }
 
-/** Section header: index · label, oversized serif title, optional lede. */
-export function SectionHead({ index, label, title, lede, id }: { index: string; label: string; title: ReactNode; lede?: string; id?: string }) {
+/** Section header: index · label, oversized title, optional lede, and the part's photograph beside it. */
+export function SectionHead({ index, label, title, lede, id, segment: seg }: { index: string; label: string; title: ReactNode; lede?: string; id?: string; segment?: SegmentId }) {
+  const s = seg && segment(seg)
   return (
     <header id={id} className="scroll-mt-24">
       <div className="flex items-baseline justify-between gap-6">
@@ -71,14 +74,23 @@ export function SectionHead({ index, label, title, lede, id }: { index: string; 
         </p>
       </div>
       <Rule className="mt-5" />
-      <MaskText as="h2" className="serif mt-10 text-[clamp(3rem,8vw,7.5rem)]">
-        {title}
-      </MaskText>
-      {lede && (
-        <Fade delay={0.15}>
-          <p className="mt-8 max-w-2xl text-[17px] leading-[1.75] text-muted">{lede}</p>
-        </Fade>
-      )}
+      <div className={s ? 'mt-10 grid grid-cols-[minmax(0,1fr)] items-end gap-10 md:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] lg:gap-16' : ''}>
+        <div>
+          <MaskText as="h2" className={`serif text-[clamp(3rem,8vw,7.5rem)] ${s ? '' : 'mt-10'}`}>
+            {title}
+          </MaskText>
+          {lede && (
+            <Fade delay={0.15}>
+              <p className="mt-8 max-w-2xl text-[17px] leading-[1.75] text-muted">{lede}</p>
+            </Fade>
+          )}
+        </div>
+        {s && (
+          <SettlePlate className="aspect-[4/5] rounded-[1.75rem] md:rounded-[2rem]">
+            <SegmentImage s={s} />
+          </SettlePlate>
+        )}
+      </div>
     </header>
   )
 }

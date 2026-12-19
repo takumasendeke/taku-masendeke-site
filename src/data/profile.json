@@ -4,12 +4,11 @@
   "shortName": "Takudzwa",
   "title": "RF Engineer",
   "location": "Cape Town, South Africa",
-  "tagline": "Radio frequency, signal systems and digital hardware — built from first principles.",
-  "bio": "RF engineer based in Cape Town working across directional antennas, signal chains and digital hardware design. TODO: POPULATE_USER_DATA — expand with a two-to-three sentence professional summary.",
+  "tagline": "Radio frequency and signal systems — built from first principles.",
+  "bio": "RF engineer based in Cape Town working across directional antennas and signal chains. TODO: POPULATE_USER_DATA — expand with a two-to-three sentence professional summary.",
   "currentFocus": [
     "RF engineering & link budgets",
     "Directional antenna & signal systems",
-    "Digital hardware design — Verilog, FPGA, RISC-V",
     "Signal processing in MATLAB"
   ],
   "contact": {
@@ -25,7 +24,7 @@
     },
     {
       "label": "Discipline",
-      "value": "RF Engineering · Digital Hardware"
+      "value": "RF Engineering"
     },
     {
       "label": "Base",
@@ -73,29 +72,6 @@
         {
           "name": "Simulation",
           "detail": "TODO: POPULATE_USER_DATA (e.g. CST, HFSS, Sonnet, openEMS)"
-        }
-      ]
-    },
-    {
-      "id": "vlsi",
-      "title": "Digital Hardware & VLSI",
-      "summary": "RTL to bitstream, RTL to GDSII.",
-      "items": [
-        {
-          "name": "Verilog HDL",
-          "detail": "Synthesisable RTL, FSMs, pipelining, testbenches"
-        },
-        {
-          "name": "FPGA toolchains",
-          "detail": "TODO: POPULATE_USER_DATA (e.g. Vivado, Quartus, Yosys/nextpnr)"
-        },
-        {
-          "name": "Timing",
-          "detail": "Static timing analysis, clock-domain crossing"
-        },
-        {
-          "name": "RISC-V physical design",
-          "detail": "Synthesis, floorplan, place & route, CTS, signoff — TODO: POPULATE_USER_DATA (flow, e.g. OpenLane / OpenROAD, PDK)"
         }
       ]
     },

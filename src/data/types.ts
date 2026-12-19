@@ -93,7 +93,7 @@ export interface Wiki {
 }
 
 // ---------- projects.json ----------
-export type ProjectCategory = 'RF' | 'FPGA' | 'Physical Design' | 'Signal Processing' | 'Embedded'
+export type ProjectCategory = 'RF' | 'Signal Processing' | 'Embedded'
 
 export interface Project {
   id: string
@@ -187,4 +187,21 @@ export interface Philosophy {
   essays: Essay[]
   principlesTitle: string
   principles: { title: string; body: string }[]
+}
+
+// ---------- segments.json ----------
+export type SegmentId = 'career' | 'sport' | 'story' | 'stream' | 'worldview'
+export interface Segment {
+  id: SegmentId
+  title: string
+  kicker: string
+  summary: string
+  /** Path under public/, e.g. "media/sections/career.jpg". Empty → placeholder. */
+  image: string
+  imageAlt: string
+  mode: 'engineer' | 'worldview'
+  anchor?: string
+}
+export interface Segments {
+  segments: Segment[]
 }

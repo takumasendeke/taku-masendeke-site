@@ -14,6 +14,8 @@ import { Calibre } from './sections/Calibre'
 import { Footer } from './sections/Footer'
 import { Hero } from './sections/Hero'
 import { Intro } from './sections/Intro'
+import { Segments } from './sections/Segments'
+import { Sport } from './sections/Sport'
 import { Stream } from './sections/Stream'
 import { Worldview } from './sections/Worldview'
 
@@ -85,8 +87,10 @@ function Site() {
               <Hero />
               {/* The page slides up over the pinned cover as a rounded sheet. */}
               <div className="relative z-10 rounded-t-[2rem] bg-canvas shadow-[0_-30px_80px_-30px_rgba(11,12,15,0.35)] md:rounded-t-[3rem]">
-                <Intro onNavigate={navigate} />
+                <Intro />
+                <Segments onNavigate={navigate} />
                 <Calibre anchor={anchor} />
+                <Sport />
                 <Archive anchor={anchor} />
                 <Stream unlocked={unlocked} anchor={anchor} />
               </div>

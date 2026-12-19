@@ -186,7 +186,6 @@ function Flagship() {
 const DISCIPLINES: { id: string; label: string; cats: ProjectCategory[] }[] = [
   { id: 'all', label: 'All works', cats: [] },
   { id: 'rf', label: 'RF', cats: ['RF'] },
-  { id: 'digital', label: 'Digital hardware', cats: ['FPGA', 'Physical Design'] },
   { id: 'dsp', label: 'Signal processing', cats: ['Signal Processing'] },
   { id: 'embedded', label: 'Embedded', cats: ['Embedded'] },
 ]
@@ -262,13 +261,13 @@ function Monograph({ anchor }: { anchor?: string }) {
     <div id="monograph" className="mt-40 scroll-mt-24 md:pb-24">
       <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-24">
         <div>
-          <p className="label">RF & Digital Hardware</p>
+          <p className="label">RF Engineering</p>
           <MaskText as="h3" className="serif mt-5 text-[clamp(2.75rem,5.5vw,4.75rem)]">
             The Monograph
           </MaskText>
         </div>
         <Fade className="self-end">
-          <p className="max-w-xl text-[15px] leading-[1.8] text-muted">Directional antennas and signal systems; Verilog, FPGAs and a RISC-V physical design pipeline; MATLAB signal processing. Select a work to open its dossier.</p>
+          <p className="max-w-xl text-[15px] leading-[1.8] text-muted">Directional antennas, link budgets and signal systems, with MATLAB signal processing. Select a work to open its dossier.</p>
         </Fade>
       </div>
 
@@ -371,7 +370,7 @@ export function Calibre({ anchor }: { anchor?: string }) {
   return (
     <section className="pb-28 md:pb-40">
       <div className="mx-auto max-w-[1600px] px-5 md:px-10">
-        <SectionHead id="calibre" index="01" label="Calibre & Craft" title="Featured Calibre" />
+        <SectionHead id="calibre" index="01" label="RF engineering" title="Career" segment="career" />
         <Flagship />
         <Monograph anchor={anchor} />
         <Disciplines />

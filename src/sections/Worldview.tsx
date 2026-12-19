@@ -1,6 +1,7 @@
-import { Fade, MaskText, Rule } from '../components/Reveal'
+import { Fade, MaskText, Rule, SettlePlate } from '../components/Reveal'
+import { SegmentImage } from '../components/SegmentImage'
 import { Txt } from '../components/Txt'
-import { philosophy, type Essay } from '../data'
+import { philosophy, type Essay, segment } from '../data'
 import { roman } from '../lib/motion'
 import { renderWikiText } from '../lib/wikiText'
 
@@ -70,15 +71,22 @@ export function Worldview() {
           <span className="text-accent">Worldview</span> — A deliberate chapter
         </p>
         <Rule className="mt-5" />
-        <h1 className="serif mt-14 text-[clamp(4rem,12vw,11rem)] leading-[0.9]">
-          <MaskText>First</MaskText>
-          <MaskText delay={0.12}>
-            <span className="italic text-fg-soft">principles.</span>
-          </MaskText>
-        </h1>
-        <Fade delay={0.3}>
-          <p className="mt-12 max-w-2xl text-[18px] leading-[1.8] text-muted">{philosophy.intro}</p>
-        </Fade>
+        <div className="mt-14 grid grid-cols-[minmax(0,1fr)] items-end gap-10 md:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] lg:gap-16">
+          <div>
+            <h1 className="serif text-[clamp(4rem,12vw,11rem)] leading-[0.9]">
+              <MaskText>First</MaskText>
+              <MaskText delay={0.12}>
+                <span className="italic text-fg-soft">principles.</span>
+              </MaskText>
+            </h1>
+            <Fade delay={0.3}>
+              <p className="mt-12 max-w-2xl text-[18px] leading-[1.8] text-muted">{philosophy.intro}</p>
+            </Fade>
+          </div>
+          <SettlePlate className="aspect-[4/5] rounded-[1.75rem] md:rounded-[2rem]">
+            <SegmentImage s={segment('worldview')} />
+          </SettlePlate>
+        </div>
         <ol className="mt-16 grid border-t border-line sm:grid-cols-3">
           {[...philosophy.essays.map((e) => [e.id, e.title]), ['principles', philosophy.principlesTitle]].map(([id, t], i) => (
             <li key={id} className="border-b border-line sm:border-b-0 sm:border-r sm:px-6 sm:first:pl-0 sm:last:border-r-0">

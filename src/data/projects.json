@@ -1,5 +1,5 @@
 {
-  "_todo": "Hygiene Hero narrative is drafted from the brief; confirm hardware specifics (MCU, sensors) and add GitHub links. RF/FPGA project entries are templates — replace titles, specs and links with your real work. Every project 'github' field is empty — add repository URLs.",
+  "_todo": "Hygiene Hero narrative is drafted from the brief; confirm hardware specifics (MCU, sensors) and add GitHub links. RF project entries are templates — replace titles, specs and links with your real work. Every project 'github' field is empty — add repository URLs.",
   "flagship": {
     "id": "hygiene-hero",
     "name": "Hygiene Hero",
@@ -299,121 +299,6 @@
       "tags": [
         "Link budget",
         "Propagation"
-      ],
-      "github": ""
-    },
-    {
-      "id": "fpga-fir",
-      "title": "Pipelined FIR Filter on FPGA",
-      "category": "FPGA",
-      "year": "TODO: POPULATE_USER_DATA",
-      "summary": "Fixed-point FIR filter in Verilog, verified against a MATLAB reference.",
-      "description": "TODO: POPULATE_USER_DATA — tap count, word lengths, pipelining strategy, resource usage and achieved Fmax.",
-      "specs": [
-        {
-          "label": "HDL",
-          "value": "Verilog"
-        },
-        {
-          "label": "Device",
-          "value": "TODO: POPULATE_USER_DATA"
-        },
-        {
-          "label": "Fmax",
-          "value": "TODO: POPULATE_USER_DATA"
-        },
-        {
-          "label": "Taps",
-          "value": "TODO: POPULATE_USER_DATA"
-        }
-      ],
-      "blocks": [
-        "MATLAB coefficients",
-        "Fixed-point quantise",
-        "Verilog RTL",
-        "Testbench",
-        "Synthesis"
-      ],
-      "tags": [
-        "Verilog",
-        "DSP",
-        "Fixed-point"
-      ],
-      "github": ""
-    },
-    {
-      "id": "fsm-controller",
-      "title": "Verilog Control FSM",
-      "category": "FPGA",
-      "year": "TODO: POPULATE_USER_DATA",
-      "summary": "Synthesisable state machine with full testbench coverage.",
-      "description": "TODO: POPULATE_USER_DATA",
-      "specs": [
-        {
-          "label": "HDL",
-          "value": "Verilog"
-        },
-        {
-          "label": "Verification",
-          "value": "TODO: POPULATE_USER_DATA"
-        }
-      ],
-      "blocks": [
-        "Spec",
-        "State diagram",
-        "RTL",
-        "Simulation",
-        "On-board test"
-      ],
-      "tags": [
-        "Verilog",
-        "FSM"
-      ],
-      "github": ""
-    },
-    {
-      "id": "riscv-pd",
-      "title": "RISC-V Core — Physical Design Pipeline",
-      "category": "Physical Design",
-      "year": "TODO: POPULATE_USER_DATA",
-      "summary": "RTL-to-GDSII implementation of a RISC-V core through an open-source physical design flow.",
-      "description": "TODO: POPULATE_USER_DATA — core (e.g. RV32I), PDK and node, flow used, die area, utilisation, achieved clock and signoff results (DRC/LVS, timing).",
-      "specs": [
-        {
-          "label": "ISA",
-          "value": "RISC-V — TODO: POPULATE_USER_DATA"
-        },
-        {
-          "label": "Flow",
-          "value": "TODO: POPULATE_USER_DATA (e.g. OpenLane / OpenROAD)"
-        },
-        {
-          "label": "PDK / node",
-          "value": "TODO: POPULATE_USER_DATA"
-        },
-        {
-          "label": "Clock",
-          "value": "TODO: POPULATE_USER_DATA"
-        },
-        {
-          "label": "Area",
-          "value": "TODO: POPULATE_USER_DATA"
-        }
-      ],
-      "blocks": [
-        "RTL",
-        "Synthesis",
-        "Floorplan",
-        "Placement",
-        "CTS",
-        "Routing",
-        "Signoff",
-        "GDSII"
-      ],
-      "tags": [
-        "RISC-V",
-        "Physical design",
-        "ASIC"
       ],
       "github": ""
     },

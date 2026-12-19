@@ -49,7 +49,7 @@ export function TopBar({ mode, onMode, onMenu, onSearch, onVault, unlocked }: Pr
     <motion.header animate={{ y: hidden ? '-120%' : '0%' }} transition={lux(0.8)} className="pointer-events-none fixed inset-x-0 top-0 z-50">
       <div className="mx-auto flex h-20 max-w-[1600px] items-center justify-between gap-3 px-5 md:px-10">
         <a href="#/engineer" className="pointer-events-auto font-display text-[22px] font-semibold tracking-[-0.04em] text-fg" aria-label="Home">
-          TAM<span className="text-accent">.</span>
+          Taku<span className="text-accent">.</span>
         </a>
 
         <div className="pointer-events-auto flex items-center gap-2">

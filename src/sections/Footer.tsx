@@ -11,8 +11,9 @@ export function Footer({ onNavigate }: { onNavigate: (m: Mode, anchor?: string) 
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end end'] })
   const y = useTransform(scrollYProgress, [0, 1], ['18%', '0%'])
   const links: [string, Mode, string?][] = [
-    ['Calibre', 'engineer', 'calibre'],
-    ['Archive', 'engineer', 'archive'],
+    ['Career', 'engineer', 'calibre'],
+    ['Sport', 'engineer', 'sport'],
+    ['Life story', 'engineer', 'archive'],
     ['Stream', 'engineer', 'stream'],
     ['Worldview', 'worldview'],
   ]

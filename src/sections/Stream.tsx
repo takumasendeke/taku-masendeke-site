@@ -1,12 +1,11 @@
 import { X } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useMemo, useState } from 'react'
-import { Heatmap } from '../components/Heatmap'
 import { Overlay } from '../components/Overlay'
 import { ASPECT, Plate } from '../components/Plate'
 import { Fade, SectionHead, SettlePlate } from '../components/Reveal'
 import { Txt } from '../components/Txt'
-import { profile, stream, type StreamCategory, type StreamEntry } from '../data'
+import { stream, type StreamCategory, type StreamEntry } from '../data'
 import { lux } from '../lib/motion'
 
 const TABS: { id: 'all' | StreamCategory; label: string }[] = [
@@ -19,34 +18,6 @@ const TABS: { id: 'all' | StreamCategory; label: string }[] = [
 
 const date = (d: string) => new Date(d + 'T12:00:00').toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }).toUpperCase()
 const plateNo = new Map([...stream.entries].sort((a, b) => a.date.localeCompare(b.date)).map((e, i) => [e.id, i + 1]))
-
-function Telemetry() {
-  return (
-    <div className="mt-20 grid border-y border-line lg:grid-cols-[minmax(0,7fr)_minmax(0,4fr)]">
-      <div className="py-10 lg:border-r lg:border-line lg:pr-12">
-        <div className="mb-6 flex items-baseline justify-between">
-          <p className="label">Training telemetry · 52 weeks</p>
-          <span className="mono text-[10px] text-faint">MON → SUN</span>
-        </div>
-        <Heatmap sessions={profile.training.sessions} />
-      </div>
-      <div className="border-t border-line py-10 lg:border-t-0 lg:pl-12">
-        <p className="label mb-6">Records</p>
-        <dl className="border-t border-line">
-          {profile.training.benchmarks.map((b) => (
-            <div key={b.label} className="flex items-baseline justify-between border-b border-line py-4">
-              <dt className="text-[13px] text-muted">{b.label}</dt>
-              <dd className="mono text-[20px] text-fg">
-                {b.value}
-                {b.unit && <span className="ml-1.5 text-[11px] text-faint">{b.unit}</span>}
-              </dd>
-            </div>
-          ))}
-        </dl>
-      </div>
-    </div>
-  )
-}
 
 function Lightbox({ entry, onClose }: { entry: StreamEntry | null; onClose: () => void }) {
   const e = entry
@@ -117,9 +88,7 @@ export function Stream({ unlocked, anchor }: { unlocked: boolean; anchor?: strin
   return (
     <section className="border-b border-line py-28 md:py-40">
       <div className="mx-auto max-w-[1600px] px-5 md:px-10">
-        <SectionHead id="stream" index="03" label="Visual & Training Journal" title="The Stream" lede="Photographs, training, bench work and life, in the order they happened. Nothing here is counted, liked or ranked." />
-
-        <Telemetry />
+        <SectionHead id="stream" index="04" label="Photographs & life" title="The Stream" lede="Photographs, training, bench work and life, in the order they happened. Nothing here is counted, liked or ranked." segment="stream" />
 
         <div className="mt-20 flex gap-2 overflow-x-auto no-scrollbar" role="tablist">
           {TABS.map((t) => (

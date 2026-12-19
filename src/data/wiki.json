@@ -1,7 +1,7 @@
 {
   "_todo": "Chapters, athletics and school/team glossary entries are placeholders. Inline links use [[term-id|Display text]] and must match a glossary id. Glossary entries accept an optional 'image' (path under public/) shown in the footnote card.",
   "title": "Takudzwa Antony Masendeke",
-  "summary": "Takudzwa Antony Masendeke is an RF engineer based in [[cape-town|Cape Town]], South Africa, working on directional antennas, signal systems and digital hardware design. He is the creator of [[hygiene-hero|Hygiene Hero]], an embedded system that teaches children proper handwashing.",
+  "summary": "Takudzwa Antony Masendeke is an RF engineer based in [[cape-town|Cape Town]], South Africa, working on directional antennas and signal systems. He is the creator of [[hygiene-hero|Hygiene Hero]], an embedded system that teaches children proper handwashing.",
   "chapters": [
     {
       "id": "early-years",
@@ -67,9 +67,9 @@
       "id": "university",
       "title": "University & Engineering Studies",
       "period": "TODO: POPULATE_USER_DATA (years)",
-      "lede": "Formal training in electrical engineering, specialising toward RF and digital hardware.",
+      "lede": "Formal training in electrical engineering, specialising toward RF.",
       "body": [
-        "Studied TODO: POPULATE_USER_DATA (degree) at [[university|TODO: POPULATE_USER_DATA (university name)]]. Coursework spanning electromagnetics, [[verilog|Verilog]] and [[fpga|FPGA]] design, and [[dsp|digital signal processing]].",
+        "Studied TODO: POPULATE_USER_DATA (degree) at [[university|TODO: POPULATE_USER_DATA (university name)]]. Coursework spanning electromagnetics, RF and [[dsp|digital signal processing]].",
         "Design work culminated in [[hygiene-hero|Hygiene Hero]], an embedded bathroom system that guides children through a complete handwashing routine, and in RF projects centred on the [[yagi|Yagi–Uda antenna]] and directional link design.",
         "Final-year project and thesis: TODO: POPULATE_USER_DATA."
       ],
@@ -80,7 +80,7 @@
         },
         {
           "label": "Specialisation",
-          "value": "RF & digital hardware"
+          "value": "RF"
         },
         {
           "label": "Graduated",
@@ -145,20 +145,6 @@
       "image": ""
     },
     {
-      "id": "verilog",
-      "title": "Verilog",
-      "kind": "Concept",
-      "summary": "A hardware description language (IEEE 1364) used to model and synthesise digital circuits at the register-transfer level.",
-      "image": ""
-    },
-    {
-      "id": "fpga",
-      "title": "FPGA",
-      "kind": "Concept",
-      "summary": "Field-programmable gate array: a chip of configurable logic blocks and routing that can be re-wired after manufacture to implement custom digital hardware.",
-      "image": ""
-    },
-    {
       "id": "dsp",
       "title": "Digital signal processing",
       "kind": "Concept",
@@ -212,13 +198,6 @@
       "title": "TODO: POPULATE_USER_DATA",
       "kind": "School",
       "summary": "TODO: POPULATE_USER_DATA — university and faculty.",
-      "image": ""
-    },
-    {
-      "id": "risc-v",
-      "title": "RISC-V",
-      "kind": "Concept",
-      "summary": "An open, royalty-free instruction-set architecture. Its openness makes it a common subject for end-to-end physical-design flows, from RTL to a manufacturable layout (GDSII).",
       "image": ""
     }
   ]
