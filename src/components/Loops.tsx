@@ -7,7 +7,8 @@ import { useEffect, useId, useRef, type RefObject } from 'react'
  * passes behind the image. Routes with `frontFrom` then come back across the image in
  * front of it: from that through-point on (always in open space, so there is no visible
  * cut) the tube is drawn above the content. The tube is shaded as a cylinder (stacked
- * strokes, dark rim to light core) with a soft shadow. The parent must be
+ * strokes: pastel body, lighter core toward the light). No filters or shadows: they
+ * are recomputed on every scroll frame and make scrolling stutter. The parent must be
  * `relative isolate` and its content `relative z-10`.
  */
 
@@ -49,17 +50,16 @@ function spline(p: Pt[]): string {
 }
 
 // Cylinder shading: width factor and paint per layer, outermost first.
-// `off` shifts a layer toward the light (top-left), `soft` blurs it into the one below.
+// Pastel tube: `off` shifts a layer toward the light (top-left).
 const LAYERS = [
-  { k: 1, paint: 'rim', opacity: 1, off: 0, soft: false },
-  { k: 0.8, paint: 'body', opacity: 1, off: 0.04, soft: false },
-  { k: 0.5, paint: 'core', opacity: 0.9, off: 0.1, soft: true },
-  { k: 0.16, paint: '#f4f6ff', opacity: 0.85, off: 0.17, soft: true },
+  { k: 1, paint: 'body', opacity: 1, off: 0 },
+  { k: 0.5, paint: 'core', opacity: 0.6, off: 0.1 },
 ] as const
 
 export function Loops({ seed = 0, variant = 'head', target }: { seed?: number; variant?: LoopVariant; target: RefObject<HTMLElement | null> }) {
   const id = useId().replace(/:/g, '')
   const box = useRef<HTMLDivElement>(null)
+  const last = useRef(-1) // last painted progress
   const split = useRef(1) // arc-length fraction where the tube moves in front
   const reduce = useReducedMotion()
   // Starts blank as the section enters; fully drawn once its bottom is a little past mid-screen.
@@ -69,6 +69,8 @@ export function Loops({ seed = 0, variant = 'head', target }: { seed?: number; v
     const el = box.current
     if (!el) return
     const t = reduce ? 1 : Math.min(1, Math.max(0, p))
+    if (t === last.current) return
+    last.current = t
     const s0 = split.current
     const L = Math.max(0, t - s0)
     // Tube bodies have flat ends so the back and front parts meet without a seam; the
@@ -116,7 +118,7 @@ export function Loops({ seed = 0, variant = 'head', target }: { seed?: number; v
         path.setAttribute('stroke-width', String(sw * Number(path.dataset.k)))
         path.setAttribute('transform', `translate(${off.toFixed(1)} ${off.toFixed(1)})`)
       })
-      el.querySelector('feGaussianBlur')?.setAttribute('stdDeviation', String(sw * 0.09))
+      last.current = -1
       paint(scrollYProgress.get())
     })
     ro.observe(el)
@@ -126,14 +128,13 @@ export function Loops({ seed = 0, variant = 'head', target }: { seed?: number; v
 
   useMotionValueEvent(scrollYProgress, 'change', paint)
 
-  const svg = 'pointer-events-none absolute inset-0 h-full w-full overflow-visible drop-shadow-[0_16px_18px_rgba(24,34,190,0.22)]'
+  const svg = 'pointer-events-none absolute inset-0 h-full w-full overflow-visible'
   const layers = (['body', 'head'] as const).flatMap((kind) => LAYERS.map((l) => (
     <path
       key={kind + l.k}
       data-kind={kind}
       data-k={l.k}
       data-off={l.off}
-      filter={l.soft ? `url(#soft${id})` : undefined}
       pathLength={1}
       fill="none"
       stroke={l.paint.startsWith('#') ? l.paint : `url(#${l.paint}${id})`}
@@ -147,24 +148,16 @@ export function Loops({ seed = 0, variant = 'head', target }: { seed?: number; v
     <div ref={box} aria-hidden className="pointer-events-none absolute inset-x-0 -inset-y-10 md:-inset-y-16">
       <svg data-layer="back" className={`${svg} z-0`}>
         <defs>
-          <linearGradient id={`rim${id}`} x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#141fb4" />
-            <stop offset="0.5" stopColor="#3418b0" />
-            <stop offset="1" stopColor="#0f3fc4" />
-          </linearGradient>
           <linearGradient id={`body${id}`} x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#2b3bff" />
-            <stop offset="0.5" stopColor="#6a45ff" />
-            <stop offset="1" stopColor="#1f84ff" />
+            <stop offset="0" stopColor="#7d8bff" />
+            <stop offset="0.5" stopColor="#a497ff" />
+            <stop offset="1" stopColor="#86b4ff" />
           </linearGradient>
           <linearGradient id={`core${id}`} x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#6f86ff" />
-            <stop offset="0.5" stopColor="#a58cff" />
-            <stop offset="1" stopColor="#6cc6ff" />
+            <stop offset="0" stopColor="#d6dcff" />
+            <stop offset="0.5" stopColor="#e6dfff" />
+            <stop offset="1" stopColor="#d3e8ff" />
           </linearGradient>
-          <filter id={`soft${id}`} x="-20%" y="-20%" width="140%" height="140%">
-            <feGaussianBlur stdDeviation="2" />
-          </filter>
         </defs>
         {layers}
       </svg>
