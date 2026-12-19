@@ -1,0 +1,174 @@
+{
+  "_todo": "All entries are placeholders. Put photos in public/media/ and set 'image' to e.g. 'media/cape-point.jpg'. Entries with private: true are only shown after vault unlock — but they still ship in the public bundle, so never put anything truly sensitive here.",
+  "entries": [
+    {
+      "id": "s01",
+      "title": "Table Mountain at first light",
+      "category": "Photography",
+      "date": "2026-12-06",
+      "location": "Cape Town",
+      "image": "",
+      "aspect": "4:5",
+      "gear": "TODO: POPULATE_USER_DATA",
+      "caption": "TODO: POPULATE_USER_DATA — caption for this photograph.",
+      "private": false
+    },
+    {
+      "id": "s02",
+      "title": "Lower-body day",
+      "category": "Training & Physique",
+      "date": "2026-12-04",
+      "location": "Cape Town",
+      "image": "",
+      "aspect": "4:5",
+      "caption": "TODO: POPULATE_USER_DATA — session notes.",
+      "metrics": [
+        {
+          "label": "Squat",
+          "value": "— kg × —"
+        },
+        {
+          "label": "Duration",
+          "value": "— min"
+        },
+        {
+          "label": "RPE",
+          "value": "—"
+        }
+      ],
+      "private": false
+    },
+    {
+      "id": "s03",
+      "title": "VNA sweep, rev B antenna",
+      "category": "RF & Lab",
+      "date": "2026-11-29",
+      "location": "Lab",
+      "image": "",
+      "aspect": "16:9",
+      "gear": "TODO: POPULATE_USER_DATA",
+      "caption": "TODO: POPULATE_USER_DATA — what was measured and what changed.",
+      "private": false
+    },
+    {
+      "id": "s04",
+      "title": "Atlantic seaboard",
+      "category": "Photography",
+      "date": "2026-11-22",
+      "location": "Camps Bay",
+      "image": "",
+      "aspect": "16:9",
+      "gear": "TODO: POPULATE_USER_DATA",
+      "caption": "TODO: POPULATE_USER_DATA",
+      "private": false
+    },
+    {
+      "id": "s05",
+      "title": "Sunday, offline",
+      "category": "Life",
+      "date": "2026-11-16",
+      "location": "Cape Town",
+      "image": "",
+      "aspect": "4:5",
+      "caption": "TODO: POPULATE_USER_DATA",
+      "private": false
+    },
+    {
+      "id": "s06",
+      "title": "Hygiene Hero — LED ring bring-up",
+      "category": "RF & Lab",
+      "date": "2026-11-10",
+      "location": "Lab",
+      "image": "",
+      "aspect": "4:5",
+      "caption": "TODO: POPULATE_USER_DATA",
+      "private": false
+    },
+    {
+      "id": "s07",
+      "title": "Conditioning block",
+      "category": "Training & Physique",
+      "date": "2026-11-02",
+      "location": "Sea Point",
+      "image": "",
+      "aspect": "4:5",
+      "caption": "TODO: POPULATE_USER_DATA",
+      "metrics": [
+        {
+          "label": "Distance",
+          "value": "— km"
+        },
+        {
+          "label": "Pace",
+          "value": "— /km"
+        }
+      ],
+      "private": false
+    },
+    {
+      "id": "s08",
+      "title": "Physique check-in",
+      "category": "Training & Physique",
+      "date": "2026-10-28",
+      "image": "",
+      "aspect": "4:5",
+      "caption": "TODO: POPULATE_USER_DATA — private progress photo.",
+      "metrics": [
+        {
+          "label": "Bodyweight",
+          "value": "— kg"
+        }
+      ],
+      "private": true
+    },
+    {
+      "id": "s09",
+      "title": "Lion's Head, dusk",
+      "category": "Photography",
+      "date": "2026-10-19",
+      "location": "Lion's Head",
+      "image": "",
+      "aspect": "4:5",
+      "gear": "TODO: POPULATE_USER_DATA",
+      "caption": "TODO: POPULATE_USER_DATA",
+      "private": false
+    },
+    {
+      "id": "s10",
+      "title": "Family dinner",
+      "category": "Life",
+      "date": "2026-10-12",
+      "image": "",
+      "aspect": "16:9",
+      "caption": "TODO: POPULATE_USER_DATA — private.",
+      "private": true
+    },
+    {
+      "id": "s11",
+      "title": "Bench reflow",
+      "category": "RF & Lab",
+      "date": "2026-10-05",
+      "location": "Lab",
+      "image": "",
+      "aspect": "16:9",
+      "caption": "TODO: POPULATE_USER_DATA",
+      "private": false
+    },
+    {
+      "id": "s12",
+      "title": "Upper-body day",
+      "category": "Training & Physique",
+      "date": "2026-09-30",
+      "image": "",
+      "aspect": "4:5",
+      "caption": "TODO: POPULATE_USER_DATA",
+      "metrics": [
+        {
+          "label": "Bench",
+          "value": "— kg × —"
+        }
+      ],
+      "private": false
+    }
+  ]
+}

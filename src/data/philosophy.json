@@ -1,0 +1,105 @@
+{
+  "_todo": "Essays are drafted as neutral outlines of each position. Rewrite in your own voice — this section should read as your view, not a summary.",
+  "intro": "What follows is opt-in. It is how I think about belief, existence and how to live — written plainly, from first principles, and open to argument.",
+  "essays": [
+    {
+      "id": "atheism",
+      "title": "Atheism & Rational Inquiry",
+      "kicker": "On belief",
+      "thesis": "Belief should be proportioned to evidence. Absent good evidence for a god, the reasonable position is not to believe in one.",
+      "sections": [
+        {
+          "heading": "Burden of proof",
+          "body": [
+            "The person making a positive claim carries the burden of supporting it. Declining to accept an unsupported claim is not itself a claim.",
+            "TODO: POPULATE_USER_DATA — your own framing."
+          ]
+        },
+        {
+          "heading": "How I decide what's true",
+          "body": [
+            "Prefer explanations that are testable, make risky predictions and survive attempts to refute them. Hold conclusions with confidence that tracks the strength of the evidence, and change them when it changes.",
+            "TODO: POPULATE_USER_DATA"
+          ]
+        },
+        {
+          "heading": "Meaning without metaphysics",
+          "body": [
+            "TODO: POPULATE_USER_DATA — where purpose and ethics come from without a deity."
+          ]
+        }
+      ],
+      "references": [
+        {
+          "author": "Bertrand Russell",
+          "work": "Is There a God?",
+          "year": "1952"
+        },
+        {
+          "author": "Karl Popper",
+          "work": "The Logic of Scientific Discovery",
+          "year": "1959"
+        }
+      ]
+    },
+    {
+      "id": "anti-natalism",
+      "title": "Anti-Natalism",
+      "kicker": "On existence",
+      "thesis": "Coming into existence carries guaranteed harms and no benefit that anyone is deprived of by never existing.",
+      "sections": [
+        {
+          "heading": "The asymmetry",
+          "body": [
+            "David Benatar's argument rests on an asymmetry: the absence of pain is good even if no one exists to enjoy that good, while the absence of pleasure is not bad unless someone exists who is deprived of it.",
+            "On this view, never existing has an advantage over existing that existing cannot make up for."
+          ]
+        },
+        {
+          "heading": "Objections I take seriously",
+          "body": [
+            "TODO: POPULATE_USER_DATA — the strongest counter-arguments and your response."
+          ]
+        },
+        {
+          "heading": "What it does and doesn't imply",
+          "body": [
+            "Anti-natalism is a claim about bringing new people into existence. It is not a claim that existing lives are not worth continuing.",
+            "TODO: POPULATE_USER_DATA"
+          ]
+        }
+      ],
+      "references": [
+        {
+          "author": "David Benatar",
+          "work": "Better Never to Have Been: The Harm of Coming into Existence",
+          "year": "2006"
+        },
+        {
+          "author": "David Benatar",
+          "work": "The Human Predicament",
+          "year": "2017"
+        }
+      ]
+    }
+  ],
+  "principles": [
+    {
+      "title": "Off social media",
+      "body": "By choice. Attention is finite; spend it on work, people and craft that compound."
+    },
+    {
+      "title": "Systems thinking",
+      "body": "Treat a life like a system: inputs, feedback loops, failure modes. TODO: POPULATE_USER_DATA — how you apply this."
+    },
+    {
+      "title": "Physical discipline",
+      "body": "Train consistently. Strength, conditioning, sleep and nutrition are the substrate everything else runs on."
+    },
+    {
+      "title": "Intentionality",
+      "body": "TODO: POPULATE_USER_DATA — decide deliberately what deserves time, and say no to the rest."
+    }
+  ],
+  "principlesTitle": "Personal Philosophy"
+}

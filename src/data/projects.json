@@ -1,0 +1,486 @@
+{
+  "_todo": "Hygiene Hero narrative is drafted from the brief; confirm hardware specifics (MCU, sensors) and add GitHub links. RF/FPGA project entries are templates — replace titles, specs and links with your real work. Every project 'github' field is empty — add repository URLs.",
+  "flagship": {
+    "id": "hygiene-hero",
+    "name": "Hygiene Hero",
+    "tagline": "Twenty seconds, done right. Every time.",
+    "problem": "Children rush handwashing: a splash of water, no soap, three seconds under the tap. Telling them to do better doesn't stick — nothing in the bathroom shows them what 'done properly' looks like.",
+    "solution": "Hygiene Hero is an embedded system mounted at the basin. It senses when a child steps up, then walks them through each stage — wet, soap, scrub, rinse — with light and sound, holding the scrub stage for a full twenty seconds and celebrating completion.",
+    "impact": [
+      "Turns an instruction into a routine with immediate feedback",
+      "Enforces the 20-second scrub recommended by public-health guidance",
+      "TODO: POPULATE_USER_DATA (measured results, e.g. average wash time before vs. after)"
+    ],
+    "architecture": [
+      {
+        "layer": "Sensing",
+        "components": [
+          "Presence sensor (IR / ultrasonic)",
+          "Soap-dispense detection",
+          "Water-flow sensing — TODO: POPULATE_USER_DATA"
+        ]
+      },
+      {
+        "layer": "Control",
+        "components": [
+          "Microcontroller — TODO: POPULATE_USER_DATA",
+          "Finite-state machine firmware",
+          "Debounce & timing logic"
+        ]
+      },
+      {
+        "layer": "Feedback",
+        "components": [
+          "RGB LED progress ring",
+          "Piezo / audio cues",
+          "Completion reward state"
+        ]
+      },
+      {
+        "layer": "Power",
+        "components": [
+          "TODO: POPULATE_USER_DATA (supply / battery)",
+          "Low-power idle mode"
+        ]
+      }
+    ],
+    "pipeline": [
+      {
+        "step": "Detect",
+        "detail": "Presence sensor wakes the controller from low-power idle."
+      },
+      {
+        "step": "Classify",
+        "detail": "Filtered sensor readings advance the state machine; spurious triggers are rejected."
+      },
+      {
+        "step": "Guide",
+        "detail": "Each state drives a distinct light and sound pattern."
+      },
+      {
+        "step": "Time",
+        "detail": "Hardware timer holds the scrub state for 20 s; early exit resets the step."
+      },
+      {
+        "step": "Reward",
+        "detail": "Completion animation, then return to idle."
+      }
+    ],
+    "stages": [
+      {
+        "id": "idle",
+        "label": "Idle",
+        "caption": "Low-power standby. Waiting for someone to step up.",
+        "duration": 2
+      },
+      {
+        "id": "detect",
+        "label": "Detected",
+        "caption": "Presence sensed. The ring wakes up and says hello.",
+        "duration": 1.5
+      },
+      {
+        "id": "wet",
+        "label": "Wet hands",
+        "caption": "Water on. Blue pulse while hands get wet.",
+        "duration": 3
+      },
+      {
+        "id": "soap",
+        "label": "Soap",
+        "caption": "Dispense detected. Amber confirms soap.",
+        "duration": 2.5
+      },
+      {
+        "id": "scrub",
+        "label": "Scrub · 20 s",
+        "caption": "The progress ring fills over a full twenty seconds.",
+        "duration": 20
+      },
+      {
+        "id": "rinse",
+        "label": "Rinse",
+        "caption": "Rinse cue until hands leave the basin.",
+        "duration": 3
+      },
+      {
+        "id": "done",
+        "label": "Done",
+        "caption": "Green completion state and a short reward chime.",
+        "duration": 3
+      }
+    ],
+    "specs": [
+      {
+        "label": "Controller",
+        "value": "TODO: POPULATE_USER_DATA"
+      },
+      {
+        "label": "Sensors",
+        "value": "TODO: POPULATE_USER_DATA"
+      },
+      {
+        "label": "Feedback",
+        "value": "RGB LED ring · audio"
+      },
+      {
+        "label": "Scrub timer",
+        "value": "20 s (hardware timer)"
+      },
+      {
+        "label": "Power",
+        "value": "TODO: POPULATE_USER_DATA"
+      },
+      {
+        "label": "Firmware",
+        "value": "C/C++ finite-state machine"
+      }
+    ],
+    "github": "",
+    "calibre": "01",
+    "breakdown": [
+      {
+        "id": "sensors",
+        "label": "Sensors",
+        "title": "Knowing someone is there.",
+        "body": "A presence sensor wakes the system; dispense and flow sensing confirm each step actually happened rather than trusting a button press.",
+        "specs": [
+          {
+            "label": "Presence",
+            "value": "IR / ultrasonic — TODO: POPULATE_USER_DATA"
+          },
+          {
+            "label": "Soap",
+            "value": "Dispense detection — TODO: POPULATE_USER_DATA"
+          },
+          {
+            "label": "Water",
+            "value": "Flow sensing — TODO: POPULATE_USER_DATA"
+          },
+          {
+            "label": "Filtering",
+            "value": "Debounce + threshold hysteresis"
+          }
+        ]
+      },
+      {
+        "id": "timing",
+        "label": "Timing logic",
+        "title": "Twenty seconds is twenty seconds.",
+        "body": "A finite-state machine sequences the wash. The scrub state is held by a hardware timer for a full twenty seconds; leaving early resets the step instead of skipping it.",
+        "specs": [
+          {
+            "label": "Model",
+            "value": "Finite-state machine, 7 states"
+          },
+          {
+            "label": "Scrub hold",
+            "value": "20.0 s hardware timer"
+          },
+          {
+            "label": "Early exit",
+            "value": "Step reset"
+          },
+          {
+            "label": "Idle",
+            "value": "Low-power sleep, sensor wake"
+          }
+        ]
+      },
+      {
+        "id": "feedback",
+        "label": "Feedback",
+        "title": "Light and sound a child understands.",
+        "body": "Every state has its own colour and cue. The LED ring fills during the scrub like a dial, so progress is visible without reading anything.",
+        "specs": [
+          {
+            "label": "Visual",
+            "value": "RGB LED progress ring"
+          },
+          {
+            "label": "Audio",
+            "value": "Piezo cues per state"
+          },
+          {
+            "label": "Completion",
+            "value": "Reward animation + chime"
+          }
+        ]
+      },
+      {
+        "id": "hardware",
+        "label": "Architecture",
+        "title": "Four layers, one loop.",
+        "body": "Sensing feeds control; control drives feedback; power management keeps the unit asleep until it's needed.",
+        "specs": [
+          {
+            "label": "Controller",
+            "value": "TODO: POPULATE_USER_DATA"
+          },
+          {
+            "label": "Firmware",
+            "value": "C/C++, interrupt-driven"
+          },
+          {
+            "label": "Power",
+            "value": "TODO: POPULATE_USER_DATA"
+          },
+          {
+            "label": "Enclosure",
+            "value": "TODO: POPULATE_USER_DATA"
+          }
+        ]
+      }
+    ]
+  },
+  "projects": [
+    {
+      "id": "yagi-array",
+      "title": "Directional Yagi–Uda Antenna",
+      "category": "RF",
+      "year": "TODO: POPULATE_USER_DATA",
+      "summary": "Design, simulation and measurement of a high-gain directional antenna.",
+      "description": "TODO: POPULATE_USER_DATA — design goals (band, gain, front-to-back ratio), simulation approach, fabrication and measured results versus simulation.",
+      "specs": [
+        {
+          "label": "Band",
+          "value": "TODO: POPULATE_USER_DATA"
+        },
+        {
+          "label": "Gain",
+          "value": "TODO: POPULATE_USER_DATA"
+        },
+        {
+          "label": "F/B ratio",
+          "value": "TODO: POPULATE_USER_DATA"
+        },
+        {
+          "label": "Tools",
+          "value": "TODO: POPULATE_USER_DATA"
+        }
+      ],
+      "blocks": [
+        "Requirements",
+        "EM simulation",
+        "Fabrication",
+        "VNA measurement",
+        "Field test"
+      ],
+      "tags": [
+        "Antenna",
+        "Simulation",
+        "VNA"
+      ],
+      "github": ""
+    },
+    {
+      "id": "link-budget",
+      "title": "Point-to-Point Link Budget Tool",
+      "category": "RF",
+      "year": "TODO: POPULATE_USER_DATA",
+      "summary": "Link budget and fade-margin calculator for directional links.",
+      "description": "TODO: POPULATE_USER_DATA — what the tool computes (FSPL, Fresnel clearance, fade margin), inputs and outputs.",
+      "specs": [
+        {
+          "label": "Language",
+          "value": "TODO: POPULATE_USER_DATA"
+        },
+        {
+          "label": "Models",
+          "value": "FSPL · Fresnel zone · fade margin"
+        }
+      ],
+      "blocks": [
+        "Tx power + gain",
+        "Path loss model",
+        "Rx sensitivity",
+        "Margin report"
+      ],
+      "tags": [
+        "Link budget",
+        "Propagation"
+      ],
+      "github": ""
+    },
+    {
+      "id": "fpga-fir",
+      "title": "Pipelined FIR Filter on FPGA",
+      "category": "FPGA",
+      "year": "TODO: POPULATE_USER_DATA",
+      "summary": "Fixed-point FIR filter in Verilog, verified against a MATLAB reference.",
+      "description": "TODO: POPULATE_USER_DATA — tap count, word lengths, pipelining strategy, resource usage and achieved Fmax.",
+      "specs": [
+        {
+          "label": "HDL",
+          "value": "Verilog"
+        },
+        {
+          "label": "Device",
+          "value": "TODO: POPULATE_USER_DATA"
+        },
+        {
+          "label": "Fmax",
+          "value": "TODO: POPULATE_USER_DATA"
+        },
+        {
+          "label": "Taps",
+          "value": "TODO: POPULATE_USER_DATA"
+        }
+      ],
+      "blocks": [
+        "MATLAB coefficients",
+        "Fixed-point quantise",
+        "Verilog RTL",
+        "Testbench",
+        "Synthesis"
+      ],
+      "tags": [
+        "Verilog",
+        "DSP",
+        "Fixed-point"
+      ],
+      "github": ""
+    },
+    {
+      "id": "fsm-controller",
+      "title": "Verilog Control FSM",
+      "category": "FPGA",
+      "year": "TODO: POPULATE_USER_DATA",
+      "summary": "Synthesisable state machine with full testbench coverage.",
+      "description": "TODO: POPULATE_USER_DATA",
+      "specs": [
+        {
+          "label": "HDL",
+          "value": "Verilog"
+        },
+        {
+          "label": "Verification",
+          "value": "TODO: POPULATE_USER_DATA"
+        }
+      ],
+      "blocks": [
+        "Spec",
+        "State diagram",
+        "RTL",
+        "Simulation",
+        "On-board test"
+      ],
+      "tags": [
+        "Verilog",
+        "FSM"
+      ],
+      "github": ""
+    },
+    {
+      "id": "riscv-pd",
+      "title": "RISC-V Core — Physical Design Pipeline",
+      "category": "Physical Design",
+      "year": "TODO: POPULATE_USER_DATA",
+      "summary": "RTL-to-GDSII implementation of a RISC-V core through an open-source physical design flow.",
+      "description": "TODO: POPULATE_USER_DATA — core (e.g. RV32I), PDK and node, flow used, die area, utilisation, achieved clock and signoff results (DRC/LVS, timing).",
+      "specs": [
+        {
+          "label": "ISA",
+          "value": "RISC-V — TODO: POPULATE_USER_DATA"
+        },
+        {
+          "label": "Flow",
+          "value": "TODO: POPULATE_USER_DATA (e.g. OpenLane / OpenROAD)"
+        },
+        {
+          "label": "PDK / node",
+          "value": "TODO: POPULATE_USER_DATA"
+        },
+        {
+          "label": "Clock",
+          "value": "TODO: POPULATE_USER_DATA"
+        },
+        {
+          "label": "Area",
+          "value": "TODO: POPULATE_USER_DATA"
+        }
+      ],
+      "blocks": [
+        "RTL",
+        "Synthesis",
+        "Floorplan",
+        "Placement",
+        "CTS",
+        "Routing",
+        "Signoff",
+        "GDSII"
+      ],
+      "tags": [
+        "RISC-V",
+        "Physical design",
+        "ASIC"
+      ],
+      "github": ""
+    },
+    {
+      "id": "matlab-modem",
+      "title": "Digital Modulation Study",
+      "category": "Signal Processing",
+      "year": "TODO: POPULATE_USER_DATA",
+      "summary": "BER performance of modulation schemes over AWGN and fading channels in MATLAB.",
+      "description": "TODO: POPULATE_USER_DATA — schemes compared, channel models, theoretical vs. simulated BER curves.",
+      "specs": [
+        {
+          "label": "Tool",
+          "value": "MATLAB"
+        },
+        {
+          "label": "Schemes",
+          "value": "TODO: POPULATE_USER_DATA"
+        },
+        {
+          "label": "Channels",
+          "value": "AWGN · fading"
+        }
+      ],
+      "blocks": [
+        "Bit source",
+        "Modulator",
+        "Channel",
+        "Demodulator",
+        "BER"
+      ],
+      "tags": [
+        "MATLAB",
+        "Modulation",
+        "BER"
+      ],
+      "github": ""
+    },
+    {
+      "id": "hygiene-hero-fw",
+      "title": "Hygiene Hero Firmware",
+      "category": "Embedded",
+      "year": "TODO: POPULATE_USER_DATA",
+      "summary": "Interrupt-driven state machine firmware behind Hygiene Hero.",
+      "description": "The firmware that sequences sensing, timing and feedback for Hygiene Hero. See the flagship section for the full system.",
+      "specs": [
+        {
+          "label": "Language",
+          "value": "C/C++"
+        },
+        {
+          "label": "MCU",
+          "value": "TODO: POPULATE_USER_DATA"
+        }
+      ],
+      "blocks": [
+        "Sensor ISR",
+        "Filter",
+        "State machine",
+        "LED / audio driver"
+      ],
+      "tags": [
+        "Firmware",
+        "FSM",
+        "Sensors"
+      ],
+      "github": ""
+    }
+  ]
+}

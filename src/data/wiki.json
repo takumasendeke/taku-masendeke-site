@@ -1,0 +1,225 @@
+{
+  "_todo": "Chapters, athletics and school/team glossary entries are placeholders. Inline links use [[term-id|Display text]] and must match a glossary id. Glossary entries accept an optional 'image' (path under public/) shown in the footnote card.",
+  "title": "Takudzwa Antony Masendeke",
+  "summary": "Takudzwa Antony Masendeke is an RF engineer based in [[cape-town|Cape Town]], South Africa, working on directional antennas, signal systems and digital hardware design. He is the creator of [[hygiene-hero|Hygiene Hero]], an embedded system that teaches children proper handwashing.",
+  "chapters": [
+    {
+      "id": "early-years",
+      "title": "Early Years & Pre-School",
+      "period": "TODO: POPULATE_USER_DATA (years)",
+      "lede": "TODO: POPULATE_USER_DATA — one-sentence summary of early childhood.",
+      "body": [
+        "Born in TODO: POPULATE_USER_DATA (city) to TODO: POPULATE_USER_DATA. Early memories, family, the first signs of curiosity about how things work.",
+        "Attended [[preschool|TODO: POPULATE_USER_DATA (pre-school name)]], where TODO: POPULATE_USER_DATA."
+      ],
+      "facts": [
+        {
+          "label": "Pre-school",
+          "value": "TODO: POPULATE_USER_DATA"
+        },
+        {
+          "label": "Home town",
+          "value": "TODO: POPULATE_USER_DATA"
+        }
+      ]
+    },
+    {
+      "id": "primary-school",
+      "title": "Primary School",
+      "period": "TODO: POPULATE_USER_DATA (years)",
+      "lede": "TODO: POPULATE_USER_DATA — first formal schooling, first teams.",
+      "body": [
+        "Attended [[primary-school|TODO: POPULATE_USER_DATA (primary school name)]] from TODO: POPULATE_USER_DATA to TODO: POPULATE_USER_DATA.",
+        "First competitive sport: TODO: POPULATE_USER_DATA. Represented [[primary-team|TODO: POPULATE_USER_DATA (team name)]]."
+      ],
+      "facts": [
+        {
+          "label": "School",
+          "value": "TODO: POPULATE_USER_DATA"
+        },
+        {
+          "label": "Favourite subject",
+          "value": "TODO: POPULATE_USER_DATA"
+        }
+      ]
+    },
+    {
+      "id": "high-school",
+      "title": "High School",
+      "period": "TODO: POPULATE_USER_DATA (years)",
+      "lede": "TODO: POPULATE_USER_DATA — mathematics, physics and the decision to pursue engineering.",
+      "body": [
+        "Attended [[high-school|TODO: POPULATE_USER_DATA (high school name)]]. Academic focus on TODO: POPULATE_USER_DATA.",
+        "Sport and leadership: TODO: POPULATE_USER_DATA. The moment engineering became the obvious path: TODO: POPULATE_USER_DATA."
+      ],
+      "facts": [
+        {
+          "label": "School",
+          "value": "TODO: POPULATE_USER_DATA"
+        },
+        {
+          "label": "Matric subjects",
+          "value": "TODO: POPULATE_USER_DATA"
+        }
+      ]
+    },
+    {
+      "id": "university",
+      "title": "University & Engineering Studies",
+      "period": "TODO: POPULATE_USER_DATA (years)",
+      "lede": "Formal training in electrical engineering, specialising toward RF and digital hardware.",
+      "body": [
+        "Studied TODO: POPULATE_USER_DATA (degree) at [[university|TODO: POPULATE_USER_DATA (university name)]]. Coursework spanning electromagnetics, [[verilog|Verilog]] and [[fpga|FPGA]] design, and [[dsp|digital signal processing]].",
+        "Design work culminated in [[hygiene-hero|Hygiene Hero]], an embedded bathroom system that guides children through a complete handwashing routine, and in RF projects centred on the [[yagi|Yagi–Uda antenna]] and directional link design.",
+        "Final-year project and thesis: TODO: POPULATE_USER_DATA."
+      ],
+      "facts": [
+        {
+          "label": "Degree",
+          "value": "TODO: POPULATE_USER_DATA"
+        },
+        {
+          "label": "Specialisation",
+          "value": "RF & digital hardware"
+        },
+        {
+          "label": "Graduated",
+          "value": "TODO: POPULATE_USER_DATA"
+        }
+      ]
+    }
+  ],
+  "athletics": [
+    {
+      "sport": "TODO: POPULATE_USER_DATA",
+      "ageRange": "6–12",
+      "years": "TODO: POPULATE_USER_DATA",
+      "team": "TODO: POPULATE_USER_DATA",
+      "institution": "TODO: POPULATE_USER_DATA",
+      "stage": "Primary School",
+      "role": "TODO: POPULATE_USER_DATA"
+    },
+    {
+      "sport": "TODO: POPULATE_USER_DATA",
+      "ageRange": "13–18",
+      "years": "TODO: POPULATE_USER_DATA",
+      "team": "TODO: POPULATE_USER_DATA",
+      "institution": "TODO: POPULATE_USER_DATA",
+      "stage": "High School",
+      "role": "TODO: POPULATE_USER_DATA",
+      "highlight": "TODO: POPULATE_USER_DATA"
+    },
+    {
+      "sport": "TODO: POPULATE_USER_DATA",
+      "ageRange": "18–22",
+      "years": "TODO: POPULATE_USER_DATA",
+      "team": "TODO: POPULATE_USER_DATA",
+      "institution": "TODO: POPULATE_USER_DATA",
+      "stage": "University",
+      "role": "TODO: POPULATE_USER_DATA"
+    },
+    {
+      "sport": "Strength & conditioning",
+      "ageRange": "18+",
+      "years": "Ongoing",
+      "team": "Independent",
+      "institution": "—",
+      "stage": "Adult",
+      "role": "Athlete",
+      "highlight": "Logged in The Stream"
+    }
+  ],
+  "glossary": [
+    {
+      "id": "cape-town",
+      "title": "Cape Town",
+      "kind": "Place",
+      "summary": "Legislative capital of South Africa, on the south-western tip of the continent between Table Mountain and the Atlantic.",
+      "image": ""
+    },
+    {
+      "id": "hygiene-hero",
+      "title": "Hygiene Hero",
+      "kind": "Concept",
+      "summary": "An embedded bathroom system for children that detects a handwashing attempt and guides each step — wet, soap, a timed 20-second scrub, rinse — with light and sound feedback.",
+      "image": ""
+    },
+    {
+      "id": "verilog",
+      "title": "Verilog",
+      "kind": "Concept",
+      "summary": "A hardware description language (IEEE 1364) used to model and synthesise digital circuits at the register-transfer level.",
+      "image": ""
+    },
+    {
+      "id": "fpga",
+      "title": "FPGA",
+      "kind": "Concept",
+      "summary": "Field-programmable gate array: a chip of configurable logic blocks and routing that can be re-wired after manufacture to implement custom digital hardware.",
+      "image": ""
+    },
+    {
+      "id": "dsp",
+      "title": "Digital signal processing",
+      "kind": "Concept",
+      "summary": "The mathematical manipulation of sampled signals — filtering, spectral analysis, modulation — performed in software or dedicated hardware.",
+      "image": ""
+    },
+    {
+      "id": "yagi",
+      "title": "Yagi–Uda antenna",
+      "kind": "Concept",
+      "summary": "A directional antenna of a driven element plus parasitic reflector and directors, giving high forward gain from a simple, rugged structure.",
+      "image": ""
+    },
+    {
+      "id": "benatar",
+      "title": "David Benatar",
+      "kind": "Person",
+      "summary": "South African philosopher at the University of Cape Town, author of Better Never to Have Been (2006), the best-known modern argument for anti-natalism.",
+      "image": ""
+    },
+    {
+      "id": "preschool",
+      "title": "TODO: POPULATE_USER_DATA",
+      "kind": "School",
+      "summary": "TODO: POPULATE_USER_DATA — one-line description of the pre-school.",
+      "image": ""
+    },
+    {
+      "id": "primary-school",
+      "title": "TODO: POPULATE_USER_DATA",
+      "kind": "School",
+      "summary": "TODO: POPULATE_USER_DATA — one-line description of the primary school.",
+      "image": ""
+    },
+    {
+      "id": "primary-team",
+      "title": "TODO: POPULATE_USER_DATA",
+      "kind": "Team",
+      "summary": "TODO: POPULATE_USER_DATA — team, league, notable results.",
+      "image": ""
+    },
+    {
+      "id": "high-school",
+      "title": "TODO: POPULATE_USER_DATA",
+      "kind": "School",
+      "summary": "TODO: POPULATE_USER_DATA — one-line description of the high school.",
+      "image": ""
+    },
+    {
+      "id": "university",
+      "title": "TODO: POPULATE_USER_DATA",
+      "kind": "School",
+      "summary": "TODO: POPULATE_USER_DATA — university and faculty.",
+      "image": ""
+    },
+    {
+      "id": "risc-v",
+      "title": "RISC-V",
+      "kind": "Concept",
+      "summary": "An open, royalty-free instruction-set architecture. Its openness makes it a common subject for end-to-end physical-design flows, from RTL to a manufacturable layout (GDSII).",
+      "image": ""
+    }
+  ]
+}
