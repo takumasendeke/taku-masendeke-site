@@ -2,6 +2,7 @@ import { motion, useScroll, useTransform } from 'motion/react'
 import { useRef, type ElementType, type ReactNode } from 'react'
 import { segment, type SegmentId } from '../data'
 import { lux } from '../lib/motion'
+import { Loops } from './Loops'
 import { SegmentImage } from './SegmentImage'
 
 const VIEW = { once: true, margin: '-8% 0px' } as const
@@ -65,6 +66,7 @@ export function SettlePlate({ children, className = '' }: { children: ReactNode;
 /** Section header: index · label, oversized title, optional lede, and the part's photograph beside it. */
 export function SectionHead({ index, label, title, lede, id, segment: seg }: { index: string; label: string; title: ReactNode; lede?: string; id?: string; segment?: SegmentId }) {
   const s = seg && segment(seg)
+  const ref = useRef<HTMLDivElement>(null)
   return (
     <header id={id} className="scroll-mt-24">
       <div className="flex items-baseline justify-between gap-6">
@@ -74,8 +76,9 @@ export function SectionHead({ index, label, title, lede, id, segment: seg }: { i
         </p>
       </div>
       <Rule className="mt-5" />
-      <div className={s ? 'mt-10 grid grid-cols-[minmax(0,1fr)] items-end gap-10 md:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] lg:gap-16' : ''}>
-        <div>
+      <div ref={ref} className={`relative isolate ${s ? 'mt-10 grid grid-cols-[minmax(0,1fr)] items-end gap-10 md:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] lg:gap-16' : ''}`}>
+        {s && <Loops target={ref} seed={Number(index) || 0} />}
+        <div className="relative z-10">
           <MaskText as="h2" className={`serif text-[clamp(3rem,8vw,7.5rem)] ${s ? '' : 'mt-10'}`}>
             {title}
           </MaskText>
@@ -86,7 +89,7 @@ export function SectionHead({ index, label, title, lede, id, segment: seg }: { i
           )}
         </div>
         {s && (
-          <SettlePlate className="aspect-[4/5] rounded-[1.75rem] md:rounded-[2rem]">
+          <SettlePlate className="relative z-10 aspect-[4/5] rounded-[1.75rem] md:rounded-[2rem]">
             <SegmentImage s={s} />
           </SettlePlate>
         )}

@@ -1,3 +1,5 @@
+import { useRef } from 'react'
+import { Loops } from '../components/Loops'
 import { Fade, MaskText, Rule, SettlePlate } from '../components/Reveal'
 import { SegmentImage } from '../components/SegmentImage'
 import { Txt } from '../components/Txt'
@@ -64,6 +66,7 @@ function EssayChapter({ e, n }: { e: Essay; n: number }) {
 
 export function Worldview() {
   const n = philosophy.essays.length + 1
+  const headRef = useRef<HTMLDivElement>(null)
   return (
     <div className="mx-auto max-w-[1600px] px-5 pt-40 pb-20 md:px-10">
       <header className="pb-24 md:pb-36">
@@ -71,8 +74,9 @@ export function Worldview() {
           <span className="text-accent">Worldview</span> — A deliberate chapter
         </p>
         <Rule className="mt-5" />
-        <div className="mt-14 grid grid-cols-[minmax(0,1fr)] items-end gap-10 md:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] lg:gap-16">
-          <div>
+        <div ref={headRef} className="relative isolate mt-14 grid grid-cols-[minmax(0,1fr)] items-end gap-10 md:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] lg:gap-16">
+          <Loops target={headRef} seed={3} />
+          <div className="relative z-10">
             <h1 className="serif text-[clamp(4rem,12vw,11rem)] leading-[0.9]">
               <MaskText>First</MaskText>
               <MaskText delay={0.12}>
@@ -83,7 +87,7 @@ export function Worldview() {
               <p className="mt-12 max-w-2xl text-[18px] leading-[1.8] text-muted">{philosophy.intro}</p>
             </Fade>
           </div>
-          <SettlePlate className="aspect-[4/5] rounded-[1.75rem] md:rounded-[2rem]">
+          <SettlePlate className="relative z-10 aspect-[4/5] rounded-[1.75rem] md:rounded-[2rem]">
             <SegmentImage s={segment('worldview')} />
           </SettlePlate>
         </div>

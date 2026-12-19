@@ -2,8 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 
 /**
  * Portrait behind fluted (reeded) frosted glass, rendered with a raw WebGL fragment shader.
- * A clear rectangular window cuts through the glass: it follows the pointer while it is over
- * the portrait and settles back over the eyes otherwise. `frostRef` (0–1) lets the parent
+ * A small soft clear circle follows the pointer while it moves (wider when it moves fast);
+ * when the pointer rests the glass frosts over entirely. `frostRef` (0–1) lets the parent
  * add glass as the hero scrolls away.
  *
  * Falls back to a plain <img> when WebGL is unavailable, and renders a single still frame
@@ -24,8 +24,8 @@ varying vec2 vUv;
 uniform sampler2D uTex;
 uniform vec2  uRes;      // canvas size, device px
 uniform vec2  uImg;      // image size, px
-uniform vec2  uMouse;    // window centre, device px (origin bottom-left)
-uniform vec2  uHalf;     // window half-size, device px
+uniform vec2  uMouse;    // circle centre, device px (origin bottom-left)
+uniform float uRadius;   // clear circle radius, device px
 uniform float uSoft;     // edge softness, device px
 uniform float uFrost;    // overall glass strength 0..1
 uniform float uFlute;    // flute width, device px
@@ -48,10 +48,9 @@ vec3 tex(vec2 uv) { return texture2D(uTex, clamp(uv, 0.001, 0.999)).rgb; }
 void main() {
   vec2 px = vUv * uRes;
 
-  // Clear window: signed distance to a rectangle, 0 inside it, 1 out in the glass.
-  vec2 q = abs(px - uMouse) - uHalf;
-  float sd = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0);
-  float glass = smoothstep(-uSoft * 0.25, uSoft, sd) * uFrost;
+  // Clear window: a soft circle, 0 inside it, 1 out in the glass.
+  float sd = length(px - uMouse) - uRadius;
+  float glass = smoothstep(-uSoft, uSoft, sd) * uFrost;
 
   // Each flute is a vertical cylinder lens: it compresses and shifts the image
   // across its width, so neighbouring flutes repeat offset slices of the portrait.
@@ -135,7 +134,7 @@ export function FrostedPortrait({ src, alt, frostRef, className = '' }: { src: s
     gl.enableVertexAttribArray(aPos)
     gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0)
     const U = (n: string) => gl.getUniformLocation(prog, n)
-    const u = { res: U('uRes'), img: U('uImg'), mouse: U('uMouse'), half: U('uHalf'), soft: U('uSoft'), frost: U('uFrost'), flute: U('uFlute'), time: U('uTime'), focus: U('uFocus'), anchor: U('uAnchor') }
+    const u = { res: U('uRes'), img: U('uImg'), mouse: U('uMouse'), radius: U('uRadius'), soft: U('uSoft'), frost: U('uFrost'), flute: U('uFlute'), time: U('uTime'), focus: U('uFocus'), anchor: U('uAnchor') }
 
     const tex = gl.createTexture()
     gl.bindTexture(gl.TEXTURE_2D, tex)
@@ -165,20 +164,31 @@ export function FrostedPortrait({ src, alt, frostRef, className = '' }: { src: s
     })
     ro.observe(cv)
 
-    // The clear window follows the pointer while it moves over the cover. When the pointer
-    // rests (or leaves, or a touch ends) the window closes and the glass frosts over entirely.
+    // The clear circle follows the pointer while it moves over the cover. When the pointer
+    // rests (or leaves, or a touch ends) the circle closes and the glass frosts over entirely.
     const EYES = { x: 0.497, y: 0.43 } // in the photo, used to keep the face in frame
     const target = { x: 0.5, y: 0.45 }
     const pos = { ...target }
     let lastMove = -1e9
     const IDLE_MS = 1300
+    // Pointer speed in CSS px per ms, smoothed: a quick flick widens the circle, a slow move keeps it small.
+    let speed = 0
+    let last = { x: 0, y: 0, t: 0 }
+    let grow = 0
     const onMove = (e: PointerEvent) => {
       const r = cv.getBoundingClientRect()
       const x = (e.clientX - r.left) / r.width
       const y = (e.clientY - r.top) / r.height
       const inside = x >= 0 && x <= 1 && y >= 0 && y <= 1
       if (inside && (e.pointerType === 'mouse' || e.type === 'pointerdown' || e.buttons)) {
-        if (performance.now() - lastMove > IDLE_MS) Object.assign(pos, { x, y }) // reopen where the pointer is
+        const now = performance.now()
+        if (now - lastMove > IDLE_MS) Object.assign(pos, { x, y }) // reopen where the pointer is
+        else {
+          const dt = Math.max(8, now - last.t)
+          const v = Math.hypot(e.clientX - last.x, e.clientY - last.y) / dt
+          speed = Math.max(speed * 0.7, v)
+        }
+        last = { x: e.clientX, y: e.clientY, t: now }
         target.x = x
         target.y = y
         lastMove = performance.now()
@@ -202,6 +212,9 @@ export function FrostedPortrait({ src, alt, frostRef, className = '' }: { src: s
       pos.y += (target.y - pos.y) * k
       const want = !still && now - lastMove < IDLE_MS ? 1 : 0
       openness += (want - openness) * (want ? 0.16 : 0.07)
+      speed *= 0.92
+      const boost = Math.min(1, Math.max(0, (speed - 1.1) / 3.4))
+      grow += (boost - grow) * (boost > grow ? 0.25 : 0.05)
 
       const scrollFrost = frostRef?.current ?? 0
       const open = openness * (1 - scrollFrost)
@@ -211,8 +224,8 @@ export function FrostedPortrait({ src, alt, frostRef, className = '' }: { src: s
       gl!.uniform2f(u.focus, EYES.x, 1 - EYES.y)
       gl!.uniform2f(u.anchor, 0.5, 1 - (W > H ? 0.46 : 0.42))
       gl!.uniform2f(u.mouse, pos.x * W, (1 - pos.y) * H)
-      gl!.uniform2f(u.half, base * 0.5 * open, base * 0.13 * open)
-      gl!.uniform1f(u.soft, base * 0.035)
+      gl!.uniform1f(u.radius, base * (0.09 + 0.14 * grow * grow) * open)
+      gl!.uniform1f(u.soft, base * (0.045 + 0.03 * grow))
       gl!.uniform1f(u.frost, 1)
       gl!.uniform1f(u.flute, Math.max(14, 26 * dpr * (W / dpr > 700 ? 1.15 : 0.8)))
       gl!.uniform1f(u.time, t)
