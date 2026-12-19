@@ -71,13 +71,13 @@ export function CalibreDial({ stageId, stageLabel, progress, index, total }: { s
   return (
     <div className="relative aspect-square w-full">
       <svg viewBox="0 0 100 100" className="absolute inset-0 h-full w-full" fill="none">
-        <circle cx="50" cy="50" r="49.6" stroke="rgba(255,255,255,0.16)" strokeWidth="0.15" />
-        <circle cx="50" cy="50" r={R} stroke="rgba(255,255,255,0.06)" strokeWidth="0.6" />
+        <circle cx="50" cy="50" r="49.6" stroke="rgba(14,15,18,0.16)" strokeWidth="0.15" />
+        <circle cx="50" cy="50" r={R} stroke="rgba(14,15,18,0.06)" strokeWidth="0.6" />
         <motion.circle
           cx="50"
           cy="50"
           r={R}
-          stroke="#c5a880"
+          stroke="#2b3bff"
           strokeWidth="0.6"
           strokeDasharray={C}
           transform="rotate(-90 50 50)"
@@ -88,37 +88,37 @@ export function CalibreDial({ stageId, stageLabel, progress, index, total }: { s
           const a = (i / 60) * Math.PI * 2 - Math.PI / 2
           const major = i % 15 === 0
           const r1 = major ? 39 : i % 5 === 0 ? 40.5 : 42
-          return <line key={i} x1={50 + Math.cos(a) * r1} y1={50 + Math.sin(a) * r1} x2={50 + Math.cos(a) * 43.5} y2={50 + Math.sin(a) * 43.5} stroke={major ? '#d8dce3' : 'rgba(216,220,227,0.4)'} strokeWidth={major ? 0.45 : i % 5 === 0 ? 0.3 : 0.15} />
+          return <line key={i} x1={50 + Math.cos(a) * r1} y1={50 + Math.sin(a) * r1} x2={50 + Math.cos(a) * 43.5} y2={50 + Math.sin(a) * 43.5} stroke={major ? '#2a2c31' : 'rgba(14,15,18,0.4)'} strokeWidth={major ? 0.45 : i % 5 === 0 ? 0.3 : 0.15} />
         })}
         {[0, 5, 10, 15].map((s, i) => {
           if (s === 10) return null // the readout sits where "10" would be, as a subdial replaces a numeral
           const a = (i / 4) * Math.PI * 2 - Math.PI / 2
           return (
-            <text key={s} x={50 + Math.cos(a) * 34} y={50 + Math.sin(a) * 34 + 1.4} textAnchor="middle" fontSize="3.6" fill="rgba(216,220,227,0.55)" fontFamily="JetBrains Mono Variable, monospace">
+            <text key={s} x={50 + Math.cos(a) * 34} y={50 + Math.sin(a) * 34 + 1.4} textAnchor="middle" fontSize="3.6" fill="rgba(14,15,18,0.55)" fontFamily="JetBrains Mono Variable, monospace">
               {s === 0 ? '20' : String(s).padStart(2, '0')}
             </text>
           )
         })}
         {/* Register: state index */}
-        <circle cx="50" cy="30" r="8" stroke="rgba(255,255,255,0.14)" strokeWidth="0.2" />
+        <circle cx="50" cy="30" r="8" stroke="rgba(14,15,18,0.14)" strokeWidth="0.2" />
         {Array.from({ length: total }, (_, i) => {
           const a = (i / total) * Math.PI * 2 - Math.PI / 2
-          return <circle key={i} cx={50 + Math.cos(a) * 6.2} cy={30 + Math.sin(a) * 6.2} r="0.45" fill={i <= index ? '#c5a880' : 'rgba(216,220,227,0.25)'} />
+          return <circle key={i} cx={50 + Math.cos(a) * 6.2} cy={30 + Math.sin(a) * 6.2} r="0.45" fill={i <= index ? '#2b3bff' : 'rgba(14,15,18,0.25)'} />
         })}
       </svg>
 
       <div className="absolute inset-x-0 top-[57%] text-center">
         <p className="label !text-[9px]">Hygiene Hero</p>
-        <p className="mono mt-2 text-[clamp(1.6rem,3.4vw,2.6rem)] text-ivory">{seconds.toFixed(1).padStart(4, '0')}</p>
-        <p className="label mt-1 !text-[9px] !text-gold">{stageLabel}</p>
+        <p className="mono mt-2 text-[clamp(1.6rem,3.4vw,2.6rem)] text-fg">{seconds.toFixed(1).padStart(4, '0')}</p>
+        <p className="label mt-1 !text-[9px] !text-accent">{stageLabel}</p>
       </div>
 
       {/* Seconds hand */}
       <motion.div className="absolute inset-0" animate={{ rotate: sweep * 360 }} transition={scrub ? { duration: 0.05, ease: 'linear' } : { duration: 1.2, ease: [0.16, 1, 0.3, 1] }}>
-        <span className="absolute left-1/2 top-[8%] h-[46%] w-px -translate-x-1/2 bg-gold" />
-        <span className="absolute left-1/2 top-[50%] h-[4%] w-px -translate-x-1/2 bg-gold/60" />
+        <span className="absolute left-1/2 top-[8%] h-[46%] w-px -translate-x-1/2 bg-accent" />
+        <span className="absolute left-1/2 top-[50%] h-[4%] w-px -translate-x-1/2 bg-accent/60" />
       </motion.div>
-      <span className="absolute left-1/2 top-1/2 h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 border border-gold bg-obsidian" />
+      <span className="absolute left-1/2 top-1/2 h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 border border-accent bg-canvas" />
     </div>
   )
 }

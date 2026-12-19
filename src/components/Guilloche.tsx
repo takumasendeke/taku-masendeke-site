@@ -28,17 +28,17 @@ export function Guilloche({ className = '' }: { className?: string }) {
 
   return (
     <svg viewBox="0 0 100 100" className={className} aria-hidden fill="none">
-      <circle cx="50" cy="50" r="49.5" stroke="rgba(197,168,128,0.22)" strokeWidth="0.06" />
-      <circle cx="50" cy="50" r="48.2" stroke="rgba(216,220,227,0.08)" strokeWidth="0.05" />
+      <circle cx="50" cy="50" r="49.5" stroke="rgba(43,59,255,0.22)" strokeWidth="0.06" />
+      <circle cx="50" cy="50" r="48.2" stroke="rgba(14,15,18,0.08)" strokeWidth="0.05" />
       {Array.from({ length: 60 }, (_, i) => {
         const a = (i / 60) * Math.PI * 2
         const r1 = i % 5 ? 48.4 : 47.4
-        return <line key={i} x1={50 + Math.cos(a) * r1} y1={50 + Math.sin(a) * r1} x2={50 + Math.cos(a) * 49.3} y2={50 + Math.sin(a) * 49.3} stroke="rgba(216,220,227,0.22)" strokeWidth={i % 5 ? 0.05 : 0.1} />
+        return <line key={i} x1={50 + Math.cos(a) * r1} y1={50 + Math.sin(a) * r1} x2={50 + Math.cos(a) * 49.3} y2={50 + Math.sin(a) * 49.3} stroke="rgba(14,15,18,0.22)" strokeWidth={i % 5 ? 0.05 : 0.1} />
       })}
       {bands.map((band, b) => (
         <motion.g key={b} initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 3, ease: [0.16, 1, 0.3, 1], delay: 0.4 + b * 0.35 }} style={{ transformOrigin: '50px 50px' }}>
           {band.map((d, i) => (
-            <path key={i} d={d} stroke="rgba(216,220,227,0.075)" strokeWidth="0.045" />
+            <path key={i} d={d} stroke="rgba(14,15,18,0.12)" strokeWidth="0.045" />
           ))}
         </motion.g>
       ))}

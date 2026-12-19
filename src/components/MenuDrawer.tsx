@@ -7,6 +7,7 @@ import type { Mode } from '../lib/useHashRoute'
 import { Guilloche } from './Guilloche'
 import { Heatmap } from './Heatmap'
 import { Overlay } from './Overlay'
+import { Roll } from './Roll'
 import { ModeSwitch } from './TopBar'
 
 interface Item {
@@ -38,12 +39,12 @@ const ITEMS: Item[] = [
     kicker: 'Engineering portfolio',
     preview: () => (
       <div>
-        <p className="label !text-gold">Calibre {projects.flagship.calibre}</p>
+        <p className="label !text-accent">Calibre {projects.flagship.calibre}</p>
         <p className="serif mt-4 text-[56px]">{projects.flagship.name}</p>
-        <p className="mt-4 max-w-sm text-rhodium">{projects.flagship.tagline}</p>
-        <ul className="mt-10 border-t border-hairline">
+        <p className="mt-4 max-w-sm text-muted">{projects.flagship.tagline}</p>
+        <ul className="mt-10 border-t border-line">
           {projects.projects.slice(0, 5).map((p) => (
-            <li key={p.id} className="flex justify-between border-b border-hairline py-3 text-[13px]">
+            <li key={p.id} className="flex justify-between border-b border-line py-3 text-[13px]">
               <span>{p.title}</span>
               <span className="label">{p.category}</span>
             </li>
@@ -59,10 +60,10 @@ const ITEMS: Item[] = [
     title: 'Archive',
     kicker: 'A personal encyclopaedia',
     preview: () => (
-      <ol className="border-t border-hairline">
+      <ol className="border-t border-line">
         {wiki.chapters.map((c, i) => (
-          <li key={c.id} className="flex items-baseline gap-6 border-b border-hairline py-5">
-            <span className="mono w-8 text-gold">{roman(i + 1)}</span>
+          <li key={c.id} className="flex items-baseline gap-6 border-b border-line py-5">
+            <span className="mono w-8 text-accent">{roman(i + 1)}</span>
             <span className="serif text-[30px]">{c.title}</span>
           </li>
         ))}
@@ -88,10 +89,10 @@ const ITEMS: Item[] = [
     title: 'Worldview',
     kicker: 'Essays from first principles',
     preview: () => (
-      <ol className="border-t border-hairline">
+      <ol className="border-t border-line">
         {[...philosophy.essays.map((e) => e.title), philosophy.principlesTitle].map((t, i) => (
-          <li key={t} className="flex items-baseline gap-6 border-b border-hairline py-5">
-            <span className="mono w-8 text-gold">{roman(i + 1)}</span>
+          <li key={t} className="flex items-baseline gap-6 border-b border-line py-5">
+            <span className="mono w-8 text-accent">{roman(i + 1)}</span>
             <span className="serif text-[30px]">{t}</span>
           </li>
         ))}
@@ -112,9 +113,9 @@ export function MenuDrawer({ open, onClose, mode, onNavigate }: { open: boolean;
   return (
     <Overlay open={open} onClose={onClose} label="Menu">
       <div className="mx-auto flex min-h-full max-w-[1600px] flex-col px-5 md:px-10">
-        <div className="flex h-16 items-center justify-between border-b border-hairline">
-          <button type="button" onClick={onClose} data-autofocus className="flex items-center gap-3 text-[11px] font-medium tracking-[0.2em] uppercase">
-            <X className="h-4 w-4" strokeWidth={1.25} /> Close
+        <div className="flex h-20 items-center justify-between">
+          <button type="button" onClick={onClose} data-autofocus className="group flex h-10 items-center gap-2 rounded-full bg-fg pl-3.5 pr-4 text-[11px] font-medium tracking-[0.08em] text-canvas uppercase transition-colors hover:bg-accent">
+            <X className="h-4 w-4 transition-transform duration-500 group-hover:rotate-90" strokeWidth={1.5} /> <Roll>Close</Roll>
           </button>
           <ModeSwitch mode={mode} onMode={(m) => (onClose(), onNavigate(m))} />
         </div>
@@ -123,7 +124,7 @@ export function MenuDrawer({ open, onClose, mode, onNavigate }: { open: boolean;
           <nav aria-label="Sections">
             <ol>
               {ITEMS.map((item, i) => (
-                <li key={item.id} className="border-b border-hairline first:border-t">
+                <li key={item.id} className="border-b border-line first:border-t">
                   <button
                     type="button"
                     onMouseEnter={() => setHover(item.id)}
@@ -131,7 +132,7 @@ export function MenuDrawer({ open, onClose, mode, onNavigate }: { open: boolean;
                     onClick={() => pick(item)}
                     className="group flex w-full items-baseline gap-6 py-5 text-left md:py-6"
                   >
-                    <motion.span initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={lux(1, 0.3 + i * 0.06)} className="mono w-10 shrink-0 text-[12px] text-gold">
+                    <motion.span initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={lux(1, 0.3 + i * 0.06)} className="mono w-10 shrink-0 text-[12px] text-accent">
                       {roman(i + 1)}
                     </motion.span>
                     <span className="block overflow-hidden">
@@ -139,7 +140,7 @@ export function MenuDrawer({ open, onClose, mode, onNavigate }: { open: boolean;
                         initial={{ y: '105%' }}
                         animate={{ y: 0 }}
                         transition={lux(1.1, 0.25 + i * 0.07)}
-                        className={`serif block text-[clamp(2.75rem,5.4vw,5rem)] transition-colors duration-500 ${hover === item.id ? 'text-ivory' : 'text-rhodium-2 group-hover:text-ivory'}`}
+                        className={`serif block text-[clamp(2.75rem,5.4vw,5rem)] transition-colors duration-500 ${hover === item.id ? 'text-fg' : 'text-faint/70 group-hover:text-fg'}`}
                       >
                         {item.title}
                       </motion.span>
@@ -151,7 +152,7 @@ export function MenuDrawer({ open, onClose, mode, onNavigate }: { open: boolean;
             </ol>
           </nav>
 
-          <aside className="relative hidden min-h-[420px] border border-hairline bg-slate p-10 lg:block" aria-hidden>
+          <aside className="relative hidden min-h-[420px] rounded-[2rem] bg-surface p-10 lg:block" aria-hidden>
             <AnimatePresence mode="wait">
               <motion.div key={active.id} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={lux(0.6)} className="h-full">
                 {active.preview()}
@@ -160,9 +161,9 @@ export function MenuDrawer({ open, onClose, mode, onNavigate }: { open: boolean;
           </aside>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-4 border-t border-hairline py-6 text-[12px] text-rhodium">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-t border-line py-6 text-[12px] text-muted">
           <span className="label">{profile.title} — {profile.location}</span>
-          <a href={profile.contact.linkedin} target="_blank" rel="noreferrer" className="label link-draw hover:!text-ivory">
+          <a href={profile.contact.linkedin} target="_blank" rel="noreferrer" className="label link-draw hover:!text-fg">
             LinkedIn
           </a>
         </div>

@@ -27,6 +27,6 @@ export function LenisProvider({ children }: { children: ReactNode }) {
 export function scrollToId(lenis: Lenis | null, id: string, immediate = false) {
   const el = document.getElementById(id)
   if (!el) return
-  if (lenis) lenis.scrollTo(el, { duration: immediate ? 0 : 1.6, immediate })
+  if (lenis) lenis.scrollTo(el, { duration: immediate ? 0 : 1.6, immediate, force: true }) // force: a dossier opened by the same link has stopped Lenis
   else el.scrollIntoView({ behavior: immediate ? 'auto' : 'smooth' })
 }

@@ -15,15 +15,15 @@ export function Plate({ entry, index }: { entry: StreamEntry; index: number }) {
     <div
       role="img"
       aria-label={`${entry.title} — photograph to add`}
-      className="relative h-full w-full bg-slate"
+      className="relative h-full w-full bg-surface"
       style={{
         backgroundImage:
-          'radial-gradient(70% 55% at 50% 38%, rgba(216,220,227,0.07), transparent 70%), repeating-linear-gradient(90deg, rgba(255,255,255,0.018) 0 1px, transparent 1px 3px)',
+          'radial-gradient(80% 60% at 50% 110%, rgba(43,59,255,0.16), transparent 70%), repeating-linear-gradient(90deg, rgba(14,15,18,0.025) 0 1px, transparent 1px 3px)',
       }}
     >
-      <span className="mono absolute left-4 top-4 text-[10px] tracking-[0.15em] text-rhodium-2">PLATE {String(index).padStart(3, '0')}</span>
+      <span className="mono absolute left-4 top-4 text-[10px] tracking-[0.15em] text-faint">PLATE {String(index).padStart(3, '0')}</span>
       <span className="absolute inset-x-0 top-1/2 -translate-y-1/2 text-center">
-        <span className="label !text-rhodium-2">Photograph to follow</span>
+        <span className="label !text-faint">Photograph to follow</span>
       </span>
     </div>
   )

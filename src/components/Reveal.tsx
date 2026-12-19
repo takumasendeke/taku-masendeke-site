@@ -37,7 +37,7 @@ export function Rule({ className = '', delay = 0, gold = false }: { className?: 
   return (
     <motion.div
       aria-hidden
-      className={`h-px w-full origin-left ${gold ? 'bg-gold/50' : 'bg-hairline'} ${className}`}
+      className={`h-px w-full origin-left ${gold ? 'bg-accent/50' : 'bg-line'} ${className}`}
       initial={{ scaleX: 0 }}
       whileInView={{ scaleX: 1 }}
       viewport={VIEW}
@@ -66,7 +66,7 @@ export function SectionHead({ index, label, title, lede, id }: { index: string; 
     <header id={id} className="scroll-mt-24">
       <div className="flex items-baseline justify-between gap-6">
         <p className="label">
-          <span className="mono mr-4 text-gold">{index}</span>
+          <span className="mono mr-4 text-accent">{index}</span>
           {label}
         </p>
       </div>
@@ -76,7 +76,7 @@ export function SectionHead({ index, label, title, lede, id }: { index: string; 
       </MaskText>
       {lede && (
         <Fade delay={0.15}>
-          <p className="mt-8 max-w-2xl text-[17px] leading-[1.75] text-rhodium">{lede}</p>
+          <p className="mt-8 max-w-2xl text-[17px] leading-[1.75] text-muted">{lede}</p>
         </Fade>
       )}
     </header>

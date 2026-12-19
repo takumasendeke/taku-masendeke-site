@@ -3,41 +3,37 @@
 @import '@fontsource/cormorant-garamond/300-italic.css';
 @import '@fontsource/cormorant-garamond/400-italic.css';
 @import '@fontsource-variable/dm-sans';
+@import '@fontsource-variable/inter-tight';
 @import '@fontsource-variable/jetbrains-mono';
 @import 'tailwindcss';
 
 @theme {
   --font-serif: 'Cormorant Garamond', 'Times New Roman', serif;
+  --font-display: 'Inter Tight Variable', 'Helvetica Neue', Arial, sans-serif;
   --font-sans: 'DM Sans Variable', 'Helvetica Neue', Arial, sans-serif;
   --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
 
-  --color-obsidian: #08090b;
-  --color-slate: #111317;
-  --color-slate-2: #16181d;
-  --color-ivory: #f4f4f2;
-  --color-rhodium: #8e9299;
-  --color-rhodium-2: #5c6067;
-  --color-gold: #c5a880;
-  --color-steel: #d8dce3;
-  --color-hairline: rgba(255, 255, 255, 0.09);
-  --color-hairline-2: rgba(255, 255, 255, 0.16);
-  --color-paper: #ededea;
-  --color-ink: #0e0f12;
-  --color-ink-2: #6b6e74;
-
-  /* Architectural geometry: nothing rounder than 2px. */
-  --radius-*: initial;
-  --radius-xs: 1px;
-  --radius-sm: 2px;
+  /* Light studio canvas, near-black ink, one electric accent. */
+  --color-canvas: #ededea;
+  --color-surface: #e2e2de;
+  --color-surface-2: #d8d8d3;
+  --color-fg: #0e0f12;
+  --color-fg-soft: #2a2c31;
+  --color-muted: #5e6168;
+  --color-faint: #8d9096;
+  --color-accent: #2b3bff;
+  --color-line: rgba(14, 15, 18, 0.1);
+  --color-line-2: rgba(14, 15, 18, 0.18);
+  --color-night: #0b0c0f;
 
   --ease-lux: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @layer base {
   html {
-    background: var(--color-obsidian);
-    color: var(--color-ivory);
-    color-scheme: dark;
+    background: var(--color-canvas);
+    color: var(--color-fg);
+    color-scheme: light;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
@@ -57,11 +53,11 @@
     min-height: 100dvh;
   }
   ::selection {
-    background: rgba(197, 168, 128, 0.35);
-    color: var(--color-ivory);
+    background: var(--color-accent);
+    color: #fff;
   }
   :focus-visible {
-    outline: 1px solid var(--color-gold);
+    outline: 2px solid var(--color-accent);
     outline-offset: 3px;
   }
   button {
@@ -72,9 +68,15 @@
 @layer components {
   /* Tracked uppercase sub-label. */
   .label {
-    @apply font-sans text-[11px] font-medium tracking-[0.2em] uppercase text-rhodium;
+    @apply font-sans text-[11px] font-medium tracking-[0.2em] uppercase text-muted;
   }
+  /* Display face: tight neo-grotesk, set large. */
   .serif {
+    @apply font-display font-medium;
+    letter-spacing: -0.045em;
+    line-height: 0.95;
+  }
+  .editorial {
     @apply font-serif font-light;
     letter-spacing: -0.02em;
     line-height: 1;
@@ -84,11 +86,11 @@
     font-feature-settings: 'zero' 0;
   }
   .rule {
-    @apply h-px w-full bg-hairline;
+    @apply h-px w-full bg-line;
   }
   .todo-mark {
-    @apply font-mono text-[0.72em] tracking-[0.08em] uppercase text-gold/80;
-    border-bottom: 1px dotted rgba(197, 168, 128, 0.6);
+    @apply font-mono text-[0.72em] tracking-[0.08em] uppercase text-accent/80;
+    border-bottom: 1px dotted color-mix(in srgb, var(--color-accent) 60%, transparent);
   }
   /* Understated text link: hairline underline that draws in on hover. */
   .link-draw {

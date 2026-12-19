@@ -20,7 +20,7 @@ Everything lives in `src/data/*.json`. No component changes needed.
 | `stream.json` | Plates (`aspect`: `"4:5"` or `"16:9"`; `private: true` hides behind the vault) |
 | `philosophy.json` | Worldview essays and Personal Philosophy principles |
 
-- `TODO: POPULATE_USER_DATA` shows on the site as a small gold **to add** mark.
+- `TODO: POPULATE_USER_DATA` shows on the site as a small blue **to add** mark.
 - `training.sessions` is **sample data** so the telemetry grid renders. Replace it with real dates.
 - Every project `github` field is empty; dossiers say "Repository link to follow" until filled.
 - Photos go in `public/media/`, referenced as `"image": "media/file.jpg"`. CV: `public/cv.pdf` + `"cvUrl": "cv.pdf"`.

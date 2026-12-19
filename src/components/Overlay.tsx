@@ -30,7 +30,7 @@ export function Overlay({ open, onClose, label, variant = 'full', children, clas
 
   const anim = {
     full: { initial: { clipPath: 'inset(0 0 100% 0)' }, animate: { clipPath: 'inset(0 0 0% 0)' }, exit: { clipPath: 'inset(100% 0 0 0)' } },
-    right: { initial: { x: '100%' }, animate: { x: 0 }, exit: { x: '100%' } },
+    right: { initial: { x: '105%' }, animate: { x: 0 }, exit: { x: '105%' } },
     center: { initial: { opacity: 0, y: 12 }, animate: { opacity: 1, y: 0 }, exit: { opacity: 0, y: 8 } },
   }[variant]
 
@@ -39,7 +39,7 @@ export function Overlay({ open, onClose, label, variant = 'full', children, clas
       {open && (
         <div className="fixed inset-0 z-[80]" role="dialog" aria-modal="true" aria-label={label}>
           {variant !== 'full' && (
-            <motion.div className="absolute inset-0 bg-obsidian/80" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={lux(0.6)} onClick={onClose} />
+            <motion.div className="absolute inset-0 bg-night/40" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={lux(0.6)} onClick={onClose} />
           )}
           <motion.div
             ref={panel}
@@ -48,9 +48,9 @@ export function Overlay({ open, onClose, label, variant = 'full', children, clas
             transition={lux(variant === 'full' ? 1 : 0.9)}
             className={
               {
-                full: 'absolute inset-0 overflow-y-auto bg-obsidian',
-                right: 'absolute inset-y-0 right-0 w-full max-w-[640px] overflow-y-auto border-l border-hairline-2 bg-slate',
-                center: 'absolute left-1/2 top-[18vh] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 border border-hairline-2 bg-slate',
+                full: 'absolute inset-0 overflow-y-auto bg-canvas',
+                right: 'absolute inset-y-2 right-2 w-[calc(100%-1rem)] max-w-[640px] overflow-y-auto rounded-[1.75rem] bg-canvas',
+                center: 'absolute left-1/2 top-[18vh] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 rounded-[1.75rem] bg-canvas',
               }[variant] + ` ${className}`
             }
           >

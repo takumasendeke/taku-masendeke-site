@@ -55,7 +55,7 @@ export function SearchOverlay({ open, onClose, onSelect, unlocked }: { open: boo
   return (
     <Overlay open={open} onClose={onClose} label="Search the archive">
       <div className="mx-auto max-w-5xl px-5 md:px-10">
-        <div className="flex h-16 items-center justify-between border-b border-hairline">
+        <div className="flex h-16 items-center justify-between border-b border-line">
           <p className="label">Search the archive</p>
           <button type="button" onClick={onClose} className="flex items-center gap-3 text-[11px] font-medium tracking-[0.2em] uppercase">
             Close <X className="h-4 w-4" strokeWidth={1.25} />
@@ -80,7 +80,7 @@ export function SearchOverlay({ open, onClose, onSelect, unlocked }: { open: boo
           }}
           placeholder="Antenna, Verilog, Benatar…"
           aria-label="Search"
-          className="serif mt-14 w-full border-b border-hairline-2 bg-transparent pb-6 text-[clamp(2.5rem,6vw,4.5rem)] text-ivory outline-none placeholder:text-rhodium-2 focus:border-gold/60"
+          className="serif mt-14 w-full border-b border-line-2 bg-transparent pb-6 text-[clamp(2.5rem,6vw,4.5rem)] text-fg outline-none placeholder:text-faint focus:border-accent/60"
         />
         <p className="label mt-8 mb-2">{q ? `${results.length} results` : 'Index'}</p>
         <ol className="pb-20">
@@ -90,12 +90,12 @@ export function SearchOverlay({ open, onClose, onSelect, unlocked }: { open: boo
                 type="button"
                 onMouseMove={() => setI(idx)}
                 onClick={() => pick(d)}
-                className="group grid w-full grid-cols-[3rem_1fr_auto] items-baseline gap-4 border-b border-hairline py-5 text-left"
+                className="group grid w-full grid-cols-[3rem_1fr_auto] items-baseline gap-4 border-b border-line py-5 text-left"
               >
-                <span className={`mono text-[12px] ${idx === i ? 'text-gold' : 'text-rhodium-2'}`}>{pad(idx + 1)}</span>
+                <span className={`mono text-[12px] ${idx === i ? 'text-accent' : 'text-faint'}`}>{pad(idx + 1)}</span>
                 <span className="min-w-0">
-                  <span className={`serif block text-[28px] transition-colors duration-500 ${idx === i ? 'text-ivory' : 'text-rhodium'}`}>{d.title}</span>
-                  <span className="mt-1 block truncate text-[13px] text-rhodium-2">{d.text}</span>
+                  <span className={`serif block text-[28px] transition-colors duration-500 ${idx === i ? 'text-fg' : 'text-muted'}`}>{d.title}</span>
+                  <span className="mt-1 block truncate text-[13px] text-faint">{d.text}</span>
                 </span>
                 <span className="label flex items-center gap-2">
                   {d.kind}
@@ -104,7 +104,7 @@ export function SearchOverlay({ open, onClose, onSelect, unlocked }: { open: boo
               </button>
             </li>
           ))}
-          {q && results.length === 0 && <li className="serif py-10 text-[28px] text-rhodium">Nothing in the archive for “{q}”.</li>}
+          {q && results.length === 0 && <li className="serif py-10 text-[28px] text-muted">Nothing in the archive for “{q}”.</li>}
         </ol>
       </div>
     </Overlay>

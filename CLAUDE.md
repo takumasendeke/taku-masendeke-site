@@ -4,26 +4,26 @@
 - **Owner:** Takudzwa Antony Masendeke
 - **Primary Title:** RF Engineer
 - **Location:** Cape Town, South Africa
-- **Design Direction:** Inspired by Audemars Piguet's editorial site — high-horology luxury editorial meets precision RF & hardware engineering. (Inspiration only: never use their name, marks or assets on the site.)
-- **Cover (override, requested by the owner):** an editorial portrait hero — `src/sections/Hero.tsx` on a light paper page (`paper #EDEDEA`, `ink #0E0F12`, `ink-2 #6B6E74`), the portrait (`public/media/portrait.jpg`) behind a fluted frosted-glass **WebGL** shader (`src/components/FrostedPortrait.tsx`, raw WebGL1, no deps) that clears around the pointer and drifts when idle, with the name set across it in `mix-blend-difference`. The top bar takes dark ink over it (`light` prop) until it turns solid. Reference: hurma.dev "editorial portrait hero with frosted glass shader".
-- **Anti-AI Rules (STRICT, everywhere except that shader cover):**
-  - **NO** glassmorphism UI, backdrop-blur cards, floating iOS docks, neon gradients, or bubbly rounded UI.
-  - Sharp architectural geometry (`0px`–`2px` radius — enforced in `src/index.css` `@theme`), `1px` hairlines (`rgba(255,255,255,0.09)`), generous negative space, high-contrast editorial pacing.
-  - **Palette:** canvas `#08090B` · surface `#111317` · ink `#F4F4F2` · secondary `#8E9299` · accents `#C5A880` (champagne gold), `#D8DCE3` (polished steel).
+- **Design direction (current, chosen by the owner):**
+  - **Cover:** editorial portrait hero — `src/sections/Hero.tsx`, pinned (`sticky`) while the page slides up over it. The portrait (`public/media/portrait.jpg`, 892×1115, 4:5) sits behind a fluted frosted-glass **WebGL** shader (`src/components/FrostedPortrait.tsx`, raw WebGL1, no deps). A clear **rectangular window** cuts through the glass: it follows the pointer while it is over the portrait and rests over the eyes otherwise (`EYES` in that file). The name is set across it in Cormorant Garamond with `mix-blend-difference`. Reference: hurma.dev "editorial portrait hero with frosted glass shader".
+  - **Everything after the cover behaves like lusion.co** (behaviour and feel only — never copy their name, copy, logo or assets): a rounded sheet that slides over the cover, a statement filled in word by word on scroll (`ScrollWords`), a large tight grotesk display face, pill buttons whose label rolls on hover (`Roll`, `pill()`), a header that hides on scroll down and returns on scroll up, rounded project cards with hover zoom and a labelled cursor disc (`data-cursor="Label"` → `Cursor`), and a dark rounded closing panel.
+- **Palette** (`src/index.css` `@theme`): canvas `#EDEDEA` · surface `#E2E2DE` · fg `#0E0F12` · muted `#5E6168` · faint `#8D9096` · accent `#2B3BFF` (electric blue) · night `#0B0C0F` (footer) · hairlines `rgba(14,15,18,0.1)`. Use the semantic names (`bg-canvas`, `text-fg`, `text-accent`, `border-line`…), not raw hex.
+- No glassmorphism UI, backdrop-blur cards or neon gradients — the frosted glass belongs to the cover shader only.
 
 ## 2. Typography & Motion
-- Display: **Cormorant Garamond** (light, `-0.02em`); sub-labels uppercase tracked `0.2em`.
-- Body/UI: **DM Sans**. Telemetry/specs/dates/indices: **JetBrains Mono**, `tabular-nums`.
+- Display: **Inter Tight** via the `.serif` class (historic name: it is the display face, medium weight, `-0.045em`). Cover name only: **Cormorant Garamond** via `.editorial`.
+- Body/UI: **DM Sans**; small labels uppercase tracked. Telemetry/specs/dates/indices: **JetBrains Mono**, `tabular-nums`.
 - Fonts are self-hosted via `@fontsource` (no Google Fonts request at runtime).
-- **Lenis** inertial scroll (`src/lib/lenis.tsx`). Overlays call `lenis.stop()`; scroll with `scrollToId()`.
-- **motion**: easing `[0.16, 1, 0.3, 1]` (`LUX` in `src/lib/motion.ts`); masked text reveals, `1.06 → 1.0` plate settle, `scaleX 0 → 1` hairlines — primitives in `src/components/Reveal.tsx`.
-- `fuse.js` search; `lucide-react` icons at `strokeWidth={1.25}`.
+- **Lenis** inertial scroll (`src/lib/lenis.tsx`). Overlays call `lenis.stop()`; scroll with `scrollToId()` (forced, so it works while a dossier is open).
+- **motion**: easing `[0.16, 1, 0.3, 1]` (`LUX` in `src/lib/motion.ts`, `ease-lux` in CSS); masked text reveals and plate settle in `src/components/Reveal.tsx`.
+- `fuse.js` search; `lucide-react` icons.
 
 ## 3. Layout
-- **Top bar** (sticky, transparent → solid): `TAM` + `MENU` (full-screen two-column drawer with live previews) · centred tracked name · scroll-progress dial, `SEARCH` (⌘K), `VAULT`, `ENGINEER | WORLDVIEW`.
-- **Engineer mode** (`#/engineer`): Hero cover → `01` Calibre (Hygiene Hero as *Calibre 01*, the Monograph table with slide-over dossiers, Disciplines) → `02` Archive (dossier infobox, I–IV chapters accordion + sticky index, sortable Athletics ledger, numbered footnotes) → `03` Stream (telemetry strip, underlined tab filters, 4:5 / 16:9 plates, lightbox).
+- **Header** (`TopBar.tsx`): `TAM.` wordmark · pills for Search (⌘K), Vault, `ENGINEER | WORLDVIEW`, and Menu (full-screen two-column drawer with live previews).
+- **Engineer mode** (`#/engineer`): Cover → sheet: Intro statement → `01` Calibre (Hygiene Hero as *Calibre 01*, project cards with slide-over dossiers, Disciplines) → `02` Archive (dossier infobox, I–IV chapters accordion + sticky index, sortable Athletics ledger, numbered footnotes) → `03` Stream (telemetry strip, pill tab filters, 4:5 / 16:9 plates, lightbox) → dark footer.
 - **Worldview mode** (`#/worldview`): Atheism & Rational Inquiry · Anti-Natalism (Benatar) · Personal Philosophy.
 - Deep links: `#/<mode>/<element-id>`, e.g. `#/engineer/project-riscv-pd`, `#/engineer/plate-s01`, `#/worldview/anti-natalism`.
+- Project covers are generated per discipline (`ProjectArt.tsx`) until real images exist.
 
 ## 4. Content (`src/data/*.json`, typed in `src/data/types.ts`)
 - `profile.json`, `wiki.json`, `projects.json`, `stream.json`, `philosophy.json`.

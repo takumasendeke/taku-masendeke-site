@@ -44,10 +44,10 @@ export function Footnote({ id, label }: { id: string; label?: string }) {
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
-        className="inline border-b border-dotted border-gold/60 text-inherit transition-colors hover:border-gold hover:text-ivory"
+        className="inline border-b border-dotted border-accent/60 text-inherit transition-colors hover:border-accent hover:text-fg"
       >
         <Txt>{label ?? term.title}</Txt>
-        <sup className="mono ml-0.5 text-[0.6em] text-gold">{term.n}</sup>
+        <sup className="mono ml-0.5 text-[0.6em] text-accent">{term.n}</sup>
       </button>
       <AnimatePresence>
         {open && (
@@ -57,22 +57,22 @@ export function Footnote({ id, label }: { id: string; label?: string }) {
             animate={{ opacity: 1, y: 0, clipPath: 'inset(0 0 0% 0)' }}
             exit={{ opacity: 0, y: 4 }}
             transition={lux(0.6)}
-            className="absolute left-0 top-full z-40 mt-3 block w-[min(22rem,82vw)] border border-hairline-2 bg-slate text-left shadow-[0_30px_60px_-20px_rgba(0,0,0,0.9)]"
+            className="absolute left-0 top-full z-40 mt-3 block w-[min(22rem,82vw)] overflow-hidden rounded-2xl bg-canvas text-left shadow-[0_30px_60px_-20px_rgba(11,12,15,0.35)] ring-1 ring-line"
           >
             {img && <img src={img} alt="" className="block aspect-[16/9] w-full object-cover" />}
             <span className="block p-5">
               <span className="flex items-baseline justify-between">
                 <span className="label">{term.kind}</span>
-                <span className="mono text-[11px] text-gold">Note {pad(term.n)}</span>
+                <span className="mono text-[11px] text-accent">Note {pad(term.n)}</span>
               </span>
               <span className="serif mt-3 block text-[26px]">
                 <Txt>{term.title}</Txt>
               </span>
-              <span className="mt-3 block font-sans text-[13px] leading-relaxed text-rhodium">
+              <span className="mt-3 block font-sans text-[13px] leading-relaxed text-muted">
                 <Txt>{term.summary}</Txt>
               </span>
               {term.link && (
-                <a href={term.link} target="_blank" rel="noreferrer" className="label link-draw mt-4 inline-block !text-gold">
+                <a href={term.link} target="_blank" rel="noreferrer" className="label link-draw mt-4 inline-block !text-accent">
                   Read further
                 </a>
               )}

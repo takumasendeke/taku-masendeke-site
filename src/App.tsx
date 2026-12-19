@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useCallback, useEffect, useState } from 'react'
+import { Cursor } from './components/Cursor'
 import { MenuDrawer } from './components/MenuDrawer'
 import { SearchOverlay } from './components/SearchOverlay'
 import { TopBar } from './components/TopBar'
@@ -12,6 +13,7 @@ import { Archive } from './sections/Archive'
 import { Calibre } from './sections/Calibre'
 import { Footer } from './sections/Footer'
 import { Hero } from './sections/Hero'
+import { Intro } from './sections/Intro'
 import { Stream } from './sections/Stream'
 import { Worldview } from './sections/Worldview'
 
@@ -71,19 +73,23 @@ function Site() {
 
   return (
     <>
-      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[90] focus:bg-ivory focus:px-4 focus:py-2 focus:text-obsidian">
+      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[90] focus:rounded-full focus:bg-fg focus:px-4 focus:py-2 focus:text-canvas">
         Skip to content
       </a>
-      <TopBar light={mode === 'engineer'} mode={mode} onMode={(m) => navigate(m)} onMenu={() => setMenu(true)} onSearch={() => setSearch(true)} onVault={onVault} unlocked={unlocked} />
+      <TopBar mode={mode} onMode={(m) => navigate(m)} onMenu={() => setMenu(true)} onSearch={() => setSearch(true)} onVault={onVault} unlocked={unlocked} />
 
       <AnimatePresence mode="wait">
         <motion.main key={mode} id="main" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={lux(0.7)}>
           {mode === 'engineer' ? (
             <>
               <Hero />
-              <Calibre anchor={anchor} />
-              <Archive anchor={anchor} />
-              <Stream unlocked={unlocked} anchor={anchor} />
+              {/* The page slides up over the pinned cover as a rounded sheet. */}
+              <div className="relative z-10 rounded-t-[2rem] bg-canvas shadow-[0_-30px_80px_-30px_rgba(11,12,15,0.35)] md:rounded-t-[3rem]">
+                <Intro onNavigate={navigate} />
+                <Calibre anchor={anchor} />
+                <Archive anchor={anchor} />
+                <Stream unlocked={unlocked} anchor={anchor} />
+              </div>
             </>
           ) : (
             <Worldview />
@@ -94,6 +100,7 @@ function Site() {
 
       <MenuDrawer open={menu} onClose={() => setMenu(false)} mode={mode} onNavigate={navigate} />
       <SearchOverlay open={search} onClose={() => setSearch(false)} onSelect={navigate} unlocked={unlocked} />
+      <Cursor />
       <VaultModal open={vault} onClose={() => setVault(false)} onUnlocked={() => setUnlocked(true)} />
     </>
   )

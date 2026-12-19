@@ -2,7 +2,7 @@ import { useMemo } from 'react'
 
 const DAY = 86_400_000
 const iso = (d: Date) => d.toISOString().slice(0, 10)
-const LEVEL = ['rgba(255,255,255,0.045)', 'rgba(197,168,128,0.32)', 'rgba(197,168,128,0.62)', '#c5a880']
+const LEVEL = ['rgba(14,15,18,0.06)', 'rgba(43,59,255,0.3)', 'rgba(43,59,255,0.6)', '#2b3bff']
 
 /** Consistency matrix: weeks × weekdays, champagne-gold intensity. */
 export function Heatmap({ sessions, weeks = 52 }: { sessions: string[]; weeks?: number }) {
@@ -37,15 +37,15 @@ export function Heatmap({ sessions, weeks = 52 }: { sessions: string[]; weeks?: 
           </div>
         ))}
       </div>
-      <dl className="mt-6 grid grid-cols-3 border-t border-hairline">
+      <dl className="mt-6 grid grid-cols-3 border-t border-line">
         {[
           ['Sessions', data.total],
           ['Training days', data.days],
           ['Current streak', data.streak],
         ].map(([k, v]) => (
-          <div key={k} className="border-r border-hairline pt-4 pr-4 last:border-r-0 [&:not(:first-child)]:pl-4">
+          <div key={k} className="border-r border-line pt-4 pr-4 last:border-r-0 [&:not(:first-child)]:pl-4">
             <dt className="label">{k}</dt>
-            <dd className="mono mt-2 text-[22px] text-ivory">{String(v).padStart(3, '0')}</dd>
+            <dd className="mono mt-2 text-[22px] text-fg">{String(v).padStart(3, '0')}</dd>
           </div>
         ))}
       </dl>

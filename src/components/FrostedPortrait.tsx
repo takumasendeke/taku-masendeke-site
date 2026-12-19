@@ -2,8 +2,9 @@ import { useEffect, useRef, useState } from 'react'
 
 /**
  * Portrait behind fluted (reeded) frosted glass, rendered with a raw WebGL fragment shader.
- * The glass clears in a soft lens around the pointer; with no pointer the lens drifts
- * slowly across the face. `frost` (0–1) lets the parent add glass as the hero scrolls away.
+ * A clear rectangular window cuts through the glass: it follows the pointer while it is over
+ * the portrait and settles back over the eyes otherwise. `frostRef` (0–1) lets the parent
+ * add glass as the hero scrolls away.
  *
  * Falls back to a plain <img> when WebGL is unavailable, and renders a single still frame
  * when the user prefers reduced motion.
@@ -23,8 +24,9 @@ varying vec2 vUv;
 uniform sampler2D uTex;
 uniform vec2  uRes;      // canvas size, device px
 uniform vec2  uImg;      // image size, px
-uniform vec2  uMouse;    // lens centre, device px (origin bottom-left)
-uniform float uRadius;   // lens radius, device px
+uniform vec2  uMouse;    // window centre, device px (origin bottom-left)
+uniform vec2  uHalf;     // window half-size, device px
+uniform float uSoft;     // edge softness, device px
 uniform float uFrost;    // overall glass strength 0..1
 uniform float uFlute;    // flute width, device px
 uniform float uTime;
@@ -44,9 +46,10 @@ vec3 tex(vec2 uv) { return texture2D(uTex, clamp(uv, 0.001, 0.999)).rgb; }
 void main() {
   vec2 px = vUv * uRes;
 
-  // Lens: 0 inside the clear circle, 1 out in the glass.
-  float d = distance(px, uMouse);
-  float glass = smoothstep(uRadius * 0.45, uRadius, d) * uFrost;
+  // Clear window: signed distance to a rectangle, 0 inside it, 1 out in the glass.
+  vec2 q = abs(px - uMouse) - uHalf;
+  float sd = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0);
+  float glass = smoothstep(-uSoft * 0.25, uSoft, sd) * uFrost;
 
   // Each flute is a vertical cylinder lens: it compresses and shifts the image
   // across its width, so neighbouring flutes repeat offset slices of the portrait.
@@ -132,7 +135,7 @@ export function FrostedPortrait({ src, alt, frostRef, className = '' }: { src: s
     gl.enableVertexAttribArray(aPos)
     gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0)
     const U = (n: string) => gl.getUniformLocation(prog, n)
-    const u = { res: U('uRes'), img: U('uImg'), mouse: U('uMouse'), radius: U('uRadius'), frost: U('uFrost'), flute: U('uFlute'), time: U('uTime') }
+    const u = { res: U('uRes'), img: U('uImg'), mouse: U('uMouse'), half: U('uHalf'), soft: U('uSoft'), frost: U('uFrost'), flute: U('uFlute'), time: U('uTime') }
 
     const tex = gl.createTexture()
     gl.bindTexture(gl.TEXTURE_2D, tex)
@@ -162,19 +165,29 @@ export function FrostedPortrait({ src, alt, frostRef, className = '' }: { src: s
     })
     ro.observe(cv)
 
-    // Pointer state (CSS px relative to the canvas), smoothed toward its target.
-    const target = { x: 0.5, y: 0.42, active: false, last: 0 }
-    const pos = { x: 0.5, y: 0.42 }
+    // The window rests over the eyes (fractions of the frame), and follows the pointer only
+    // while it is over the portrait. A touch keeps it for a moment, then it returns.
+    const EYES = { x: 0.505, y: 0.514 }
+    const target = { ...EYES }
+    const pos = { ...EYES }
+    let release = 0
+    const toEyes = () => Object.assign(target, EYES)
     const onMove = (e: PointerEvent) => {
       const r = cv.getBoundingClientRect()
-      target.x = (e.clientX - r.left) / r.width
-      target.y = (e.clientY - r.top) / r.height
-      target.active = true
-      target.last = performance.now()
+      const x = (e.clientX - r.left) / r.width
+      const y = (e.clientY - r.top) / r.height
+      const inside = x >= 0 && x <= 1 && y >= 0 && y <= 1
+      if (inside && (e.pointerType === 'mouse' || e.type === 'pointerdown' || e.buttons)) {
+        target.x = x
+        target.y = y
+        clearTimeout(release)
+        if (e.pointerType !== 'mouse') release = window.setTimeout(toEyes, 1400)
+      } else if (e.pointerType === 'mouse') toEyes()
     }
-    // Listen on the window so the lens follows the pointer even over the type set across the frame.
+    const onLeave = () => toEyes()
     window.addEventListener('pointermove', onMove, { passive: true })
     window.addEventListener('pointerdown', onMove, { passive: true })
+    document.documentElement.addEventListener('pointerleave', onLeave)
 
     let imgW = 1
     let imgH = 1
@@ -183,23 +196,19 @@ export function FrostedPortrait({ src, alt, frostRef, className = '' }: { src: s
 
     function draw(now: number) {
       const t = (now - start) / 1000
-      // Idle drift: a slow figure-eight across the face when nobody is pointing.
-      if (!target.active || now - target.last > 2600) {
-        target.x = 0.5 + Math.sin(t * 0.35) * 0.18
-        target.y = 0.4 + Math.sin(t * 0.7) * 0.08
-      }
-      const k = still ? 1 : 0.12
+      const k = still ? 1 : 0.1
       pos.x += (target.x - pos.x) * k
       pos.y += (target.y - pos.y) * k
 
-      const intro = still ? 1 : ease((t - 0.3) / 2.4)
+      const intro = still ? 1 : ease((t - 0.4) / 2.2)
       const scrollFrost = frostRef?.current ?? 0
-      const base = Math.min(W, H)
+      const open = intro * (1 - scrollFrost)
       gl!.uniform2f(u.res, W, H)
       gl!.uniform2f(u.img, imgW, imgH)
       gl!.uniform2f(u.mouse, pos.x * W, (1 - pos.y) * H)
-      gl!.uniform1f(u.radius, base * (0.08 + 0.3 * intro) * (1 - scrollFrost * 0.8))
-      gl!.uniform1f(u.frost, Math.min(1, 0.92 + scrollFrost * 0.08))
+      gl!.uniform2f(u.half, W * 0.3 * open, H * 0.062 * Math.max(open, 0.25))
+      gl!.uniform1f(u.soft, Math.min(W, H) * 0.035)
+      gl!.uniform1f(u.frost, 1)
       gl!.uniform1f(u.flute, Math.max(14, 26 * dpr * (W / dpr > 700 ? 1.15 : 0.8)))
       gl!.uniform1f(u.time, t)
       gl!.drawArrays(gl!.TRIANGLE_STRIP, 0, 4)
@@ -208,7 +217,8 @@ export function FrostedPortrait({ src, alt, frostRef, className = '' }: { src: s
     let raf = 0
     let visible = true
     const loop = (now: number) => {
-      if (ready) draw(now)
+      // Fully frosted once the sheet has covered most of the cover: nothing changes, so stop drawing.
+      if (ready && (frostRef?.current ?? 0) < 1) draw(now)
       if (visible && !still) raf = requestAnimationFrame(loop)
     }
     const io = new IntersectionObserver(([e]) => {
@@ -238,6 +248,8 @@ export function FrostedPortrait({ src, alt, frostRef, className = '' }: { src: s
       ro.disconnect()
       window.removeEventListener('pointermove', onMove)
       window.removeEventListener('pointerdown', onMove)
+      document.documentElement.removeEventListener('pointerleave', onLeave)
+      clearTimeout(release)
       gl.deleteTexture(tex)
       gl.deleteBuffer(buf)
       gl.deleteProgram(prog)
