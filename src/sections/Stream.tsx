@@ -10,14 +10,16 @@ import { lux } from '../lib/motion'
 
 const TABS: { id: 'all' | StreamCategory; label: string }[] = [
   { id: 'all', label: 'All plates' },
-  { id: 'Photography', label: 'Photography' },
-  { id: 'Training & Physique', label: 'Training & Physique' },
-  { id: 'RF & Lab', label: 'RF & Lab' },
   { id: 'Life', label: 'Life' },
+  { id: 'Photography', label: 'Photography' },
+  { id: 'RF & Lab', label: 'RF & Lab' },
 ]
+const RATIO: Record<StreamEntry['aspect'], number> = { '4:5': 0.8, '4:3': 4 / 3, '16:9': 16 / 9 }
 
-const date = (d: string) => new Date(d + 'T12:00:00').toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }).toUpperCase()
-const plateNo = new Map([...stream.entries].sort((a, b) => a.date.localeCompare(b.date)).map((e, i) => [e.id, i + 1]))
+const date = (d?: string) => d && new Date(d + 'T12:00:00').toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }).toUpperCase()
+// Plates are numbered oldest first; undated ones keep their order in stream.json.
+const byDate = (a: StreamEntry, b: StreamEntry) => (a.date ?? '').localeCompare(b.date ?? '')
+const plateNo = new Map([...stream.entries].sort(byDate).map((e, i) => [e.id, i + 1]))
 
 function Lightbox({ entry, onClose }: { entry: StreamEntry | null; onClose: () => void }) {
   const e = entry
@@ -26,7 +28,7 @@ function Lightbox({ entry, onClose }: { entry: StreamEntry | null; onClose: () =
       {e && (
         <div className="grid min-h-full lg:grid-cols-[minmax(0,1fr)_420px]">
           <div className="flex items-center justify-center bg-canvas p-5 pt-20 md:p-12 lg:pt-12">
-            <div className="w-full max-w-[min(100%,calc(80dvh*var(--r)))]" style={{ aspectRatio: ASPECT[e.aspect], ['--r' as string]: e.aspect === '4:5' ? 0.8 : 1.78 }}>
+            <div className="w-full max-w-[min(100%,calc(80dvh*var(--r)))]" style={{ aspectRatio: ASPECT[e.aspect], ['--r' as string]: RATIO[e.aspect] }}>
               <div className="h-full overflow-hidden rounded-[1.5rem]"><Plate entry={e} index={plateNo.get(e.id) ?? 0} /></div>
             </div>
           </div>
@@ -75,7 +77,7 @@ export function Stream({ unlocked, anchor }: { unlocked: boolean; anchor?: strin
       stream.entries
         .filter((e) => unlocked || !e.private)
         .filter((e) => tab === 'all' || e.category === tab)
-        .sort((a, b) => b.date.localeCompare(a.date)),
+        .sort((a, b) => (a.date && b.date ? b.date.localeCompare(a.date) : (plateNo.get(a.id) ?? 0) - (plateNo.get(b.id) ?? 0))),
     [tab, unlocked],
   )
 
@@ -88,10 +90,10 @@ export function Stream({ unlocked, anchor }: { unlocked: boolean; anchor?: strin
   return (
     <section className="border-b border-line py-28 md:py-40">
       <div className="mx-auto max-w-[1600px] px-5 md:px-10">
-        <SectionHead id="stream" index="04" label="Photographs & life" title="The Stream" lede="Photographs, training, bench work and life, in the order they happened. Nothing here is counted, liked or ranked." segment="stream" />
+        <SectionHead id="stream" index="04" label="Photographs & life" title="The Stream" lede="Places, people and bench work. Nothing here is counted, liked or ranked." segment="stream" />
 
         <div className="mt-20 flex gap-2 overflow-x-auto no-scrollbar" role="tablist">
-          {TABS.map((t) => (
+          {TABS.filter((t) => t.id === 'all' || stream.entries.some((e) => e.category === t.id && (unlocked || !e.private))).map((t) => (
             <button key={t.id} type="button" role="tab" aria-selected={tab === t.id} onClick={() => setTab(t.id)} className={`relative isolate shrink-0 rounded-full border px-4 py-2 text-[11px] font-medium tracking-[0.08em] uppercase transition-colors duration-500 ${tab === t.id ? 'border-fg text-canvas' : 'border-line-2 text-muted hover:text-fg'}`}>
               {t.label}
               {tab === t.id && <motion.span layoutId="stream-tab" transition={lux(0.8)} className="absolute inset-0 -z-10 rounded-full bg-fg" />}

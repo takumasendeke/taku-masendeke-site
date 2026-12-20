@@ -108,18 +108,19 @@ export interface Projects {
 }
 
 // ---------- stream.json ----------
-export type StreamCategory = 'Photography' | 'Training & Physique' | 'RF & Lab' | 'Life'
+export type StreamCategory = 'Photography' | 'RF & Lab' | 'Life'
 
 export interface StreamEntry {
   id: string
   title: string
   category: StreamCategory
-  date: string
+  /** YYYY-MM-DD. Optional: undated plates keep their order in stream.json. */
+  date?: string
   location?: string
   /** Path under public/ (e.g. "media/cape-point.jpg") or absolute URL. Empty → generated plate. */
   image?: string
   /** Portrait plate or landscape plate. */
-  aspect: '4:5' | '16:9'
+  aspect: '4:5' | '4:3' | '16:9'
   gear?: string
   caption: string
   metrics?: InfoboxRow[]

@@ -36,7 +36,7 @@ export function VaultModal({ open, onClose, onUnlocked }: { open: boolean; onClo
         </div>
         <div className="rule mt-4" />
         <h2 className="serif mt-8 text-[44px]">The Vault</h2>
-        <p className="mt-3 text-[14px] text-muted">Private plates, physique check-ins and personal logs. Enter the passphrase.</p>
+        <p className="mt-3 text-[14px] text-muted">Private plates and personal logs. Enter the passphrase.</p>
         <motion.input
           animate={shake}
           type="password"

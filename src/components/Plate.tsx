@@ -5,7 +5,7 @@ export function mediaSrc(path?: string) {
   return /^https?:/.test(path) ? path : `${import.meta.env.BASE_URL}${path.replace(/^\//, '')}`
 }
 
-export const ASPECT: Record<StreamEntry['aspect'], string> = { '4:5': '4 / 5', '16:9': '16 / 9' }
+export const ASPECT: Record<StreamEntry['aspect'], string> = { '4:5': '4 / 5', '4:3': '4 / 3', '16:9': '16 / 9' }
 
 /** Photograph, or an engraved studio plate until one is added. */
 export function Plate({ entry, index }: { entry: StreamEntry; index: number }) {
