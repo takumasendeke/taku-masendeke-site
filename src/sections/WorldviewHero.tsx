@@ -1,35 +1,29 @@
 import { motion, useReducedMotion } from 'motion/react'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { Cross } from '../components/Marks'
 import { Photo } from '../components/Photo'
 import { RiseLine } from '../components/Reveal'
-import { EYES, eyeLine } from '../cover/glass'
 import { profile } from '../data'
 import { mediaSrc } from '../lib/media'
 import { lux } from '../lib/motion'
 import { afterFlip } from '../lib/theme'
 import { webgl2 } from '../lib/webgl'
+import { FACE, frame } from '../worldview/frame'
 
-const PORTRAIT = 'media/portrait.jpg'
-/** The portrait's shape (1344 × 756), to frame the still photograph the way the scan is framed. */
-const ASPECT = 16 / 9
-
-/** object-position for a cover-fit photograph with the eyes where the cover and the scan put them. */
-function framing(W: number, H: number) {
-  const sw = Math.max(W, H * ASPECT), sh = sw / ASPECT
-  const x = Math.min(0, Math.max(W - sw, W * 0.5 - EYES.x * sw))
-  const y = Math.min(0, Math.max(H - sh, H * eyeLine(W > H) - EYES.y * sh))
-  return `${x.toFixed(1)}px ${y.toFixed(1)}px`
-}
+/** The portrait cut out of its wall and graded for the dark page (scripts/bake-face.py). */
+const STILL = 'media/worldview/portrait-night.webp'
+const MAPS = { geometry: 'media/worldview/face-geometry.png', surface: 'media/worldview/face-surface.png' }
 
 /**
- * Worldview's landing: the cover's portrait, without the glass, as a LiDAR point cloud
- * (src/worldview/lidar.ts, loaded on demand) that scatters around the pointer and rebuilds
- * itself. The canvas is fixed behind the page: scrolling on, the Worldview header comes up over
- * the cloud as it falls back into depth and fades, so there is no gap between the two.
+ * Worldview's landing: the owner's portrait as a point cloud lit by the pointer
+ * (src/worldview/lidar.ts, loaded on demand), with glyphs falling behind it and a contour terrain
+ * below. The canvas is fixed behind the page: scrolling on, the Worldview header comes up over the
+ * cloud as it falls back and fades, so there is no gap between the two.
  *
- * The photograph underneath is the poster: dimmed while the engine loads, wiped away by the
- * scan's first sweep, which waits for the theme flip to land. Under reduced motion, without
- * WebGL 2, or if the engine fails or loses its context, the photograph simply stays, crisp.
+ * The still underneath (the same photograph, cut out and graded for the dark) sits exactly where
+ * the cloud will be (frame.ts): dimmed while the engine loads, wiped away by the first sweep,
+ * which waits for the theme flip to land. Under reduced motion, without WebGL 2, or if the engine
+ * fails or loses its context, the still simply stays, crisp.
  */
 export function WorldviewHero() {
   const reduce = !!useReducedMotion()
@@ -40,13 +34,24 @@ export function WorldviewHero() {
   const [count, setCount] = useState(0)
   const scan = !reduce && !failed && webgl2()
 
+  // The still, the crosshairs at eye level and the ruler over the crown, placed as the cloud is.
   useLayoutEffect(() => {
-    const el = still.current
-    if (!el) return
-    const fit = () => el.style.setProperty('--focus', framing(el.clientWidth, el.clientHeight))
+    const el = hero.current, box = still.current
+    if (!el || !box) return
+    const fit = () => {
+      const f = frame(box.clientWidth, box.clientHeight)
+      const [pw, ph] = FACE.size
+      const px = (v: number) => `${v.toFixed(1)}px`
+      el.style.setProperty('--sx', px(f.x))
+      el.style.setProperty('--sy', px(f.y))
+      el.style.setProperty('--sw', px(pw * f.s))
+      el.style.setProperty('--sh', px(ph * f.s))
+      el.style.setProperty('--eye', px(f.eye))
+      el.style.setProperty('--crown', px(f.y + FACE.head[1] * ph * f.s))
+    }
     fit()
     const ro = new ResizeObserver(fit)
-    ro.observe(el)
+    ro.observe(box)
     return () => ro.disconnect()
   }, [])
 
@@ -62,7 +67,7 @@ export function WorldviewHero() {
       if (disposed) return
       stop = m.createLidar(cv, {
         hero: el,
-        src: mediaSrc(PORTRAIT),
+        maps: { geometry: mediaSrc(MAPS.geometry), surface: mediaSrc(MAPS.surface) },
         when: afterFlip,
         onReveal: (f) => {
           ph.style.clipPath = `inset(${(f * 100).toFixed(2)}% 0 0 0)`
@@ -82,13 +87,11 @@ export function WorldviewHero() {
 
   return (
     <section ref={hero} aria-label="Worldview" className="relative h-[100svh]">
-      <div ref={still} className={`absolute inset-x-0 top-0 h-[100lvh] overflow-hidden ${scan ? 'opacity-[0.16] grayscale' : ''}`}>
-        <Photo path={PORTRAIT} alt={`Portrait of ${profile.name}`} loading="eager" fetchPriority="high" className="h-full w-full object-cover [object-position:var(--focus,50%_40%)]" />
+      <div ref={still} className={`absolute inset-x-0 top-0 h-[100lvh] overflow-hidden ${scan ? 'opacity-40' : ''}`}>
+        <div className="absolute" style={{ left: 'var(--sx)', top: 'var(--sy)', width: 'var(--sw)', height: 'var(--sh)' }}>
+          <Photo path={STILL} alt={`Portrait of ${profile.name}`} loading="eager" fetchPriority="high" className="h-full w-full" />
+        </div>
       </div>
-      {/* The still photograph comes up out of the night ground, so the light header reads over
-          its pale wall. Short: the difference-blended notes below must sit on the photo itself
-          (difference against a mid-grey would leave them grey on grey). */}
-      {!scan && <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-[100lvh] bg-[linear-gradient(to_bottom,var(--color-canvas),transparent_10.5%)]" />}
       {scan && (
         <div aria-hidden className="pointer-events-none fixed inset-x-0 top-0 z-0 h-[100lvh]">
           <canvas ref={canvas} className="block h-full w-full" />
@@ -110,8 +113,25 @@ export function WorldviewHero() {
         </p>
       </div>
 
-      {/* Corner notes */}
+      {/* Instrument marks and corner notes */}
       <div className="pointer-events-none absolute inset-x-0 top-0 z-10 mx-auto h-[100svh] max-w-[1600px] px-5 mix-blend-difference md:px-10">
+        <motion.div aria-hidden initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={lux(1.4, 1.2)} className="absolute inset-x-5 md:inset-x-10" style={{ top: 'var(--eye, 46%)' }}>
+          <Cross left="0%" className="[&>span]:bg-white/45" />
+          <Cross left="25%" className="hidden md:block [&>span]:bg-white/45" />
+          <Cross left="75%" className="hidden md:block [&>span]:bg-white/45" />
+          <Cross left="100%" className="[&>span]:bg-white/45" />
+        </motion.div>
+        <motion.div aria-hidden initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={lux(1.4, 1.3)} className="absolute left-1/2 hidden h-3 w-[124px] -translate-x-1/2 items-end justify-between md:flex" style={{ top: 'calc(var(--crown, 15%) - 2.5rem)' }}>
+          {Array.from({ length: 11 }, (_, i) => (
+            <span key={i} className={`w-px ${i % 5 === 0 ? 'h-3 bg-white/75' : 'h-1.5 bg-white/35'}`} />
+          ))}
+          {!reduce && (
+            <motion.span className="absolute inset-0" animate={{ x: ['0%', '100%'] }} transition={{ duration: 7, repeat: Infinity, ease: 'linear' }}>
+              <span className="absolute bottom-0 left-0 h-3 w-px bg-white" />
+            </motion.span>
+          )}
+        </motion.div>
+
         <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={lux(1.4, 0.8)} className="label absolute left-5 top-20 text-white md:left-10 md:top-24">
           <span className="text-white">Worldview</span> — Vol. II
         </motion.p>
@@ -136,8 +156,8 @@ export function WorldviewHero() {
             <span className="label text-white">
               {scan ? (
                 <>
-                  <span className="hidden [@media(hover:hover)]:inline">Move to scatter the scan</span>
-                  <span className="[@media(hover:hover)]:hidden">Touch to scatter the scan</span>
+                  <span className="hidden [@media(hover:hover)]:inline">Move to light the scan</span>
+                  <span className="[@media(hover:hover)]:hidden">Touch to light the scan</span>
                 </>
               ) : (
                 'Scroll to read'

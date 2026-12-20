@@ -1,70 +1,63 @@
 /**
- * Worldview's landing: the portrait as a LiDAR scan.
+ * Worldview's landing: the owner's portrait as a point cloud, lit by the pointer.
  *
- * The portrait is baked once (src/worldview/scan.ts, in a worker) into a subject mask, a depth
- * map and an intensity map. A screen-space grid samples them with the cover's framing (the eyes
- * where the cover puts them): every cell on the subject becomes a point; the wall only returns
- * along every third row, and not everywhere (sparse scan lines). Each point sits at its depth
- * (the wall well behind, the face forward, some jitter and the odd stray return), with x and y
- * scaled by (D − z)/D, so from the resting camera every point lands exactly on its cell: at rest
- * the cloud reads as a flat dot portrait, and the depth shows as soon as anything moves.
+ * Relief: scripts/bake-face.py turned the photograph (scripts/face/portrait-angle.jpg) into two
+ * maps (public/media/worldview/): face-geometry.png (height and surface normal) and
+ * face-surface.png (albedo, gloss, ambient occlusion), with the anchors in face.json. A hexagonal
+ * grid in screen space, laid over the portrait by frame.ts, samples them: every cell on the
+ * subject becomes a point at its height, with x and y scaled by (D − z)/D, so from the resting
+ * camera the points land exactly on the grid; the depth shows as the view turns toward the
+ * pointer.
  *
- * One THREE.Points, one ShaderMaterial: round premultiplied dots, no depth buffer.
+ * Light: a point light hangs in front of the face under the pointer (a ray from the camera to a
+ * plane in front of the nose). Every point is shaded in the vertex shader: a low cool fill at rest
+ * (the relief still legible), then diffuse light and a specular that tightens on the glossy parts
+ * (the lenses, the skin) near the light, which dims the fill a little, so the face reads lit from
+ * wherever the pointer is. Brightness sets each dot's size (always with gaps between them) and, in
+ * the highlights, a soft halo. Without a pointer (before the first move, between touches) the
+ * light drifts around the face on its own. No cursor disc, nothing to page through: one portrait.
  *
- * Pointer: projected onto the portrait plane in the cloud's own space (a ray from the camera,
- * so the tilt and the scroll dolly are accounted for), smoothed frame-rate independently.
- * Points near it are pushed out along a radial falloff, swirl around it in the direction it
- * moves, scatter a little in depth, and drift along a curl field in proportion to how far they
- * are from home. A damped spring brings each one back to exactly its home position, where it
- * stops and leaves the simulation. The simulation runs at a fixed 120 Hz on the active points
- * only, over preallocated typed arrays (nothing allocated per frame), and uploads only the
- * range of the offset buffer it touched. When the pointer rests for IDLE_MS or leaves the
- * window, or a moment after a touch ends, the push fades out and the portrait rebuilds itself.
+ * Around it: columns of glyphs falling far behind the head (dimmed where the head is), and a
+ * contour terrain across the bottom of the screen whose lines run hot in drifting patches and
+ * near the light. All of it is light added onto the dark page: one THREE.Points for the face, one
+ * for the glyphs, one quad for the terrain, no depth buffer.
  *
- * Scroll: progress comes from the landing's own position each frame (no ScrollTrigger to keep
- * in step or clean up). The camera moves in, the depth spreads, the cloud drifts up more slowly
- * than the page and fades as the Worldview header comes up over it. Past the landing the canvas
- * hides and the loop stops; an IntersectionObserver restarts it.
+ * Scroll: progress comes from the landing's own position each frame (no ScrollTrigger to keep in
+ * step or clean up). The camera moves in, the cloud drifts up more slowly than the page and fades
+ * as the Worldview header comes up over it. Past the landing the canvas hides and the loop stops;
+ * an IntersectionObserver restarts it.
  *
- * Colour: the dots are the theme's ink, mixed by the theme progress each frame (uInvert =
- * themeProgress()), so they turn with the page during a flip.
+ * Theme: the whole scene's alpha follows the theme progress (uAlpha × themeProgress()), so it is
+ * gone with the dark side when the flip back to light runs.
  */
-import { BufferAttribute, BufferGeometry, DynamicDrawUsage, Matrix4, NormalBlending, PerspectiveCamera, Points, Scene, ShaderMaterial, Vector3, WebGLRenderer } from 'three'
-import { EYES, eyeLine } from '../cover/glass'
+import { AdditiveBlending, BufferAttribute, BufferGeometry, CanvasTexture, Group, Mesh, PerspectiveCamera, Points, Scene, ShaderMaterial, Vector2, Vector3, WebGLRenderer } from 'three'
 import { reportBroken } from '../lib/media'
 import { themeProgress } from '../lib/theme'
-import { bakeScan, sample, SCAN_W, type Scan } from './scan'
+import { FACE, frame } from './frame'
 
 export type LidarOptions = {
   /** The landing section: scroll progress is read from its position. */
   hero: HTMLElement
-  /** The portrait's URL (resolved against the base path). */
-  src: string
+  /** The baked maps (scripts/bake-face.py), resolved against the base path. */
+  maps: { geometry: string; surface: string }
   /** Schedules the start (Worldview waits for the theme flip to land). Returns a cancel. */
   when: (start: () => void) => () => void
   /** While the first sweep runs: how far down the screen it has got, 0 … 1. */
   onReveal?: (front: number) => void
-  /** The number of points, each time the cloud is laid out. */
+  /** The number of points on the portrait, each time the cloud is laid out. */
   onCount?: (n: number) => void
-  /** No WebGL, a failed load or a lost context: show the photograph instead. */
+  /** No WebGL, a failed load or a lost context: show the still instead. */
   onFail: () => void
 }
 
 const HALF_FOV = (15 * Math.PI) / 180 // a 30° lens
-const STEP = 1 / 120 // simulation step, s
-const IDLE_MS = 1500 // the push fades once the pointer has rested this long
 const REVEAL_MS = 1900 // the first sweep, top to bottom
 const SWEEP_MS = 2400 // later scan lines…
 const PERIOD_MS = 9000 // …one every 9 s
-
-// Forces, in px and s. PUSH × the radius is the push at the cursor; at rest the hole opens to
-// about 0.65 of the radius, the displaced points banked up around its rim.
-const SPRING = 55
-const DAMP = 8
-const PUSH = 290
-const SWIRL = 0.55
-const ZPUSH = 1.2
-const CURL = 5
+const HOLD_MS = 2000 // on a touch screen the light stays where the finger left it this long
+const CELL = 13 // the glyph rain's row height, CSS px
+const GLYPHS = [...'0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZλΩΦπΣμΔθ+−×=<>/:*#%']
+const ATLAS = 8 // glyphs per row of the atlas
 
 const clamp = (x: number, a: number, b: number) => (x < a ? a : x > b ? b : x)
 const clamp01 = (x: number) => clamp(x, 0, 1)
@@ -82,16 +75,21 @@ function rng(seed: number) {
   }
 }
 
-// ── The bake, once per portrait for the life of the page ──────────────────────────────────
+// ── The maps, decoded once for the life of the page ───────────────────────────────────────
 
-const scans = new Map<string, Promise<Scan>>()
+type Maps = { geo: Uint8ClampedArray; srf: Uint8ClampedArray; w: number; h: number }
+const loaded = new Map<string, Promise<Maps>>()
 
-function loadScan(src: string) {
-  let job = scans.get(src)
+function loadMaps({ geometry, surface }: LidarOptions['maps']) {
+  const key = `${geometry}|${surface}`
+  let job = loaded.get(key)
   if (!job) {
-    job = pixels(src).then(bake)
-    job.catch(() => scans.delete(src))
-    scans.set(src, job)
+    job = Promise.all([pixels(geometry), pixels(surface)]).then(([g, s]) => {
+      if (g.w !== s.w || g.h !== s.h) throw new Error('the relief maps differ in size')
+      return { geo: g.data, srf: s.data, w: g.w, h: g.h }
+    })
+    job.catch(() => loaded.delete(key))
+    loaded.set(key, job)
   }
   return job
 }
@@ -103,125 +101,285 @@ async function pixels(src: string) {
   try {
     await img.decode()
   } catch (err) {
-    reportBroken(img, 'LiDAR portrait')
+    reportBroken(img, 'Worldview relief map')
     throw err
   }
-  const w = SCAN_W
-  const h = Math.max(1, Math.round((SCAN_W * img.naturalHeight) / img.naturalWidth))
+  const w = img.naturalWidth, h = img.naturalHeight
   const c = document.createElement('canvas')
   c.width = w
   c.height = h
   const ctx = c.getContext('2d', { willReadFrequently: true })
-  if (!ctx) throw new Error('no 2D canvas')
-  ctx.imageSmoothingQuality = 'high'
-  ctx.drawImage(img, 0, 0, w, h)
-  return { rgba: ctx.getImageData(0, 0, w, h).data, w, h }
+  if (!ctx || !w || !h) throw new Error('the relief map could not be read')
+  ctx.drawImage(img, 0, 0)
+  return { data: ctx.getImageData(0, 0, w, h).data, w, h }
 }
 
-function bake(job: { rgba: Uint8ClampedArray; w: number; h: number }) {
-  return new Promise<Scan>((resolve) => {
-    const here = () => resolve(bakeScan(job.rgba, job.w, job.h, EYES))
-    let worker: Worker | null = null
-    try {
-      worker = new Worker(new URL('./scan.worker.ts', import.meta.url), { type: 'module' })
-    } catch {
-      // no module workers: bake on this thread
+/** The maps at photograph position (u, v), 0 … 1, blended over the texels on the subject only
+ *  (so the silhouette keeps its line). Writes the six channels into `out`; returns the share of
+ *  the blend that fell on the subject, 0 when it is mostly off it. */
+function sample(m: Maps, u: number, v: number, out: Float32Array) {
+  const fx = u * m.w - 0.5, fy = v * m.h - 0.5
+  const x0 = Math.floor(fx), y0 = Math.floor(fy), tx = fx - x0, ty = fy - y0
+  out.fill(0)
+  let sum = 0
+  for (let j = 0; j < 2; j++) {
+    const y = y0 + j
+    if (y < 0 || y >= m.h) continue
+    for (let i = 0; i < 2; i++) {
+      const x = x0 + i
+      if (x < 0 || x >= m.w) continue
+      const k = (y * m.w + x) * 4
+      if (m.geo[k] === 0) continue // off the subject
+      const w = (j ? ty : 1 - ty) * (i ? tx : 1 - tx)
+      sum += w
+      out[0] += w * m.geo[k]
+      out[1] += w * m.geo[k + 1]
+      out[2] += w * m.geo[k + 2]
+      out[3] += w * m.srf[k]
+      out[4] += w * m.srf[k + 1]
+      out[5] += w * m.srf[k + 2]
     }
-    if (!worker) return here()
-    const w = worker
-    w.onmessage = (e: MessageEvent<Scan>) => {
-      w.terminate()
-      resolve(e.data)
-    }
-    w.onerror = () => {
-      w.terminate()
-      here()
-    }
-    w.postMessage({ rgba: job.rgba, w: job.w, h: job.h, eyes: EYES })
-  })
+  }
+  if (sum < 0.5) return 0
+  for (let q = 0; q < 6; q++) out[q] /= sum
+  return sum
+}
+
+/** The glyphs for the rain, white on clear, ATLAS × ATLAS cells, in the site's system face. */
+function glyphAtlas() {
+  const C = 64
+  const c = document.createElement('canvas')
+  c.width = c.height = ATLAS * C
+  const ctx = c.getContext('2d')
+  if (!ctx) throw new Error('no 2D canvas')
+  ctx.fillStyle = '#fff'
+  ctx.font = `500 ${Math.round(C * 0.7)}px ${getComputedStyle(document.documentElement).getPropertyValue('--font-mono').trim() || 'system-ui, sans-serif'}`
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'middle'
+  GLYPHS.forEach((g, i) => ctx.fillText(g, ((i % ATLAS) + 0.5) * C, (Math.floor(i / ATLAS) + 0.54) * C))
+  return new CanvasTexture(c)
 }
 
 // ── The shaders ────────────────────────────────────────────────────────────────────────────
 
-const VERT = /* glsl */ `
-attribute vec3 aOffset;
-attribute vec4 aData;   // intensity, depth, subject (0 | 1), seed
+const FACE_VERT = /* glsl */ `
+attribute vec3 aNormal;
+attribute vec4 aSurf;   // albedo, gloss, occlusion, seed
+attribute float aFade;  // 1 on the subject, down to 0 where the photograph ends
 uniform float uPx;      // device px per CSS px
-uniform float uDot;     // dot diameter at the portrait plane, CSS px
-uniform float uFocal;   // camera distance at rest
-uniform float uSpread;  // depth multiplier (scroll)
-uniform float uAlpha;
-uniform float uDolly;   // how far the camera has moved in (scroll), 0 … 1
+uniform float uSp;      // grid spacing, CSS px
+uniform float uFocal;   // the camera's distance at rest
+uniform float uTime;    // s
 uniform float uReveal;  // the first sweep, 0 … 1
 uniform float uScan;    // a later scan line, screen y (−1 … 1), far off-screen when idle
-varying float vA;
-varying float vTint;
-varying float vSize;
+uniform vec3 uLight;    // the light, world space
+uniform vec2 uPower;    // its strength: a tight hot spot, a broad wash
+uniform vec2 uReach;    // their falloff distances
+varying vec3 vColor;
+varying float vCore;    // the dot's diameter, device px
+varying float vGlow;    // its halo, 0 … 1
+varying float vSize;    // the sprite, device px
+
+const vec3 KEY = vec3(-0.5, 0.45, 0.74); // a dim fill from the upper left
 
 void main() {
-  vec3 p = position;
-  p.z *= uSpread;
-  p += aOffset;
-  vec4 mv = modelViewMatrix * vec4(p, 1.0);
+  vec4 world = modelMatrix * vec4(position, 1.0);
+  vec4 mv = viewMatrix * world;
   gl_Position = projectionMatrix * mv;
-  float y = gl_Position.y / gl_Position.w; // +1 at the top of the screen, −1 at the bottom
-  float subject = aData.z;
+  vec3 n = normalize(mat3(modelMatrix) * aNormal);
+  float alb = aSurf.x, gloss = aSurf.y, occ = aSurf.z, seed = aSurf.w;
 
-  // The first sweep: a line runs down the screen and the returns light up behind it.
-  float past = y - (1.15 - 2.3 * uReveal) + (aData.w - 0.5) * 0.03;
-  float seen = smoothstep(0.0, 0.08, past);
+  // At rest: a low, cool fill, enough for the relief to read, and a little rim on the turns.
+  float fill = (0.07 + 0.3 * alb) * (0.45 + 0.55 * occ) + max(dot(n, KEY), 0.0) * 0.17 * (0.35 + 0.65 * alb);
+  fill += pow(1.0 - clamp(n.z, 0.0, 1.0), 3.0) * 0.25 * (0.3 + 0.7 * alb);
+
+  // The light: diffuse, and a specular that tightens on the glossy parts (the lenses, the skin).
+  vec3 L = uLight - world.xyz;
+  float dist = length(L);
+  L /= dist;
+  vec2 q2 = 1.0 + (dist / uReach) * (dist / uReach);
+  vec2 fall = uPower / (q2 * sqrt(q2));
+  float att = fall.x + fall.y;
+  float facing = dot(n, L);
+  vec3 h = normalize(L + normalize(cameraPosition - world.xyz));
+  float spec = facing > 0.0 ? pow(max(dot(n, h), 0.0), 16.0 + 48.0 * gloss) * (0.2 + 1.3 * gloss) : 0.0;
+  float b = fill * (1.0 - 0.4 * min(att, 1.0)) + att * (1.7 * max(facing, 0.0) * (0.2 + 0.8 * alb) + spec);
+  b *= 0.93 + 0.07 * sin(uTime * (1.1 + 2.3 * seed) + seed * 40.0); // a faint shimmer
+
+  // The first sweep: points come on behind a line running down the screen. Later, a scan line.
+  float y = gl_Position.y / gl_Position.w;
+  float past = y - (1.15 - 2.3 * uReveal) + (seed - 0.5) * 0.03;
   float edge = exp(-past * past * 2500.0);
-  // Now and again a thin scan line passes.
-  float q = (y - uScan) * 30.0;
-  float band = exp(-q * q);
+  float sc = (y - uScan) * 30.0;
+  b = b * smoothstep(0.0, 0.08, past) * (1.0 + 0.5 * exp(-sc * sc)) + 0.8 * edge;
+  b = clamp(b * aFade, 0.0, 1.6);
 
-  float b = subject > 0.5 ? 0.18 + 0.82 * aData.x : 0.1 + 0.08 * aData.x;
-  b *= 1.0 - 0.45 * uDolly * (1.0 - aData.y); // as the camera moves in, the far returns go first
-  vA = clamp(b * seen * (1.0 + 0.5 * band) + 0.85 * edge, 0.0, 1.0) * uAlpha;
-  vTint = clamp(edge + 0.8 * band, 0.0, 1.0);
-  float size = uDot * (subject > 0.5 ? mix(0.85, 1.15, aData.x) : 0.8) * (1.0 + 0.6 * edge);
-  vSize = max(1.5, size * uPx * uFocal / -mv.z);
-  gl_PointSize = vSize + 1.0; // room for a one-pixel soft edge
+  // Brightness sets the dot: the brighter the bigger, with gaps always; a halo in the highlights.
+  float scale = uPx * (uFocal - position.z) / -mv.z; // device px per CSS px of the resting grid
+  vCore = max(1.0, uSp * min(0.74, 0.12 + 0.62 * pow(b, 0.75)) * scale);
+  vGlow = smoothstep(0.85, 1.5, b);
+  vSize = vCore * (1.0 + 2.6 * vGlow) + 1.0;
+  gl_PointSize = vSize;
+  vColor = mix(vec3(0.55, 0.65, 0.8), vec3(1.0), smoothstep(0.4, 1.2, b)) * min(b, 1.0);
 }
 `
 
-// The theme's ink and accent (src/index.css: --light-fg/--dark-fg, --light-accent/--dark-accent).
-const FRAG = /* glsl */ `
-uniform float uInvert;  // the theme: 0 light … 1 dark
-varying float vA;
-varying float vTint;
+const FACE_FRAG = /* glsl */ `
+uniform float uAlpha;
+varying vec3 vColor;
+varying float vCore;
+varying float vGlow;
 varying float vSize;
-const vec3 INK_LIGHT = vec3(14.0, 15.0, 18.0) / 255.0;
-const vec3 INK_DARK = vec3(236.0, 235.0, 230.0) / 255.0;
-const vec3 ACCENT_LIGHT = vec3(43.0, 59.0, 255.0) / 255.0;
-const vec3 ACCENT_DARK = vec3(115.0, 129.0, 255.0) / 255.0;
 
 void main() {
-  // Coverage of a disc vSize device px across, antialiased over one pixel, so a dot keeps its
-  // weight however small it is drawn.
-  float d = length(gl_PointCoord - 0.5) * (vSize + 1.0);
-  float a = vA * clamp(vSize * 0.5 - d + 0.5, 0.0, 1.0);
+  float d = length(gl_PointCoord - 0.5) * vSize; // device px from the centre
+  float r = vCore * 0.5;
+  float core = clamp(r - d + 0.5, 0.0, 1.0);     // a disc, antialiased over one pixel
+  float halo = vGlow * 0.18 * exp(-max(d - r, 0.0) / max(r * 0.9, 0.5));
+  // Light added to the page: the alpha follows the light, so a dim dot never darkens the ground.
+  float a = max(core, halo) * uAlpha * max(vColor.r, max(vColor.g, vColor.b));
   if (a < 0.004) discard;
-  vec3 ink = mix(INK_LIGHT, INK_DARK, uInvert);
-  vec3 accent = mix(ACCENT_LIGHT, ACCENT_DARK, uInvert);
-  gl_FragColor = vec4(mix(ink, accent, vTint) * a, a);
+  gl_FragColor = vec4(vColor * max(core, halo) * uAlpha, a);
+}
+`
+
+const RAIN_VERT = /* glsl */ `
+attribute vec4 aCol;    // the column: speed (rows/s), phase, strength, tail (rows)
+attribute vec3 aCell;   // row, seed, behind the head (0 … 1)
+uniform float uPx;
+uniform float uFocal;
+uniform float uTime;
+uniform float uRows;
+uniform float uGlyph;   // the glyph's size, CSS px
+uniform float uCount;   // glyphs in the atlas
+uniform vec3 uGlow;     // the light on the screen (NDC) and the screen's aspect
+varying float vA;
+varying float vHead;
+varying float vTail;
+varying float vGlyph;
+
+float hash(float x) { return fract(sin(x * 12.9898) * 43758.5453); }
+
+void main() {
+  vec4 mv = modelViewMatrix * vec4(position, 1.0);
+  gl_Position = projectionMatrix * mv;
+  float row = aCell.x, seed = aCell.y;
+  // A drop runs down the column with a fading tail, then a pause before the next.
+  float span = (uRows + aCol.w) * 1.5;
+  float k = mod(uTime * aCol.x + aCol.y * span, span) - row;
+  float tail = k >= 0.0 && k < aCol.w ? pow(1.0 - k / aCol.w, 1.5) : 0.0;
+  float lead = k >= 0.0 && k < 1.0 ? 1.0 : 0.0;
+  // Between drops a few glyphs stay faintly lit, changing now and then.
+  float idle = hash(seed * 31.0 + floor(uTime * 0.7 + seed * 5.0)) > 0.72 ? 0.09 : 0.0;
+  vec2 dl = (gl_Position.xy / gl_Position.w - uGlow.xy) * vec2(uGlow.z, 1.0);
+  float near = exp(-dot(dl, dl) * 6.0);
+  vA = (idle + 0.85 * tail + 0.7 * lead) * aCol.z * (1.0 - 0.9 * aCell.z) * (1.0 + 1.3 * near);
+  vHead = lead;
+  vTail = tail;
+  vGlyph = floor(hash(seed * 7.0 + floor(uTime * (1.5 + 12.0 * tail) + seed * 13.0)) * uCount);
+  gl_PointSize = vA > 0.003 ? uGlyph * uPx * (uFocal - position.z) / -mv.z : 1.0;
+}
+`
+
+const RAIN_FRAG = /* glsl */ `
+uniform sampler2D uAtlas;
+uniform float uAlpha;
+varying float vA;
+varying float vHead;
+varying float vTail;
+varying float vGlyph;
+const float N = ${ATLAS.toFixed(1)};
+
+void main() {
+  if (vA < 0.003) discard;
+  vec2 cell = vec2(mod(vGlyph, N), floor(vGlyph / N));
+  vec2 uv = vec2((cell.x + gl_PointCoord.x) / N, 1.0 - (cell.y + gl_PointCoord.y) / N);
+  // The glyph, and down a falling drop a faint streak of light through it.
+  float x = gl_PointCoord.x - 0.5;
+  float a = (texture2D(uAtlas, uv).a + 0.35 * vTail * exp(-x * x * 260.0)) * vA * uAlpha;
+  if (a < 0.003) discard;
+  a = min(a, 1.0);
+  vec3 c = mix(vec3(0.5, 0.64, 0.78), vec3(0.9, 0.96, 1.0), vHead);
+  gl_FragColor = vec4(c * a, a * c.b);
+}
+`
+
+const LAND_VERT = /* glsl */ `
+uniform float uTop; // the terrain's top edge, clip space
+void main() {
+  gl_Position = vec4(position.x * 2.0 - 1.0, mix(-1.0, uTop, position.y), 0.0, 1.0);
+}
+`
+
+const LAND_FRAG = /* glsl */ `
+uniform vec2 uRes;      // the screen, CSS px
+uniform float uPx;      // device px per CSS px
+uniform float uHorizon; // the terrain's top edge, CSS px from the top
+uniform float uTime;
+uniform float uAlpha;
+uniform vec3 uGlow;     // the light on the screen (CSS px) and its strength
+uniform vec2 uDrift;    // parallax with the view's turn
+
+float hash(vec2 p) {
+  p = fract(p * vec2(123.34, 456.21));
+  p += dot(p, p + 45.32);
+  return fract(p.x * p.y);
+}
+float noise(vec2 p) {
+  vec2 i = floor(p), f = fract(p);
+  vec2 u = f * f * (3.0 - 2.0 * f);
+  return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x), u.y);
+}
+float fbm(vec2 p) {
+  float s = 0.0, a = 0.5;
+  for (int i = 0; i < 4; i++) {
+    s += a * noise(p);
+    p = mat2(1.6, 1.2, -1.2, 1.6) * p + 7.3;
+    a *= 0.5;
+  }
+  return s;
+}
+
+void main() {
+  vec2 px = vec2(gl_FragCoord.x, uRes.y * uPx - gl_FragCoord.y) / uPx; // CSS px, y down
+  float t = (px.y - uHorizon) / max(uRes.y - uHorizon, 1.0);         // 0 at the edge, 1 at the bottom
+  if (t <= 0.0) discard;
+  // A ground seen at a low angle: far and compressed at the top, near at the bottom.
+  float z = 1.0 / (0.16 + t);
+  vec2 g = vec2((px.x - 0.5 * uRes.x) / uRes.y * z * 1.7, z * 1.3) + uDrift;
+  float lv = fbm(g * 0.9 + vec2(0.0, uTime * 0.02)) * 10.0;
+  // Contour lines one device pixel across wherever they are, with a glow around them.
+  float fw = fwidth(lv);
+  float e = abs(fract(lv + 0.5) - 0.5) / max(fw, 1e-4);
+  float line = 1.0 - smoothstep(0.35, 1.25, e);
+  float halo = exp(-e * 0.45);
+  float resolve = 1.0 - smoothstep(0.12, 0.35, fw); // lines packed too close (far off) let go
+  // They run hot in drifting patches, and near the light.
+  float charge = smoothstep(0.45, 0.7, fbm(g * 0.55 + vec2(uTime * 0.05, -uTime * 0.03) + 11.0));
+  vec2 dl = (px - uGlow.xy) / uRes.y;
+  float hot = clamp(charge + uGlow.z * exp(-dot(dl, dl) * 5.0), 0.0, 1.0);
+  float fade = smoothstep(0.0, 0.4, t) * (1.0 - 0.35 * smoothstep(0.85, 1.0, t));
+  float a = min(1.0, fade * (resolve * (line * (0.06 + 1.0 * hot) + halo * 0.4 * hot) + 0.05 * hot * exp(-e * 0.06)) * uAlpha);
+  if (a < 0.003) discard;
+  vec3 c = mix(vec3(0.5, 0.66, 0.76), vec3(0.93, 0.97, 1.0), hot);
+  gl_FragColor = vec4(c * a, a * c.b);
 }
 `
 
 // ── The engine ─────────────────────────────────────────────────────────────────────────────
 
-/** Starts the scan on `canvas` once the portrait is baked and `when` says go. Returns dispose. */
+/** Starts the portrait on `canvas` once the maps are in and `when` says go. Returns dispose. */
 export function createLidar(canvas: HTMLCanvasElement, o: LidarOptions) {
   let disposed = false
   let stop: (() => void) | null = null
   let cancel = () => {}
-  loadScan(o.src).then(
-    (scan) => {
+  loadMaps(o.maps).then(
+    (maps) => {
       if (disposed) return
       cancel = o.when(() => {
         if (disposed) return
         try {
-          stop = run(canvas, scan, o)
+          stop = run(canvas, maps, o)
         } catch (err) {
           console.warn('[lidar] could not start', err)
           o.onFail()
@@ -240,135 +398,230 @@ export function createLidar(canvas: HTMLCanvasElement, o: LidarOptions) {
   }
 }
 
-function run(canvas: HTMLCanvasElement, scan: Scan, o: LidarOptions) {
+function run(canvas: HTMLCanvasElement, maps: Maps, o: LidarOptions) {
   const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: false, premultipliedAlpha: true, depth: false, stencil: false, powerPreference: 'high-performance' })
   renderer.setClearColor(0x000000, 0)
   const dpr = Math.min(window.devicePixelRatio || 1, 2)
   renderer.setPixelRatio(dpr)
   const hover = matchMedia('(hover: hover)').matches
-  const coarse = matchMedia('(pointer: coarse)').matches
 
   const scene = new Scene()
   const camera = new PerspectiveCamera((HALF_FOV * 360) / Math.PI, 1, 1, 10)
-  const uniforms = {
-    uPx: { value: dpr },
-    uDot: { value: 2 },
-    uFocal: { value: 1 },
-    uSpread: { value: 1 },
-    uAlpha: { value: 1 },
-    uDolly: { value: 0 },
+  const view = new Group() // turns toward the pointer: the face, and the rain far behind it
+  scene.add(view)
+  const light = new Vector3()
+  const shared = { uPx: { value: dpr }, uFocal: { value: 1 }, uTime: { value: 0 } }
+  const additive = { transparent: true, depthTest: false, depthWrite: false, blending: AdditiveBlending, premultipliedAlpha: true } as const
+
+  const faceU = {
+    ...shared,
+    uSp: { value: 4 },
     uReveal: { value: 0 },
     uScan: { value: -9 },
-    uInvert: { value: themeProgress() },
+    uLight: { value: light },
+    uPower: { value: new Vector2(1, 0.5) },
+    uReach: { value: new Vector2(150, 450) },
+    uAlpha: { value: 1 },
   }
-  const material = new ShaderMaterial({ uniforms, vertexShader: VERT, fragmentShader: FRAG, transparent: true, depthTest: false, depthWrite: false, blending: NormalBlending, premultipliedAlpha: true })
-  const points = new Points(new BufferGeometry(), material)
-  points.frustumCulled = false
-  scene.add(points)
+  const faceMat = new ShaderMaterial({ uniforms: faceU, vertexShader: FACE_VERT, fragmentShader: FACE_FRAG, ...additive })
+  const face = new Points(new BufferGeometry(), faceMat)
+  face.frustumCulled = false
 
-  // ── Layout: the grid, the points and the simulation's arrays (rebuilt on resize) ──
-  let W = 0, H = 0, D = 1, sp = 1, cols = 0, rows = 0, R = 1, n = 0
-  let home = new Float32Array(0), off = home, vel = home, zs = home
-  let cell = new Int32Array(0), active = cell
-  let on = new Uint8Array(0)
-  let nActive = 0
-  let offAttr = new BufferAttribute(off, 3)
-  const range = { start: 0, count: 0 }
+  const atlas = glyphAtlas()
+  const rainU = { ...shared, uRows: { value: 1 }, uGlyph: { value: 10 }, uCount: { value: GLYPHS.length }, uAtlas: { value: atlas }, uAlpha: { value: 0 }, uGlow: { value: new Vector3() } }
+  const rainMat = new ShaderMaterial({ uniforms: rainU, vertexShader: RAIN_VERT, fragmentShader: RAIN_FRAG, ...additive })
+  const rain = new Points(new BufferGeometry(), rainMat)
+  rain.frustumCulled = false
+  view.add(rain, face)
+
+  const landU = {
+    uPx: shared.uPx,
+    uTime: shared.uTime,
+    uRes: { value: new Vector2(1, 1) },
+    uTop: { value: 0 },
+    uHorizon: { value: 0 },
+    uAlpha: { value: 0 },
+    uGlow: { value: new Vector3() },
+    uDrift: { value: new Vector2() },
+  }
+  const landGeo = new BufferGeometry()
+  landGeo.setAttribute('position', new BufferAttribute(new Float32Array([0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 1, 0]), 3))
+  landGeo.setIndex([0, 1, 2, 2, 1, 3])
+  const landMat = new ShaderMaterial({ uniforms: landU, vertexShader: LAND_VERT, fragmentShader: LAND_FRAG, ...additive })
+  const land = new Mesh(landGeo, landMat)
+  land.frustumCulled = false
+  scene.add(land)
+
+  // ── Layout: the portrait's points, the rain, the terrain (rebuilt on resize) ──
+  let W = 0, H = 0, D = 1, horizon = 0
+  const orbit = { x: 0, y: 0, rx: 1, ry: 1, cy: 0, ex: 1, ey: 1 }
+  // The portrait's depth on a coarse screen grid (blurred, the mean depth off the face): the
+  // light hangs a fixed distance in front of whatever is under the pointer.
+  const OC = 12
+  let ow = 1, oh = 1, depth = new Float32Array(1)
+  const S = new Float32Array(6)
 
   function layout() {
     W = Math.max(1, canvas.clientWidth)
     H = Math.max(1, canvas.clientHeight)
     renderer.setSize(W, H, false)
-    D = H / 2 / Math.tan(HALF_FOV) // at this distance one unit of the portrait plane is one CSS px
+    D = H / 2 / Math.tan(HALF_FOV) // at this distance one unit of the z = 0 plane is one CSS px
     camera.aspect = W / H
     camera.near = D * 0.05
     camera.far = D * 5
     camera.updateProjectionMatrix()
+    shared.uFocal.value = D
 
-    // About 110 k cells on a desktop screen, 45 k on a phone; never closer than 3 px.
-    const small = coarse || Math.min(W, H) < 700
-    sp = Math.max(small ? 2.75 : 3, Math.sqrt((W * H) / (small ? 45_000 : 110_000)))
-    cols = Math.ceil(W / sp) + 1
-    rows = Math.ceil(H / sp) + 1
-    R = clamp(0.16 * Math.min(W, H), 70, 170)
+    const f = frame(W, H)
+    const [pw, ph] = FACE.size
+    const [hx0, hy0, hx1, hy1] = FACE.head
+    const [d0, d1] = FACE.depth
+    const fw = pw * f.s, fh = ph * f.s // the photograph on the screen
+    const headH = (hy1 - hy0) * fh
+    const sp = clamp(headH / 108, 3.4, 7) // about 108 rows from crown to chin
+    const rowH = sp * 0.866
+    const ref = (d0 + d1) / 2 // this height sits on the z = 0 plane
 
-    // The cover's framing (src/cover/glass.ts coverUv): the eyes where the cover puts them.
-    const s = Math.max(W / scan.w, H / scan.h), sw = scan.w * s, sh = scan.h * s
-    const fx = clamp(W * 0.5 - EYES.x * sw, W - sw, 0)
-    const fy = clamp(H * eyeLine(W > H) - EYES.y * sh, H - sh, 0)
-
-    const max = cols * rows
-    const P = new Float32Array(max * 3), A = new Float32Array(max * 4), Z = new Float32Array(max)
-    cell = new Int32Array(max).fill(-1)
+    // The portrait: one point per grid cell on the subject.
+    const bx0 = Math.max(0, f.x), bx1 = Math.min(W, f.x + fw)
+    const by0 = Math.max(0, f.y), by1 = Math.min(H, f.y + fh)
+    const max = (Math.ceil((by1 - by0) / rowH) + 2) * (Math.ceil((bx1 - bx0) / sp) + 3)
+    const P = new Float32Array(max * 3), N = new Float32Array(max * 3), A = new Float32Array(max * 4), F = new Float32Array(max)
+    ow = Math.ceil(W / OC) + 1
+    oh = Math.ceil(H / OC) + 1
+    let occ = new Uint8Array(ow * oh) // where the portrait is, coarsely: the rain dims behind it
+    const zsum = new Float32Array(ow * oh), zn = new Uint16Array(ow * oh)
+    let ztot = 0
     const rand = rng(0x5ca1ab1e)
-    const wall = -0.25 * H, relief = 0.16 * H
-    let k = 0
-    for (let cy = 0; cy < rows; cy++) {
-      const py = cy * sp
-      for (let cx = 0; cx < cols; cx++) {
-        const px = (cx + (cy & 1) * 0.5) * sp // odd rows sit half a cell over
-        const r1 = rand(), r2 = rand(), r3 = rand(), r4 = rand(), r5 = rand(), r6 = rand()
-        const u = (px - fx) / sw, v = (py - fy) / sh
-        const m = sample(scan.mask, scan.w, scan.h, u, v)
-        const subject = m >= 0.5
-        // The wall returns along every third row only, and not everywhere: sparse scan lines.
-        if (!subject && (cy % 3 !== 0 || r1 > 0.55)) continue
-        const d = subject ? sample(scan.depth, scan.w, scan.h, u, v) : 0
-        // The outline's soft edge falls back toward the wall: the mixed returns of a real scan.
-        let z = subject ? wall * (1 - smooth(clamp01((m - 0.5) * 2))) + d * relief : wall
-        z += (r2 - 0.5) * 0.008 * H // depth jitter
-        if (r3 < 0.012) z += (r4 - 0.5) * 0.14 * H // the odd stray return
+    let n = 0
+    for (let r = Math.max(0, Math.floor(by0 / rowH)); r * rowH <= by1 && n < max; r++) {
+      const py = r * rowH, v = (py - f.y) / fh
+      if (v < 0 || v >= 1) continue
+      for (let c = Math.max(0, Math.floor(bx0 / sp) - 1); n < max; c++) {
+        const px = (c + (r & 1) * 0.5) * sp
+        if (px > bx1) break
+        const u = (px - f.x) / fw
+        if (u < 0 || u >= 1) continue
+        const cov = sample(maps, u, v, S)
+        if (!cov) continue
+        const z = (d0 + ((S[0] - 1) / 254) * (d1 - d0) - ref) * f.s
         const kz = (D - z) / D // seen from the resting camera, the point lands on its cell
-        P[k * 3] = (px - W / 2) * kz
-        P[k * 3 + 1] = (H / 2 - py) * kz
-        P[k * 3 + 2] = z
-        A[k * 4] = subject ? sample(scan.inten, scan.w, scan.h, u, v) : r4
-        A[k * 4 + 1] = d
-        A[k * 4 + 2] = subject ? 1 : 0
-        A[k * 4 + 3] = r5
-        Z[k] = r6 * 2 - 1
-        cell[cy * cols + cx] = k++
+        P[n * 3] = (px - W / 2) * kz
+        P[n * 3 + 1] = (H / 2 - py) * kz
+        P[n * 3 + 2] = z
+        const nx = S[1] / 127.5 - 1, ny = S[2] / 127.5 - 1, nz = Math.sqrt(Math.max(0, 1 - nx * nx - ny * ny))
+        const nl = Math.hypot(nx, ny, nz) || 1
+        N[n * 3] = nx / nl
+        N[n * 3 + 1] = ny / nl
+        N[n * 3 + 2] = nz / nl
+        A[n * 4] = S[3] / 255
+        A[n * 4 + 1] = S[4] / 255
+        A[n * 4 + 2] = S[5] / 255
+        A[n * 4 + 3] = rand()
+        // The photograph ends below the collar: the body fades out before it does.
+        F[n] = (1 - smooth(remap(v, 0.84, 0.99))) * (0.6 + 0.4 * remap(cov, 0.5, 1))
+        const ci = Math.floor(py / OC) * ow + Math.floor(px / OC)
+        occ[ci] = 1
+        zsum[ci] += z
+        zn[ci]++
+        ztot += z
+        n++
       }
     }
-    n = k
-    home = P.slice(0, n * 3)
-    off = new Float32Array(n * 3)
-    vel = new Float32Array(n * 3)
-    zs = Z.slice(0, n)
-    active = new Int32Array(n)
-    on = new Uint8Array(n)
-    nActive = 0
-    const geo = new BufferGeometry()
-    geo.setAttribute('position', new BufferAttribute(home, 3))
-    offAttr = new BufferAttribute(off, 3).setUsage(DynamicDrawUsage)
-    geo.setAttribute('aOffset', offAttr)
-    geo.setAttribute('aData', new BufferAttribute(A.slice(0, n * 4), 4))
-    points.geometry.dispose()
-    points.geometry = geo
-    uniforms.uDot.value = sp * 0.62
-    uniforms.uFocal.value = D
+    const fg = new BufferGeometry()
+    fg.setAttribute('position', new BufferAttribute(P.slice(0, n * 3), 3))
+    fg.setAttribute('aNormal', new BufferAttribute(N.slice(0, n * 3), 3))
+    fg.setAttribute('aSurf', new BufferAttribute(A.slice(0, n * 4), 4))
+    fg.setAttribute('aFade', new BufferAttribute(F.slice(0, n), 1))
+    face.geometry.dispose()
+    face.geometry = fg
+    faceU.uSp.value = sp
+    faceU.uReach.value.set(0.17 * H, 0.55 * H)
+    const zmean = n ? ztot / n : 0
+    depth = new Float32Array(ow * oh)
+    for (let i = 0; i < depth.length; i++) depth[i] = zn[i] ? zsum[i] / zn[i] : zmean
+    for (let pass = 0; pass < 3; pass++) {
+      const g = depth.slice()
+      for (let y = 1; y < oh - 1; y++)
+        for (let x = 1; x < ow - 1; x++) {
+          const i = y * ow + x
+          g[i] = (depth[i - ow - 1] + depth[i - ow] + depth[i - ow + 1] + depth[i - 1] + depth[i] + depth[i + 1] + depth[i + ow - 1] + depth[i + ow] + depth[i + ow + 1]) / 9
+        }
+      depth = g
+    }
+    orbit.x = f.x + ((hx0 + hx1) / 2) * fw
+    orbit.y = f.eye
+    orbit.rx = 0.3 * (hx1 - hx0) * fw
+    orbit.ry = 0.26 * headH
+    orbit.cy = f.y + ((hy0 + hy1) / 2) * fh
+    orbit.ex = 0.72 * (hx1 - hx0) * fw
+    orbit.ey = 0.66 * headH
     o.onCount?.(n)
+
+    // Grow the coarse map by two cells, so the rain keeps clear of the outline.
+    for (let pass = 0; pass < 2; pass++) {
+      const g = occ.slice()
+      for (let y = 0; y < oh; y++)
+        for (let x = 0; x < ow; x++)
+          if (!occ[y * ow + x] && ((x > 0 && occ[y * ow + x - 1]) || (x < ow - 1 && occ[y * ow + x + 1]) || (y > 0 && occ[(y - 1) * ow + x]) || (y < oh - 1 && occ[(y + 1) * ow + x]))) g[y * ow + x] = 1
+      occ = g
+    }
+
+    // The rain: columns at irregular gaps, far behind the head, most of them faint.
+    const zR = -0.5 * H, kR = (D - zR) / D
+    const rows = Math.ceil(H / CELL) + 1
+    const xs: number[] = []
+    for (let x = 4 + rand() * 8; x < W; x += 10 + rand() * 24) xs.push(x)
+    const RP = new Float32Array(xs.length * rows * 3), RC = new Float32Array(xs.length * rows * 4), RA = new Float32Array(xs.length * rows * 3)
+    let m = 0
+    for (const x of xs) {
+      const speed = 3 + rand() * 9, phase = rand(), strength = 0.3 + 0.7 * rand() ** 1.5, tail = 5 + rand() * 20
+      for (let r = 0; r < rows; r++) {
+        const y = (r + 0.5) * CELL
+        RP[m * 3] = (x - W / 2) * kR
+        RP[m * 3 + 1] = (H / 2 - y) * kR
+        RP[m * 3 + 2] = zR
+        RC[m * 4] = speed
+        RC[m * 4 + 1] = phase
+        RC[m * 4 + 2] = strength * (1 - 0.8 * smooth(remap(y, 0.6 * H, 0.95 * H))) // the terrain takes over below
+        RC[m * 4 + 3] = tail
+        RA[m * 3] = r
+        RA[m * 3 + 1] = rand()
+        RA[m * 3 + 2] = occ[Math.min(oh - 1, Math.floor(y / OC)) * ow + Math.min(ow - 1, Math.floor(x / OC))]
+        m++
+      }
+    }
+    const rg = new BufferGeometry()
+    rg.setAttribute('position', new BufferAttribute(RP, 3))
+    rg.setAttribute('aCol', new BufferAttribute(RC, 4))
+    rg.setAttribute('aCell', new BufferAttribute(RA, 3))
+    rain.geometry.dispose()
+    rain.geometry = rg
+    rainU.uRows.value = rows
+    rainU.uGlyph.value = CELL
+
+    // The terrain starts a little above the chin.
+    horizon = clamp(f.y + hy1 * fh - 0.12 * H, 0.5 * H, 0.72 * H)
+    landU.uRes.value.set(W, H)
   }
 
-  // ── Pointer ──
-  let rawX = 0, rawY = 0, has = false, inside = false, lastMove = -Infinity, pulse = 0
-  let sx = 0, sy = 0, psx = 0, psy = 0, ux = 0, uy = 0, tiltX = 0, tiltY = 0, strength = 0
+  // ── Pointer: where the light is ──
+  let rawX = 0, rawY = 0, has = false, inside = false, hold = 0
+  let lx = 0, ly = 0
   const onMove = (e: PointerEvent) => {
+    if (!has) {
+      lx = e.clientX // the light glides over from where it was drifting, not from a corner
+      ly = e.clientY
+    }
     rawX = e.clientX
     rawY = e.clientY
-    // A first move, a return to the window or a new touch starts where it is, not swept in.
-    if (!has || !inside || (e.type === 'pointerdown' && e.pointerType !== 'mouse')) {
-      sx = psx = rawX
-      sy = psy = rawY
-      has = true
-    }
-    inside = true
-    lastMove = performance.now()
+    has = inside = true
+    if (e.pointerType !== 'mouse') hold = performance.now() + HOLD_MS
   }
   const onEnd = (e: PointerEvent) => {
     if (e.pointerType === 'mouse') return
     inside = false
-    pulse = performance.now() + 450 // a tap is a short pulse: the push outlasts the finger a little
+    hold = performance.now() + HOLD_MS // the light stays where the finger left it a while
   }
   const onOut = (e: PointerEvent) => {
     if (!e.relatedTarget) inside = false
@@ -377,117 +630,25 @@ function run(canvas: HTMLCanvasElement, scan: Scan, o: LidarOptions) {
     inside = false
   }
 
-  // The cursor in the cloud's space: c0 on the plane z = 0; at depth z it is c0 + k·z.
-  let c0x = 0, c0y = 0, kx = 0, ky = 0
-  const ray = new Vector3(), org = new Vector3(), inv = new Matrix4()
-  function cursor() {
-    ray.set((sx / W) * 2 - 1, 1 - (sy / H) * 2, 0.5).unproject(camera)
-    org.copy(camera.position)
-    ray.sub(org)
-    inv.copy(points.matrixWorld).invert()
-    org.applyMatrix4(inv)
-    ray.transformDirection(inv)
-    const t = -org.z / ray.z
-    c0x = org.x + ray.x * t
-    c0y = org.y + ray.y * t
-    kx = ray.x / ray.z
-    ky = ray.y / ray.z
-  }
-
-  /** Wakes the resting points within reach of the cursor (looked up by grid cell). */
-  function gather(spread: number) {
-    const gx = c0x + W / 2, gy = H / 2 - c0y // the cursor on the resting screen
-    const reach = (R * 1.4) / sp
-    const R2 = R * R
-    const y0 = Math.max(0, Math.floor(gy / sp - reach)), y1 = Math.min(rows - 1, Math.ceil(gy / sp + reach))
-    for (let cy = y0; cy <= y1; cy++) {
-      const c = gx / sp - (cy & 1) * 0.5
-      const x0 = Math.max(0, Math.floor(c - reach)), x1 = Math.min(cols - 1, Math.ceil(c + reach))
-      const row = cy * cols
-      for (let cx = x0; cx <= x1; cx++) {
-        const i = cell[row + cx]
-        if (i < 0 || on[i]) continue
-        const j = i * 3, z = home[j + 2] * spread
-        const dx = home[j] - c0x - kx * z, dy = home[j + 1] - c0y - ky * z
-        if (dx * dx + dy * dy < R2) {
-          on[i] = 1
-          active[nActive++] = i
-        }
-      }
-    }
-  }
-
-  let lo = 0, hi = -1 // the range of points written this frame
-  /** One fixed step for the active points; those home again drop out, exactly at rest. */
-  function step(dt: number, spread: number, T: number) {
-    const R2 = R * R, push = PUSH * R * strength
-    const speed = Math.hypot(ux, uy), swirl = SWIRL * (speed / (speed + 500))
-    let w = 0
-    for (let a = 0; a < nActive; a++) {
-      const i = active[a], j = i * 3
-      if (i < lo) lo = i
-      if (i > hi) hi = i
-      const hx = home[j], hy = home[j + 1]
-      let ox = off[j], oy = off[j + 1], oz = off[j + 2]
-      let vx = vel[j], vy = vel[j + 1], vz = vel[j + 2]
-      let fx = -SPRING * ox - DAMP * vx
-      let fy = -SPRING * oy - DAMP * vy
-      let fz = -SPRING * oz - DAMP * vz
-      const z = home[j + 2] * spread + oz
-      const dx = hx + ox - c0x - kx * z, dy = hy + oy - c0y - ky * z
-      const r2 = dx * dx + dy * dy
-      if (push > 0 && r2 < R2) {
-        const r = Math.sqrt(r2) + 1e-3, q = 1 - r / R, f = push * q * q
-        const nx = dx / r, ny = dy / r
-        // Around the cursor, the way it is going: the flow past a moving finger.
-        const t = f * swirl * (ux * ny - uy * nx > 0 ? 1 : -1)
-        fx += f * nx - ny * t
-        fy += f * ny + nx * t
-        fz += f * ZPUSH * zs[i]
-      }
-      // Curl drift, in proportion to the distance from home (none at all at home).
-      const o2 = ox * ox + oy * oy + oz * oz
-      if (o2 > 0.25) {
-        const g = (Math.sqrt(o2) * CURL) / 0.012
-        const X = hx * 0.011 + T, Y = hy * 0.013 - 0.7 * T
-        const cq = 0.0035 * Math.cos((hx + hy) * 0.007 + 1.3 * T)
-        fx += g * (-0.013 * Math.sin(X) * Math.sin(Y) + cq)
-        fy -= g * (0.011 * Math.cos(X) * Math.cos(Y) + cq)
-      }
-      vx += fx * dt
-      vy += fy * dt
-      vz += fz * dt
-      ox += vx * dt
-      oy += vy * dt
-      oz += vz * dt
-      if ((push === 0 || r2 >= R2) && ox * ox + oy * oy + oz * oz < 0.01 && vx * vx + vy * vy + vz * vz < 1) {
-        off[j] = off[j + 1] = off[j + 2] = 0
-        vel[j] = vel[j + 1] = vel[j + 2] = 0
-        on[i] = 0
-        continue
-      }
-      off[j] = ox
-      off[j + 1] = oy
-      off[j + 2] = oz
-      vel[j] = vx
-      vel[j + 1] = vy
-      vel[j + 2] = vz
-      active[w++] = i
-    }
-    nActive = w
-  }
-
   // ── The frame loop ──
-  let raf = 0, last = 0, acc = 0, inView = false, hidden = false, dead = false
+  let raf = 0, last = 0, inView = false, hidden = false, dead = false
   let start = 0, revealed = false, dirty = false, dirtyAt = 0
+  let drive = 0, tiltX = 0, tiltY = 0, lz = NaN
   const born = performance.now()
 
-  const frame = (now: number) => {
+  /** The portrait's depth under a point of the screen (bilinear on the coarse grid). */
+  function depthAt(x: number, y: number) {
+    const gx = clamp(x / OC - 0.5, 0, ow - 1.001), gy = clamp(y / OC - 0.5, 0, oh - 1.001)
+    const x0 = Math.floor(gx), y0 = Math.floor(gy), tx = gx - x0, ty = gy - y0, i = y0 * ow + x0
+    return (depth[i] * (1 - tx) + depth[i + 1] * tx) * (1 - ty) + (depth[i + ow] * (1 - tx) + depth[i + ow + 1] * tx) * ty
+  }
+
+  const tick = (now: number) => {
     if (!inView || dead) {
       raf = 0
       return
     }
-    raf = requestAnimationFrame(frame)
+    raf = requestAnimationFrame(tick)
     const dt = last ? Math.min((now - last) / 1000, 0.05) : 1 / 60
     last = now
     if (dirty && now - dirtyAt > 120) {
@@ -502,60 +663,46 @@ function run(canvas: HTMLCanvasElement, scan: Scan, o: LidarOptions) {
     show(p < 0.995)
     if (hidden) return
     if (!start) start = now // the sweep starts on the first frame on screen
-
-    // Pointer, smoothed against the frame rate.
-    const k = 1 - Math.exp(-dt * 18)
-    sx += (rawX - sx) * k
-    sy += (rawY - sy) * k
-    const kv = 1 - Math.exp(-dt * 10)
-    ux += ((sx - psx) / dt - ux) * kv
-    uy += ((psy - sy) / dt - uy) * kv // the cloud's y points up
-    psx = sx
-    psy = sy
-    const want = (!inside && now > pulse) || now - lastMove > IDLE_MS ? 0 : 1 - smooth(remap(p, 0.04, 0.4))
-    strength += (want - strength) * (1 - Math.exp(-dt * (want > strength ? 9 : 2.4)))
-    if (want === 0 && strength < 0.002) strength = 0
-
-    // The view: a slight turn toward the pointer (on touch screens, a slow sway instead), the
-    // camera moving in with the scroll while the cloud drifts up and its depth spreads.
-    const kt = 1 - Math.exp(-dt * 2.6)
-    tiltX += ((hover && has ? (sx / W) * 2 - 1 : 0) - tiltX) * kt
-    tiltY += ((hover && has ? (sy / H) * 2 - 1 : 0) - tiltY) * kt
     const T = (now - born) / 1000
-    const swayY = hover ? 0 : 0.05 * Math.sin(T * 0.33), swayX = hover ? 0 : 0.025 * Math.sin(T * 0.27 + 1.3)
+
+    // The light: under the pointer (smoothed), or drifting around the face without one.
+    const k = 1 - Math.exp(-dt * 10)
+    lx += (rawX - lx) * k
+    ly += (rawY - ly) * k
+    const present = has && (inside || now < hold)
+    drive += ((present ? 1 : 0) - drive) * (1 - Math.exp(-dt * (present ? 4 : 1.2)))
+    const ox = orbit.x + orbit.rx * Math.cos(T * 0.31), oy = orbit.y + orbit.ry * Math.sin(T * 0.47 + 0.6)
+    const sx = ox + (lx - ox) * drive, sy = oy + (ly - oy) * drive
+    // On the face the light is under the pointer; off it, it waits at the edge of an ellipse
+    // around the head on the pointer's side, so the face is always raked from where it is.
+    let fx = sx, fy = sy
+    const ex = (sx - orbit.x) / orbit.ex, ey = (sy - orbit.cy) / orbit.ey, er = Math.hypot(ex, ey)
+    if (er > 1) {
+      fx = orbit.x + (ex / er) * orbit.ex
+      fy = orbit.cy + (ey / er) * orbit.ey
+    }
     const e = smooth(p)
-    const spread = 1 + 1.4 * e
     camera.position.set(0, 0, D * (1 - 0.32 * e))
     camera.updateMatrixWorld()
-    points.position.y = 0.16 * H * p
-    points.rotation.set(0.06 * tiltY + swayX, 0.11 * tiltX + swayY, 0)
-    points.updateMatrixWorld()
+    const zw = depthAt(fx, fy) + 0.12 * H // a hand's breadth in front of what is under it
+    lz = Number.isNaN(lz) ? zw : lz + (zw - lz) * (1 - Math.exp(-dt * 6))
+    const reach = (camera.position.z - lz) * Math.tan(HALF_FOV)
+    light.set(((fx / W) * 2 - 1) * reach * (W / H), (1 - (fy / H) * 2) * reach, lz)
+    faceU.uPower.value.set(0.95 + 0.5 * drive, 0.3 + 0.15 * drive)
+    rainU.uGlow.value.set((sx / W) * 2 - 1, 1 - (sy / H) * 2, W / H)
 
-    // The points near the cursor, and those still on their way home.
-    if (strength > 0 || nActive > 0) {
-      cursor()
-      if (strength > 0) gather(spread)
-      lo = n
-      hi = -1
-      acc += dt
-      let steps = 0
-      while (acc >= STEP && steps < 8) {
-        step(STEP, spread, T * 0.35)
-        acc -= STEP
-        steps++
-      }
-      if (steps === 8) acc = 0
-      if (hi >= lo) {
-        range.start = lo * 3
-        range.count = (hi - lo + 1) * 3
-        offAttr.updateRanges.length = 0
-        offAttr.updateRanges.push(range)
-        offAttr.needsUpdate = true
-      }
-    } else acc = 0
+    // The view: a slight turn toward the pointer (on touch screens, a slow sway instead), the
+    // cloud drifting up with the scroll, more slowly than the page.
+    const kt = 1 - Math.exp(-dt * 2.6)
+    tiltX += ((hover && present ? (rawX / W) * 2 - 1 : 0) - tiltX) * kt
+    tiltY += ((hover && present ? (rawY / H) * 2 - 1 : 0) - tiltY) * kt
+    const swayY = hover ? 0 : 0.05 * Math.sin(T * 0.33), swayX = hover ? 0 : 0.025 * Math.sin(T * 0.27 + 1.3)
+    view.position.y = 0.16 * H * p
+    view.rotation.set(0.06 * tiltY + swayX, 0.11 * tiltX + swayY, 0)
+    view.updateMatrixWorld()
 
-    // The first sweep (the photograph underneath is wiped away along with it), then a scan
-    // line every PERIOD_MS.
+    // The first sweep (the still underneath is wiped away along with it), then a scan line every
+    // PERIOD_MS; the rain and the terrain come up behind the sweep.
     const since = now - start
     const rv = clamp01(since / REVEAL_MS)
     if (!revealed) {
@@ -563,12 +710,21 @@ function run(canvas: HTMLCanvasElement, scan: Scan, o: LidarOptions) {
       revealed = rv >= 1
     }
     const ph = since - REVEAL_MS - 4000
-    uniforms.uScan.value = ph > 0 && ph % PERIOD_MS < SWEEP_MS ? 1.15 - (2.3 * (ph % PERIOD_MS)) / SWEEP_MS : -9
-    uniforms.uReveal.value = rv
-    uniforms.uSpread.value = spread
-    uniforms.uDolly.value = e
-    uniforms.uAlpha.value = 1 - smooth(remap(p, 0.1, 0.7)) // gone by the time the title is mid-screen
-    uniforms.uInvert.value = themeProgress()
+    faceU.uScan.value = ph > 0 && ph % PERIOD_MS < SWEEP_MS ? 1.15 - (2.3 * (ph % PERIOD_MS)) / SWEEP_MS : -9
+    faceU.uReveal.value = rv
+    const alpha = (1 - smooth(remap(p, 0.1, 0.7))) * themeProgress() // gone by the time the title is mid-screen
+    const intro = smooth(remap(since, 300, 2200))
+    faceU.uAlpha.value = alpha
+    // The rain and the terrain go sooner: the essays come up through them.
+    rainU.uAlpha.value = alpha * intro * (1 - smooth(remap(p, 0.04, 0.45)))
+    landU.uAlpha.value = alpha * intro * (1 - smooth(remap(p, 0.02, 0.32)))
+    shared.uTime.value = T
+
+    const top = horizon - 0.16 * H * p
+    landU.uHorizon.value = top
+    landU.uTop.value = 1 - (2 * Math.max(0, top)) / H
+    landU.uGlow.value.set(sx, sy, 0.35 + 0.45 * drive)
+    landU.uDrift.value.set(-0.25 * tiltX - 0.1 * swayY, 0.08 * tiltY)
     renderer.render(scene, camera)
   }
 
@@ -582,12 +738,12 @@ function run(canvas: HTMLCanvasElement, scan: Scan, o: LidarOptions) {
     dirty = true
     dirtyAt = performance.now()
   })
-  const io = new IntersectionObserver(([e]) => {
-    inView = e.isIntersecting
+  const io = new IntersectionObserver(([en]) => {
+    inView = en.isIntersecting
     if (!inView) show(false) // the last frame drawn must not stay up once the landing has gone
     if (inView && !raf && !dead) {
       last = 0
-      raf = requestAnimationFrame(frame)
+      raf = requestAnimationFrame(tick)
     }
   })
   const lost = (e: Event) => {
@@ -610,8 +766,13 @@ function run(canvas: HTMLCanvasElement, scan: Scan, o: LidarOptions) {
     document.removeEventListener('pointerout', onOut)
     removeEventListener('blur', onBlur)
     canvas.removeEventListener('webglcontextlost', lost)
-    points.geometry.dispose()
-    material.dispose()
+    face.geometry.dispose()
+    rain.geometry.dispose()
+    landGeo.dispose()
+    faceMat.dispose()
+    rainMat.dispose()
+    landMat.dispose()
+    atlas.dispose()
     renderer.dispose()
     renderer.forceContextLoss() // drop the context now, not whenever the canvas is collected
     canvas.style.visibility = ''
