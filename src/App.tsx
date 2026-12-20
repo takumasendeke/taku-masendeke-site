@@ -11,6 +11,7 @@ import { type Mode, useHashRoute } from './lib/useHashRoute'
 import { isVaultUnlocked, lockVault } from './lib/vault'
 import { Archive } from './sections/Archive'
 import { Calibre } from './sections/Calibre'
+import { EasterEgg } from './easter-egg/EasterEgg'
 import { Footer } from './sections/Footer'
 import { Hero } from './sections/Hero'
 import { Intro } from './sections/Intro'
@@ -99,6 +100,7 @@ function Site() {
             <Worldview />
           )}
           <Footer onNavigate={navigate} />
+          <EasterEgg />
         </motion.main>
       </AnimatePresence>
 

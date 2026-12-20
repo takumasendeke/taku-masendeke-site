@@ -28,6 +28,8 @@
 - Deep links: `#/<mode>/<element-id>`, e.g. `#/engineer/project-yagi-array`, `#/engineer/plate-s01`, `#/worldview/anti-natalism`.
 - Project covers are generated per discipline (`ProjectArt.tsx`) until real images exist.
 
+- **Easter egg** (`src/easter-egg/`, mounted after `<Footer />` in `App.tsx`): nothing exists below "Let's talk" except `#easter-egg-sentinel`. When the footer approaches, the lazy `engine` chunk (Three.js + GSAP ScrollTrigger, kept out of the main bundle) is prefetched and a ScrollTrigger arms the gate once the footer's end reaches the viewport bottom (`html.ee-armed` sets `overscroll-behavior-y: none`). `gate.ts` unlocks only on a push that *starts* at the bottom (momentum that carried the visitor there is ignored) and lasts ~750 ms / 420 px (wheel, touch drag, ArrowDown/PageDown/Space), showing a hairline meter. Unlocking mounts `#easter-egg-stage` (360vh, sticky 100vh canvas; 100svh still frame under reduced motion), `scene.ts` (own WebGLRenderer, ceramic figure, OKLCH rim light, dust `particles.ts`) and `rig.ts` (scrubbed t ∈ [0,1]). Esc, the "Back to Let's talk" buttons, or scrolling back above the stage glide to the footer and dispose everything. `character.ts` loads `public/models/character.glb` (not added yet: a procedural figure stands in) and holds the model-authoring spec and the `TODO(asset)` checklist.
+
 ## 4. Content (`src/data/*.json`, typed in `src/data/types.ts`)
 - `profile.json`, `wiki.json`, `projects.json`, `stream.json`, `philosophy.json`, `segments.json`.
 - Strings containing `TODO: POPULATE_USER_DATA` render as a blue "to add" mark. Never invent personal facts to fill them.

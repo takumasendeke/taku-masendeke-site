@@ -147,3 +147,18 @@
   letter-spacing: 0.01em;
   line-height: 1;
 }
+
+/* Easter egg (src/easter-egg): the overscroll meter under "Let's talk", and the end panel. */
+html.ee-armed,
+html.ee-armed body {
+  overscroll-behavior-y: none; /* no rubber-band at the end while the gate is listening */
+}
+.ee-meter {
+  opacity: min(1, calc(var(--p) * 1.6));
+}
+.ee-meter > span:last-child {
+  transform: scaleX(var(--p));
+}
+.ee-end {
+  opacity: var(--end);
+}
