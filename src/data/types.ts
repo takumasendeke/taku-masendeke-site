@@ -124,7 +124,7 @@ export interface StreamEntry {
   /** Path under public/ (e.g. "media/cape-point.jpg") or absolute URL. Empty → generated plate. */
   image?: string
   /** Portrait plate or landscape plate. */
-  aspect: '4:5' | '4:3' | '16:9'
+  aspect: '4:5' | '3:4' | '4:3' | '16:9'
   gear?: string
   caption: string
   metrics?: InfoboxRow[]

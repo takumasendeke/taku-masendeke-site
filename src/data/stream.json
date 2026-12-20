@@ -42,6 +42,83 @@
       "private": false
     },
     {
+      "id": "s07",
+      "title": "Five",
+      "category": "Life",
+      "image": "media/stream/five.jpg",
+      "aspect": "3:4",
+      "caption": "My cousin's cat, Five.",
+      "private": false
+    },
+    {
+      "id": "s08",
+      "title": "Table Mountain across the water",
+      "category": "Photography",
+      "location": "Cape Town",
+      "image": "media/stream/table-mountain-water.jpg",
+      "aspect": "3:4",
+      "caption": "Table Mountain and Devil's Peak, seen across still water between the palms.",
+      "private": false
+    },
+    {
+      "id": "s09",
+      "title": "Ice skating at GrandWest",
+      "category": "Life",
+      "location": "GrandWest, Cape Town",
+      "image": "media/stream/grandwest-ice.jpg",
+      "aspect": "4:3",
+      "caption": "Out on the ice with friends at GrandWest.",
+      "private": false
+    },
+    {
+      "id": "s10",
+      "title": "Sunrise from the apartment",
+      "category": "Photography",
+      "location": "The Rosst",
+      "image": "media/stream/sunrise-palm.jpg",
+      "aspect": "16:9",
+      "caption": "The sun coming up behind the rooftops and a palm, from the apartment.",
+      "private": false
+    },
+    {
+      "id": "s11",
+      "title": "Sunset at Camps Bay",
+      "category": "Photography",
+      "location": "Camps Bay, Cape Town",
+      "image": "media/stream/camps-bay-sunset.jpg",
+      "aspect": "3:4",
+      "caption": "Spray lifting off a breaking wave as the sun goes down.",
+      "private": false
+    },
+    {
+      "id": "s12",
+      "title": "Sunrise from the UCT tennis courts",
+      "category": "Photography",
+      "location": "University of Cape Town",
+      "image": "media/stream/uct-sunrise.jpg",
+      "aspect": "16:9",
+      "caption": "First light over campus and the mountains beyond, from the tennis courts.",
+      "private": false
+    },
+    {
+      "id": "s13",
+      "title": "Breakfast with my sister",
+      "category": "Life",
+      "image": "media/stream/breakfast-sister.jpg",
+      "aspect": "4:3",
+      "caption": "Breakfast out with my sister.",
+      "private": false
+    },
+    {
+      "id": "s14",
+      "title": "Harbour at dusk",
+      "category": "Photography",
+      "image": "media/stream/harbour-window.jpg",
+      "aspect": "4:3",
+      "caption": "The harbour wall and the last of the light, through a rain-spotted window.",
+      "private": false
+    },
+    {
       "id": "s05",
       "title": "VNA sweep, rev B antenna",
       "category": "RF & Lab",

@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Overlay } from '../components/Overlay'
 import { ASPECT, Plate } from '../components/Plate'
 import { Fade, SectionHead, SettlePlate } from '../components/Reveal'
+import { GalleryTeaser, StreamGallery, type Origin } from '../components/StreamGallery'
 import { Txt } from '../components/Txt'
 import { stream, type StreamCategory, type StreamEntry } from '../data'
 import { lux } from '../lib/motion'
@@ -14,7 +15,9 @@ const TABS: { id: 'all' | StreamCategory; label: string }[] = [
   { id: 'Photography', label: 'Photography' },
   { id: 'RF & Lab', label: 'RF & Lab' },
 ]
-const RATIO: Record<StreamEntry['aspect'], number> = { '4:5': 0.8, '4:3': 4 / 3, '16:9': 16 / 9 }
+/** Plates shown on the page before the full gallery takes over. */
+const PREVIEW = 6
+const RATIO: Record<StreamEntry['aspect'], number> = { '4:5': 0.8, '3:4': 0.75, '4:3': 4 / 3, '16:9': 16 / 9 }
 
 const date = (d?: string) => d && new Date(d + 'T12:00:00').toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }).toUpperCase()
 // Plates are numbered oldest first; undated ones keep their order in stream.json.
@@ -72,6 +75,8 @@ function Lightbox({ entry, onClose }: { entry: StreamEntry | null; onClose: () =
 export function Stream({ unlocked, anchor }: { unlocked: boolean; anchor?: string }) {
   const [tab, setTab] = useState<(typeof TABS)[number]['id']>('all')
   const [open, setOpen] = useState<StreamEntry | null>(null)
+  const [gallery, setGallery] = useState(false)
+  const [origin, setOrigin] = useState<Origin>({ x: 0, y: 0 })
   const entries = useMemo(
     () =>
       stream.entries
@@ -80,6 +85,8 @@ export function Stream({ unlocked, anchor }: { unlocked: boolean; anchor?: strin
         .sort((a, b) => (a.date && b.date ? b.date.localeCompare(a.date) : (plateNo.get(a.id) ?? 0) - (plateNo.get(b.id) ?? 0))),
     [tab, unlocked],
   )
+  const visible = useMemo(() => stream.entries.filter((e) => unlocked || !e.private), [unlocked])
+  const preview = entries.slice(0, PREVIEW)
 
   useEffect(() => {
     const e = anchor?.startsWith('plate-') && stream.entries.find((x) => `plate-${x.id}` === anchor && (unlocked || !x.private))
@@ -104,7 +111,7 @@ export function Stream({ unlocked, anchor }: { unlocked: boolean; anchor?: strin
 
         <motion.ol layout className="mt-12 grid grid-flow-row-dense gap-x-6 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
           <AnimatePresence mode="popLayout" initial={false}>
-            {entries.map((e) => (
+            {preview.map((e) => (
               <motion.li
                 layout
                 key={e.id}
@@ -113,11 +120,11 @@ export function Stream({ unlocked, anchor }: { unlocked: boolean; anchor?: strin
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 transition={lux(0.8)}
-                className={`scroll-mt-24 ${e.aspect === '16:9' ? 'sm:col-span-2' : ''}`}
+                className="scroll-mt-24"
               >
                 <button type="button" onClick={() => setOpen(e)} data-cursor="View" className="group block w-full text-left">
                   <SettlePlate className="relative rounded-[1.5rem] md:rounded-[1.75rem]">
-                    <div style={{ aspectRatio: ASPECT[e.aspect] }} className="transition-transform duration-[1.4s] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.02]">
+                    <div style={{ aspectRatio: '4 / 3' }} className="transition-transform duration-[1.4s] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.02]">
                       <Plate entry={e} index={plateNo.get(e.id) ?? 0} />
                     </div>
                   </SettlePlate>
@@ -140,7 +147,9 @@ export function Stream({ unlocked, anchor }: { unlocked: boolean; anchor?: strin
             <p className="serif py-20 text-center text-[28px] text-muted">No plates in this series yet.</p>
           </Fade>
         )}
+        {entries.length > PREVIEW && <GalleryTeaser entries={entries.slice(PREVIEW)} total={entries.length} onOpen={(o) => (setOrigin(o), setGallery(true))} />}
       </div>
+      <StreamGallery open={gallery} origin={origin} entries={visible} plateNo={plateNo} onClose={() => setGallery(false)} onPick={setOpen} lightboxOpen={!!open} />
       <Lightbox entry={open} onClose={() => setOpen(null)} />
     </section>
   )
