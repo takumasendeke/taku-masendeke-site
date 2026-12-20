@@ -14,23 +14,31 @@
  *    maps are needed, and any that ship are discarded on load (see `applyCeramic`).
  *  • Topology: watertight, consistent outward winding, smooth vertex normals exported
  *    (the loader keeps the file's normals; it only computes them if missing).
- *  • Rig (optional): if present, name the bones so `Head` / `Neck` and `Spine*` / `Chest`
- *    match /head|neck/i and /spine|chest/i: the pointer parallax turns them.
- *  • Size budget: ≤ 150k triangles; Draco or Meshopt compression welcome (both decoders
- *    are wired). Origin anywhere: the loader re-centres and scales to 1.8 m.
+ *  • Rig (optional): if present, name the bones so `Head` (or `Neck`) and `Spine*` / `Chest`
+ *    match /head/i, /neck/i and /spine|chest/i: the pointer parallax turns them. Mixamo-style
+ *    names (mixamorig:Head, mixamorig:Spine) match. Plain nodes are never turned.
+ *  • Bust instead: head, neck and shoulders down to mid-chest. It is framed at head height
+ *    (0.65 m tall, top at y 0.9, where the full figure's head sits) instead of scaled to 1.8 m;
+ *    the file says so in its scene extras (`characterKind: 'bust'`, written by `--bust`).
+ *  • Size budget: ≤ 150k triangles, < 4 MB. Origin anywhere: the loader re-centres and scales.
  *
- * TODO(asset): before replacing the fallback, check the exported character.glb:
- *  [ ] normals present and smooth (no faceting on the cheeks/shoulders under the rim light)
- *  [ ] winding consistent: no faces appear black or inside-out from behind (material is FrontSide)
- *  [ ] no negative scale on any node (flips winding when the loader re-centres)
- *  [ ] hair micro-ridges survive compression (Draco quantisation ≥ 14 bits for positions)
- *  [ ] triangle count within budget; file size ideally < 4 MB
- *  [ ] bones (if any) named as above so the head/torso parallax engages
- *  [ ] if Draco-compressed: confirm the decoder (bundled by three, emitted by Vite) loads on the deployed base path
+ * TODO(asset): run the download through `npm run model -- <file.glb> [--bust] [--turn 180]`
+ * (scripts/prepare-character.mjs). It writes public/models/character.glb with textures, UVs,
+ * animations, cameras and lights dropped, normals rebuilt if missing, flat or inside out,
+ * decimated to the budget and Meshopt-compressed (Draco files load too), and reports the rig
+ * names it found. Then look at it on stage:
+ *  [ ] smooth under the rim light: no faceting on the cheeks/shoulders (re-run with --smooth)
+ *  [ ] faces the camera: looks along +Z (re-run with --turn 180 if you see the back of the head)
+ *  [ ] hair ridges still catch the light after decimation (raise --tris if they melt)
+ *  [ ] no holes or dark patches from behind (the material is FrontSide)
+ *  [ ] the licence allows a publicly downloadable file: anyone can fetch /models/character.glb
  * ───────────────────────────────────────────────────────────────────────────────────────
  */
 import {
   Box3,
+  type Bone,
+  type Camera,
+  type Light,
   CapsuleGeometry,
   CylinderGeometry,
   Group,
@@ -58,6 +66,8 @@ export type LoadedCharacter = {
 }
 
 const HEIGHT = 1.8 // metres
+const BUST_HEIGHT = 0.65 // head to mid-chest
+const BUST_TOP = 0.9 // top of the hair, as on the full figure (head centre ≈ 0.75, where the camera looks)
 
 /** Pure matte ceramic. Sheen + IOR stand in for subsurface; no transmission (keeps depth sorting and cost sane). */
 export function makeCeramic(): MeshPhysicalMaterial {
@@ -95,15 +105,19 @@ export function applyCeramic(root: Object3D, ceramic: MeshPhysicalMaterial) {
   })
 }
 
-/** Scale to 1.8 m and put the origin at the centre of mass (roughly the pelvis), for floating. */
-function normalise(root: Object3D) {
+/**
+ * Full figure: 1.8 m with the origin at the centre of mass (roughly the pelvis), for floating.
+ * Bust: 0.65 m with the top of the head where the full figure's would be.
+ */
+function normalise(root: Object3D, bust: boolean) {
+  root.updateMatrixWorld(true) // bones first: a skinned mesh's bounds come from its posed joints
   const box = new Box3().setFromObject(root)
   const size = box.getSize(new Vector3())
-  const s = HEIGHT / Math.max(1e-6, size.y)
-  root.scale.multiplyScalar(s)
+  root.scale.multiplyScalar((bust ? BUST_HEIGHT : HEIGHT) / Math.max(1e-6, size.y))
+  root.updateMatrixWorld(true)
   box.setFromObject(root)
   const c = box.getCenter(new Vector3())
-  root.position.sub(new Vector3(c.x, box.min.y + HEIGHT * 0.55, c.z))
+  root.position.sub(new Vector3(c.x, bust ? box.max.y - BUST_TOP : box.min.y + HEIGHT * 0.55, c.z))
 }
 
 function disposeTree(root: Object3D, keep?: Material) {
@@ -123,16 +137,25 @@ export async function loadCharacter(url: string, ceramic: MeshPhysicalMaterial):
   try {
     const gltf = await loader.loadAsync(url)
     const inner = gltf.scene
+    // Lights or cameras exported with the model would join this scene's own: drop them.
+    const strays: Object3D[] = []
+    inner.traverse((o) => {
+      if ((o as Light).isLight || (o as Camera).isCamera) strays.push(o)
+    })
+    for (const o of strays) o.removeFromParent()
     applyCeramic(inner, ceramic)
-    normalise(inner)
+    normalise(inner, inner.userData.characterKind === 'bust')
     const object = new Group()
     object.add(inner)
-    let head: Object3D | null = null, torso: Object3D | null = null
+    // Only bones turn about their joint; a plain node's pivot can sit anywhere (often at the feet).
+    let head: Object3D | null = null, neck: Object3D | null = null, torso: Object3D | null = null
     inner.traverse((o) => {
-      if (!head && /head|neck/i.test(o.name)) head = o
+      if (!(o as Bone).isBone) return
+      if (!head && /head/i.test(o.name)) head = o
+      if (!neck && /neck/i.test(o.name)) neck = o
       if (!torso && /spine|chest/i.test(o.name)) torso = o
     })
-    return { object, parts: { head, torso }, source: 'glb', dispose: () => disposeTree(object, ceramic) }
+    return { object, parts: { head: head ?? neck, torso }, source: 'glb', dispose: () => disposeTree(object, ceramic) }
   } catch {
     const { object, parts } = buildFallback(ceramic)
     return { object, parts, source: 'fallback', dispose: () => disposeTree(object, ceramic) }
