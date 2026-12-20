@@ -12,7 +12,6 @@ import { isVaultUnlocked, lockVault } from './lib/vault'
 import { Archive } from './sections/Archive'
 import { Calibre } from './sections/Calibre'
 import { Cover } from './sections/Cover'
-import { EasterEgg } from './easter-egg/EasterEgg'
 import { Footer } from './sections/Footer'
 import { Segments } from './sections/Segments'
 import { Sport } from './sections/Sport'
@@ -96,7 +95,6 @@ function Site() {
             <Worldview />
           )}
           <Footer onNavigate={navigate} />
-          <EasterEgg />
         </motion.main>
       </AnimatePresence>
 

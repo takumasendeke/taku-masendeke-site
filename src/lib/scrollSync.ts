@@ -3,8 +3,8 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import type Lenis from 'lenis'
 
 /**
- * Shared ScrollTrigger plumbing for the two lazy GSAP users (the cover shatter and the easter
- * egg). Only lazy chunks import this file, so GSAP stays off the initial bundle.
+ * ScrollTrigger plumbing for the cover shatter. Only lazy chunks import this file, so GSAP
+ * stays off the initial bundle.
  */
 
 gsap.registerPlugin(ScrollTrigger)
