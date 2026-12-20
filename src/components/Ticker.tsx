@@ -20,14 +20,14 @@ function Row({ items, dir, tilt }: { items: string[]; dir: 'left' | 'right'; til
     <div className="flex shrink-0 items-center">
       {run.map((t, i) => (
         <Fragment key={i}>
-          <span className="whitespace-nowrap px-6 md:px-9">{t}</span>
-          <span className="h-2 w-2 shrink-0 rounded-full bg-accent md:h-2.5 md:w-2.5" />
+          <span className="whitespace-nowrap px-[0.45em] pt-[0.06em]">{t}</span>
+          <span className="h-[0.16em] w-[0.16em] shrink-0 rounded-full bg-white" />
         </Fragment>
       ))}
     </div>
   )
   return (
-    <div className="relative left-1/2 w-[130vw] -translate-x-1/2 bg-night py-4 text-white md:py-6" style={{ rotate: `${tilt}deg` }}>
+    <div className="relative left-1/2 w-[130vw] -translate-x-1/2 bg-night py-[0.14em] text-white" style={{ rotate: `${tilt}deg` }}>
       <div className="ticker-track flex w-max" data-dir={dir} style={{ ['--ticker-s' as string]: `${70 + items.join('').length * 0.4}s` }}>
         {half()}
         {half()}
@@ -48,9 +48,9 @@ export function Ticker({ rows }: { rows: string[][] }) {
       </ul>
       {rows.map((items, i) => {
         // Gap so neighbouring strips never touch at the screen edges: half the viewport × the difference in slope.
-        const gap = i === 0 ? '0px' : `calc(66vw * ${Math.abs(Math.tan(rad(t[i])) - Math.tan(rad(t[i - 1]))).toFixed(4)} + 14px)`
+        const gap = i === 0 ? '0px' : `calc(66vw * ${Math.abs(Math.tan(rad(t[i])) - Math.tan(rad(t[i - 1]))).toFixed(4)} + 16px)`
         return (
-          <div key={i} style={{ marginTop: gap }} className="serif text-[clamp(1.25rem,2.6vw,2.4rem)] leading-none" aria-hidden>
+          <div key={i} style={{ marginTop: gap }} className="ticker-face text-[clamp(2.4rem,5.4vw,5.6rem)]" aria-hidden>
             <Row items={items} dir={i % 2 ? 'right' : 'left'} tilt={t[i]} />
           </div>
         )

@@ -4,6 +4,7 @@
 @import '@fontsource/cormorant-garamond/400-italic.css';
 @import '@fontsource-variable/dm-sans';
 @import '@fontsource-variable/inter-tight';
+@import '@fontsource/anton/latin-400.css';
 @import 'tailwindcss';
 
 @theme {
@@ -138,4 +139,11 @@
   .ticker-track {
     animation: none !important;
   }
+}
+/* Ticker face: a heavy condensed grotesk, set in capitals so the letters nearly fill the band. */
+.ticker-face {
+  font-family: 'Anton', 'Impact', 'Arial Narrow', sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  line-height: 1;
 }
