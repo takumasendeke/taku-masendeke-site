@@ -8,7 +8,7 @@ type Engine = typeof import('./engine')
 /**
  * Hidden post-footer easter egg. Place it directly after the footer.
  *
- *  locked   → only `#easter-egg-sentinel` (1px) exists below the footer, so the page ends at
+ *  locked   → only `#easter-egg-sentinel` (zero-height) exists below the footer, so the page ends at
  *             "Let's talk". Once the footer comes near, the engine chunk (Three.js + GSAP)
  *             is prefetched and a ScrollTrigger arms the gate when the footer's end reaches
  *             the bottom of the viewport. Pushing on past the end (wheel / touch drag / keys)
@@ -181,10 +181,11 @@ export function EasterEgg() {
 
   return (
     <>
-      <div id="easter-egg-sentinel" ref={sentinel} aria-hidden className="relative h-px">
-        {/* The arming meter: a hairline that grows from the centre while someone keeps pushing. */}
+      <div id="easter-egg-sentinel" ref={sentinel} aria-hidden className="relative z-20 h-0">
+        {/* The arming meter: a hairline that grows from the centre while someone keeps pushing.
+            z-20 so it paints over the footer (z-10); the sentinel itself has no height. */}
         <div ref={meter} className="ee-meter pointer-events-none absolute inset-x-0 bottom-0 flex flex-col items-center gap-3 pb-[26px] md:pb-[30px]" style={{ ['--p' as string]: 0 }}>
-          <span className="mono text-[10px] tracking-[0.2em] text-white/60 uppercase">Keep going</span>
+          <span className="mono hidden text-[10px] tracking-[0.2em] text-white/60 uppercase md:block">Keep going</span>
           <span className="block h-[2px] w-[min(40vw,320px)] origin-center rounded-full bg-accent" />
         </div>
       </div>
@@ -200,7 +201,7 @@ export function EasterEgg() {
             <button type="button" onClick={exit} className="absolute top-5 right-5 rounded-full border border-white/20 px-4 py-2 text-[11px] font-medium tracking-[0.12em] text-white/80 uppercase transition-colors hover:border-white hover:bg-white hover:text-night">
               Esc · Back to Let’s talk
             </button>
-            <div ref={endPanel} className="ee-end pointer-events-none absolute inset-0 grid place-items-center" style={{ ['--end' as string]: reduce ? 1 : 0, visibility: reduce ? 'visible' : 'hidden' }}>
+            <div ref={endPanel} className="ee-end pointer-events-none absolute inset-0 flex items-end justify-center pb-[12vh]" style={{ ['--end' as string]: reduce ? 1 : 0, visibility: reduce ? 'visible' : 'hidden' }}>
               <button type="button" onClick={exit} className="pointer-events-auto rounded-full bg-white px-6 py-3 text-[12px] font-medium tracking-[0.12em] text-night uppercase">
                 Back to Let’s talk
               </button>
