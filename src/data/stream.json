@@ -1,5 +1,5 @@
 {
-  "_todo": "Photos live in public/media/stream/. 'date' (YYYY-MM-DD) is optional: undated plates keep the order they have here. The two RF & Lab entries are slots still waiting for photos. Entries with private: true are only shown after vault unlock — but they still ship in the public bundle, so never put anything truly sensitive here.",
+  "_todo": "Photos live in public/media/stream/. 'date' (YYYY-MM-DD) is optional: undated plates keep the order they have here. The two RF & Lab entries are slots still waiting for photos. Every entry is public: never put anything sensitive here.",
   "entries": [
     {
       "id": "s01",
@@ -8,8 +8,7 @@
       "location": "Table Mountain, Cape Town",
       "image": "media/stream/table-mountain.jpg",
       "aspect": "4:3",
-      "caption": "At the top of Table Mountain, above the city bowl and Table Bay.",
-      "private": false
+      "caption": "At the top of Table Mountain, above the city bowl and Table Bay."
     },
     {
       "id": "s02",
@@ -18,8 +17,7 @@
       "location": "Boulders Beach, Simon's Town",
       "image": "media/stream/boulders-beach.jpg",
       "aspect": "4:3",
-      "caption": "Face to face with an African penguin among the boulders.",
-      "private": false
+      "caption": "Face to face with an African penguin among the boulders."
     },
     {
       "id": "s03",
@@ -28,8 +26,7 @@
       "location": "Camps Bay, Cape Town",
       "image": "media/stream/camps-bay.jpg",
       "aspect": "4:3",
-      "caption": "A beach day with friends, under the Twelve Apostles.",
-      "private": false
+      "caption": "A beach day with friends, under the Twelve Apostles."
     },
     {
       "id": "s04",
@@ -38,8 +35,7 @@
       "location": "Campus Key, Rosebank",
       "image": "media/stream/campus-key.jpg",
       "aspect": "4:3",
-      "caption": "A rooftop party with friends at Campus Key in Rosebank.",
-      "private": false
+      "caption": "A rooftop party with friends at Campus Key in Rosebank."
     },
     {
       "id": "s07",
@@ -47,8 +43,7 @@
       "category": "Life",
       "image": "media/stream/five.jpg",
       "aspect": "3:4",
-      "caption": "My cousin's cat, Five.",
-      "private": false
+      "caption": "My cousin's cat, Five."
     },
     {
       "id": "s08",
@@ -57,8 +52,7 @@
       "location": "Cape Town",
       "image": "media/stream/table-mountain-water.jpg",
       "aspect": "3:4",
-      "caption": "Table Mountain and Devil's Peak, seen across still water between the palms.",
-      "private": false
+      "caption": "Table Mountain and Devil's Peak, seen across still water between the palms."
     },
     {
       "id": "s09",
@@ -67,8 +61,7 @@
       "location": "GrandWest, Cape Town",
       "image": "media/stream/grandwest-ice.jpg",
       "aspect": "4:3",
-      "caption": "Out on the ice with friends at GrandWest.",
-      "private": false
+      "caption": "Out on the ice with friends at GrandWest."
     },
     {
       "id": "s10",
@@ -77,8 +70,7 @@
       "location": "The Rosst",
       "image": "media/stream/sunrise-palm.jpg",
       "aspect": "16:9",
-      "caption": "The sun coming up behind the rooftops and a palm, from the apartment.",
-      "private": false
+      "caption": "The sun coming up behind the rooftops and a palm, from the apartment."
     },
     {
       "id": "s11",
@@ -87,8 +79,7 @@
       "location": "Camps Bay, Cape Town",
       "image": "media/stream/camps-bay-sunset.jpg",
       "aspect": "3:4",
-      "caption": "Spray lifting off a breaking wave as the sun goes down.",
-      "private": false
+      "caption": "Spray lifting off a breaking wave as the sun goes down."
     },
     {
       "id": "s12",
@@ -97,8 +88,7 @@
       "location": "University of Cape Town",
       "image": "media/stream/uct-sunrise.jpg",
       "aspect": "16:9",
-      "caption": "First light over campus and the mountains beyond, from the tennis courts.",
-      "private": false
+      "caption": "First light over campus and the mountains beyond, from the tennis courts."
     },
     {
       "id": "s13",
@@ -106,8 +96,7 @@
       "category": "Life",
       "image": "media/stream/breakfast-sister.jpg",
       "aspect": "4:3",
-      "caption": "Breakfast out with my sister.",
-      "private": false
+      "caption": "Breakfast out with my sister."
     },
     {
       "id": "s14",
@@ -115,8 +104,7 @@
       "category": "Photography",
       "image": "media/stream/harbour-window.jpg",
       "aspect": "4:3",
-      "caption": "The harbour wall and the last of the light, through a rain-spotted window.",
-      "private": false
+      "caption": "The harbour wall and the last of the light, through a rain-spotted window."
     },
     {
       "id": "s05",
@@ -126,8 +114,7 @@
       "image": "",
       "aspect": "16:9",
       "gear": "TODO: POPULATE_USER_DATA",
-      "caption": "TODO: POPULATE_USER_DATA — what was measured and what changed.",
-      "private": false
+      "caption": "TODO: POPULATE_USER_DATA — what was measured and what changed."
     },
     {
       "id": "s06",
@@ -136,8 +123,7 @@
       "location": "Lab",
       "image": "",
       "aspect": "16:9",
-      "caption": "TODO: POPULATE_USER_DATA",
-      "private": false
+      "caption": "TODO: POPULATE_USER_DATA"
     }
   ]
 }

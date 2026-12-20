@@ -11,13 +11,13 @@ const ink = (o: number) => ({ stroke: 'white', strokeOpacity: o, fill: 'none', v
 
 /** Yagi–Uda: reflector, driven element (with its feed gap) and directors on a boom, beam leaving to the right. */
 function Yagi() {
+  // Five elements, as in the Feko model: reflector, driven element (fed at the gap), three directors.
   const els = [
-    { x: 92, h: 70 },
-    { x: 132, h: 64, fed: true },
-    { x: 176, h: 57 },
-    { x: 218, h: 54 },
-    { x: 258, h: 51 },
-    { x: 296, h: 48 },
+    { x: 96, h: 70 },
+    { x: 146, h: 64, fed: true },
+    { x: 198, h: 57 },
+    { x: 246, h: 53 },
+    { x: 292, h: 49 },
   ]
   return (
     <>

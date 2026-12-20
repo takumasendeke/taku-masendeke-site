@@ -4,9 +4,9 @@ import { createPortal } from 'react-dom'
 import { useLenis } from '../lib/lenis'
 import { lux } from '../lib/motion'
 
-type Variant = 'full' | 'right' | 'center'
+type Variant = 'full' | 'right'
 
-/** Full-screen layer, right slide-over dossier, or centred modal. Pauses Lenis while open. */
+/** Full-screen layer or right slide-over dossier. Pauses Lenis while open. */
 export function Overlay({ open, onClose, label, variant = 'full', children, className = '' }: { open: boolean; onClose: () => void; label: string; variant?: Variant; children: ReactNode; className?: string }) {
   const lenis = useLenis()
   const panel = useRef<HTMLDivElement>(null)
@@ -31,7 +31,6 @@ export function Overlay({ open, onClose, label, variant = 'full', children, clas
   const anim = {
     full: { initial: { clipPath: 'inset(0 0 100% 0)' }, animate: { clipPath: 'inset(0 0 0% 0)' }, exit: { clipPath: 'inset(100% 0 0 0)' } },
     right: { initial: { x: '105%' }, animate: { x: 0 }, exit: { x: '105%' } },
-    center: { initial: { opacity: 0, y: 12 }, animate: { opacity: 1, y: 0 }, exit: { opacity: 0, y: 8 } },
   }[variant]
 
   return createPortal(
@@ -50,7 +49,6 @@ export function Overlay({ open, onClose, label, variant = 'full', children, clas
               {
                 full: 'absolute inset-0 overflow-y-auto bg-canvas',
                 right: 'absolute inset-y-2 right-2 w-[calc(100%-1rem)] max-w-[640px] overflow-y-auto rounded-[1.75rem] bg-canvas',
-                center: 'absolute left-1/2 top-[18vh] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 rounded-[1.75rem] bg-canvas',
               }[variant] + ` ${className}`
             }
           >

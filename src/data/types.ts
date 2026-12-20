@@ -64,10 +64,6 @@ export interface Profile {
     /** Sports by stage of life, shown as a short timeline in the Sport section. */
     journey?: { stage: string; place: string; items: string[] }[]
   }
-  vault: {
-    /** Hex SHA-256 of the vault passphrase. Generate with: printf 'your-pass' | sha256sum */
-    passphraseSha256: string
-  }
 }
 
 // ---------- wiki.json ----------
@@ -158,7 +154,6 @@ export interface StreamEntry {
   gear?: string
   caption: string
   metrics?: InfoboxRow[]
-  private: boolean
 }
 
 export interface Stream {

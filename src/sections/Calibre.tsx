@@ -70,13 +70,14 @@ function Shots({ p }: { p: Project }) {
     )
   }
   return (
-    <ul className="-mx-8 flex snap-x snap-mandatory gap-4 overflow-x-auto px-8 pb-2 sm:-mx-12 sm:px-12">
+    <ul className="-mx-8 flex snap-x snap-mandatory scroll-px-8 gap-4 overflow-x-auto px-8 pb-2 sm:-mx-12 sm:scroll-px-12 sm:px-12">
       {shots.map((s) => (
         <li key={s.src} className="w-[85%] shrink-0 snap-start">
-          <span className="block aspect-[16/10] overflow-hidden rounded-2xl bg-surface ring-1 ring-line">
-            <Photo path={s.src} alt={s.caption} className="h-full w-full object-contain" />
-          </span>
-          <span className="mt-2 block text-[12px] text-muted">{s.caption}</span>
+          {/* Figures and screenshots sit on white (their own ground); the full image opens in a new tab. */}
+          <a href={mediaSrc(s.src)} target="_blank" rel="noopener" data-cursor="View" className="block aspect-[16/10] overflow-hidden rounded-2xl bg-white ring-1 ring-line">
+            <Photo path={s.src} alt={s.caption} className="h-full w-full object-contain p-2" />
+          </a>
+          <span className="mt-2 block text-[12px] leading-relaxed text-muted">{s.caption}</span>
         </li>
       ))}
     </ul>

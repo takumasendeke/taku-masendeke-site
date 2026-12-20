@@ -48,7 +48,6 @@ function Lightbox({ entry, onClose }: { entry: StreamEntry | null; onClose: () =
             <h3 className="serif mt-4 text-[clamp(2.5rem,4vw,3.5rem)]">{e.title}</h3>
             <div className="mt-4 flex items-center gap-3">
               <span className="label">{e.category}</span>
-              {e.private && <span className="label border border-accent/50 px-2 py-0.5 !text-accent">Private</span>}
             </div>
             <dl className="mt-10 border-t border-line text-[13px]">
               {[
@@ -77,7 +76,7 @@ function Lightbox({ entry, onClose }: { entry: StreamEntry | null; onClose: () =
   )
 }
 
-export function Stream({ unlocked, anchor }: { unlocked: boolean; anchor?: string }) {
+export function Stream({ anchor }: { anchor?: string }) {
   const [tab, setTab] = useState<(typeof TABS)[number]['id']>('all')
   const [open, setOpen] = useState<StreamEntry | null>(null)
   const [gallery, setGallery] = useState(false)
@@ -86,19 +85,17 @@ export function Stream({ unlocked, anchor }: { unlocked: boolean; anchor?: strin
   const entries = useMemo(
     () =>
       stream.entries
-        .filter((e) => unlocked || !e.private)
         .filter((e) => tab === 'all' || e.category === tab)
         .sort((a, b) => (a.date && b.date ? b.date.localeCompare(a.date) : (plateNo.get(a.id) ?? 0) - (plateNo.get(b.id) ?? 0))),
-    [tab, unlocked],
+    [tab],
   )
-  const visible = useMemo(() => stream.entries.filter((e) => unlocked || !e.private), [unlocked])
   const preview = entries.slice(0, PREVIEW)
 
   useEffect(() => {
-    const e = anchor?.startsWith('plate-') && stream.entries.find((x) => `plate-${x.id}` === anchor && (unlocked || !x.private))
+    const e = anchor?.startsWith('plate-') && stream.entries.find((x) => `plate-${x.id}` === anchor)
     // eslint-disable-next-line react-hooks/set-state-in-effect
     if (e) setOpen(e)
-  }, [anchor, unlocked])
+  }, [anchor])
 
   return (
     <section className="pb-rhythm">
@@ -106,13 +103,12 @@ export function Stream({ unlocked, anchor }: { unlocked: boolean; anchor?: strin
         <SectionHead id="stream" index="04" label="Photographs & life" title="The Stream" lede="Places, people and bench work. Nothing here is counted, liked or ranked." segment="stream" />
 
         <div className="mt-rhythm-2 flex gap-2 overflow-x-auto no-scrollbar" role="tablist">
-          {TABS.filter((t) => t.id === 'all' || stream.entries.some((e) => e.category === t.id && (unlocked || !e.private))).map((t) => (
+          {TABS.filter((t) => t.id === 'all' || stream.entries.some((e) => e.category === t.id)).map((t) => (
             <button key={t.id} type="button" role="tab" aria-selected={tab === t.id} onClick={() => setTab(t.id)} className={`relative isolate shrink-0 rounded-full border px-4 py-2 text-[11px] font-medium tracking-[0.08em] uppercase transition-colors duration-500 ${tab === t.id ? 'border-fg text-canvas' : 'border-line-2 text-muted hover:text-fg'}`}>
               {t.label}
               {tab === t.id && <motion.span layoutId="stream-tab" transition={lux(0.8)} className="absolute inset-0 -z-10 rounded-full bg-fg" />}
             </button>
           ))}
-          {unlocked && <span className="label ml-auto shrink-0 self-center pb-3 !text-accent">Private mode</span>}
         </div>
 
         <motion.ol layout className="mt-rhythm grid grid-flow-row-dense gap-x-6 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
@@ -139,10 +135,7 @@ export function Stream({ unlocked, anchor }: { unlocked: boolean; anchor?: strin
                     <span className="mono text-[10px] text-faint">{date(e.date)}</span>
                   </div>
                   <p className="serif mt-2 text-[26px] transition-colors duration-500 group-hover:text-fg-soft">{e.title}</p>
-                  <p className="label mt-1 !text-[10px]">
-                    {e.category}
-                    {e.private && <span className="ml-3 !text-accent">· Private</span>}
-                  </p>
+                  <p className="label mt-1 !text-[10px]">{e.category}</p>
                 </button>
               </motion.li>
             ))}
@@ -157,7 +150,7 @@ export function Stream({ unlocked, anchor }: { unlocked: boolean; anchor?: strin
       </div>
       {galleryOpened && (
         <Suspense fallback={null}>
-          <StreamGallery open={gallery} origin={origin} entries={visible} plateNo={plateNo} onClose={() => setGallery(false)} onPick={setOpen} lightboxOpen={!!open} />
+          <StreamGallery open={gallery} origin={origin} entries={stream.entries} plateNo={plateNo} onClose={() => setGallery(false)} onPick={setOpen} lightboxOpen={!!open} />
         </Suspense>
       )}
       <Lightbox entry={open} onClose={() => setOpen(null)} />

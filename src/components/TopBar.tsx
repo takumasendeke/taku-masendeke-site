@@ -1,4 +1,4 @@
-import { Lock, LockOpen, Search } from 'lucide-react'
+import { Search } from 'lucide-react'
 import { motion, useMotionValueEvent, useScroll } from 'motion/react'
 import { useState } from 'react'
 import { lux } from '../lib/motion'
@@ -10,8 +10,6 @@ interface Props {
   onMode: (m: Mode) => void
   onMenu: () => void
   onSearch: () => void
-  onVault: () => void
-  unlocked: boolean
 }
 
 /** Segmented pill: ENGINEER | WORLDVIEW. */
@@ -37,7 +35,7 @@ export function ModeSwitch({ mode, onMode, className = '' }: { mode: Mode; onMod
 const iconPill = 'group flex h-10 items-center gap-2 rounded-full border border-line-2 bg-canvas px-3.5 text-[11px] font-medium tracking-[0.08em] uppercase transition-colors duration-500 hover:border-fg'
 
 /** Floating header: slides away while scrolling down, returns on the way back up. */
-export function TopBar({ mode, onMode, onMenu, onSearch, onVault, unlocked }: Props) {
+export function TopBar({ mode, onMode, onMenu, onSearch }: Props) {
   const { scrollY } = useScroll()
   const [hidden, setHidden] = useState(false)
   useMotionValueEvent(scrollY, 'change', (y) => {
@@ -59,12 +57,6 @@ export function TopBar({ mode, onMode, onMenu, onSearch, onVault, unlocked }: Pr
               <Roll>Search</Roll>
             </span>
             <kbd className="mono hidden text-[10px] text-faint lg:inline">⌘K</kbd>
-          </button>
-          <button type="button" onClick={onVault} aria-label={unlocked ? 'Lock vault' : 'Open vault'} className={`${iconPill} ${unlocked ? 'text-accent' : 'text-fg'}`}>
-            {unlocked ? <LockOpen className="h-4 w-4" strokeWidth={1.5} /> : <Lock className="h-4 w-4" strokeWidth={1.5} />}
-            <span className="hidden lg:inline">
-              <Roll>Vault</Roll>
-            </span>
           </button>
           <ModeSwitch mode={mode} onMode={onMode} className="hidden md:flex" />
           <button type="button" onClick={onMenu} className="group flex h-10 items-center gap-3 rounded-full bg-fg pl-4 pr-3.5 text-[11px] font-medium tracking-[0.08em] text-canvas uppercase transition-colors duration-500 hover:bg-accent">

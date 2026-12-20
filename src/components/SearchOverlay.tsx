@@ -18,7 +18,7 @@ interface Doc {
 
 const clean = (s: string) => s.replaceAll('TODO: POPULATE_USER_DATA', '').replace(/\s+/g, ' ').trim()
 
-function buildDocs(unlocked: boolean): Doc[] {
+function buildDocs(): Doc[] {
   return [
     { id: 'profile', title: profile.name, kind: 'Profile', text: `${profile.title} ${profile.location} ${profile.bio}`, mode: 'engineer' as Mode },
     ...projects.projects.map((p) => ({ id: `p-${p.id}`, title: p.title, kind: p.category, text: `${p.summary} ${p.tags.join(' ')}`, mode: 'engineer' as Mode, anchor: `project-${p.id}` })),
@@ -27,17 +27,17 @@ function buildDocs(unlocked: boolean): Doc[] {
     ...wiki.glossary.filter((g) => !isTodo(g.title)).map((g) => ({ id: `g-${g.id}`, title: g.title, kind: 'Note', text: g.summary, mode: 'engineer' as Mode, anchor: 'archive' })),
     ...academics.records.map((r) => ({ id: `a-${r.id}`, title: `${r.title} · ${r.year}`, kind: 'Academics', text: `${r.headline} ${r.issuer} ${r.rows.map((x) => x.subject).join(' ')} ${(r.honours ?? []).join(' ')}`, mode: 'engineer' as Mode, anchor: 'academics' })),
     ...(profile.training.journey ?? []).map((j, i) => ({ id: `j-${i}`, title: `Sport · ${j.stage}`, kind: 'Sport', text: `${j.place} ${j.items.join(' ')}`, mode: 'engineer' as Mode, anchor: 'sport' })),
-    ...stream.entries.filter((e) => unlocked || !e.private).map((e) => ({ id: `e-${e.id}`, title: e.title, kind: 'Plate', text: `${e.category} ${e.location ?? ''} ${e.caption}`, mode: 'engineer' as Mode, anchor: `plate-${e.id}` })),
+    ...stream.entries.map((e) => ({ id: `e-${e.id}`, title: e.title, kind: 'Plate', text: `${e.category} ${e.location ?? ''} ${e.caption}`, mode: 'engineer' as Mode, anchor: `plate-${e.id}` })),
     ...philosophy.essays.map((e) => ({ id: `w-${e.id}`, title: e.title, kind: 'Worldview', text: `${e.thesis} ${e.sections.flatMap((s) => [s.heading, ...s.body]).join(' ')}`, mode: 'worldview' as Mode, anchor: e.id })),
     { id: 'w-principles', title: philosophy.principlesTitle, kind: 'Worldview', text: philosophy.principles.map((p) => `${p.title} ${p.body}`).join(' '), mode: 'worldview' as Mode, anchor: 'principles' },
   ].map((d) => ({ ...d, text: clean(d.text) }))
 }
 
-export function SearchOverlay({ open, onClose, onSelect, unlocked }: { open: boolean; onClose: () => void; onSelect: (m: Mode, anchor?: string) => void; unlocked: boolean }) {
+export function SearchOverlay({ open, onClose, onSelect }: { open: boolean; onClose: () => void; onSelect: (m: Mode, anchor?: string) => void }) {
   const [q, setQ] = useState('')
   const [i, setI] = useState(0)
   const input = useRef<HTMLInputElement>(null)
-  const docs = useMemo(() => buildDocs(unlocked), [unlocked])
+  const docs = useMemo(() => buildDocs(), [])
   const fuse = useMemo(() => new Fuse(docs, { keys: [{ name: 'title', weight: 3 }, 'kind', 'text'], threshold: 0.36, ignoreLocation: true }), [docs])
   const results = q.trim() ? fuse.search(q, { limit: 10 }).map((r) => r.item) : docs.slice(0, 6)
 

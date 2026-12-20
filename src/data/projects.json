@@ -1,47 +1,55 @@
 {
-  "_todo": "The four RF projects, from the owner's CV (Dec 2026). 'How it works' explains the method each tool's listed features rest on; add app screenshots (shots/cover), the Yagi's front-to-back ratio and pattern plots, and repository links when available.",
+  "_todo": "The four RF projects, from the owner's CV (Dec 2026); the Yagi from his Feko report (the figures in public/media/projects/yagi). 'How it works' explains the method each tool's listed features rest on; add app screenshots (shots/cover) and repository links when available.",
   "projects": [
     {
       "id": "yagi-array",
       "title": "371 MHz Yagi–Uda Antenna",
       "category": "RF",
       "year": "2026",
-      "summary": "A directional UHF antenna designed and simulated in Altair Feko, then retuned so it stays on frequency once its hardboard boom is part of the model.",
-      "description": "Modelled first as ideal wires, then with the hardboard boom included. The driven element was retuned to correct for the boom, giving a simulated S11 minimum of about −22 dB within 2 MHz of the target and a simulated peak gain of about 8 dBi with the boom in place. TODO: POPULATE_USER_DATA — element count and spacing, front-to-back ratio and the pattern plots from the Feko report.",
+      "summary": "A five-element directional UHF antenna designed and simulated in Altair Feko, then retuned so it stays on frequency once its hardboard boom is part of the model.",
+      "description": "Modelled first as ideal wires, which matched at 371.2 MHz with an S11 of −18.3 dB, then with the hardboard boom included. The driven element was retuned to compensate for the boom, bringing the simulated S11 minimum to about −22 dB within 2 MHz of the target, with a simulated peak gain of about 9 dBi with the boom in place.",
       "stack": ["Altair Feko"],
       "art": "yagi",
-      "shots": [],
+      "shots": [
+        { "src": "media/projects/yagi/feko-model.png", "caption": "The Feko model: five elements on the hardboard boom, meshed for the method of moments." },
+        { "src": "media/projects/yagi/s11-ideal-wires.png", "caption": "Ideal wires: S11 of −18.3 dB at 371.2 MHz." },
+        { "src": "media/projects/yagi/s11-with-boom.png", "caption": "With the boom, after retuning the driven element: about −22 dB, within 2 MHz of 371 MHz." },
+        { "src": "media/projects/yagi/far-field-3d.jpg", "caption": "3D far field with the boom. The colour scale is linear gain: a peak of 8 is about 9 dBi." },
+        { "src": "media/projects/yagi/e-plane.png", "caption": "E-plane cut at 371 MHz, in dBi." },
+        { "src": "media/projects/yagi/h-plane.png", "caption": "H-plane cut at 371 MHz, in dBi." }
+      ],
       "how": [
         {
           "title": "One driven element, the rest parasitic",
-          "body": "Only one element is fed. A slightly longer reflector behind it and shorter directors in front pick up its field and re-radiate it with a phase that makes the waves add toward the directors and cancel behind: a directional end-fire beam from a light, simple structure.",
+          "body": "Five elements sit on one boom, and only one of them is fed. A reflector behind it and three directors in front pick up its field and re-radiate it; their lengths and spacings set the phases so that the waves add toward the directors and cancel behind: a directional end-fire beam from a light, simple structure.",
           "math": "λ = c / f ≈ 0.81 m at 371 MHz: a half-wave element is about 40 cm long"
         },
         {
           "title": "Ideal wires first",
-          "body": "The antenna was first modelled as ideal wires. Feko solves for the current on every element with the method of moments; the currents give the input impedance, and from it the match (S11), as well as the radiation pattern.",
+          "body": "The antenna was first modelled as ideal wires. Feko solves for the current on every element with the method of moments; the currents give the input impedance, and from it the match (S11), as well as the radiation pattern. This model matched on frequency: −18.3 dB at 371.2 MHz.",
           "math": "S11 = Γ = (Z_in − Z0) / (Z_in + Z0)"
         },
         {
           "title": "Then the real boom",
-          "body": "The physical antenna is carried on a hardboard boom, which the ideal-wire model leaves out. It was added to the model so that its effect on the elements shows up in the simulated match."
+          "body": "The physical antenna is carried on a hardboard boom, which the ideal-wire model leaves out. Added to the model, the boom's dielectric loads the elements and shifts the resonance, so the ideal-wire dimensions no longer match at 371 MHz."
         },
         {
           "title": "Retune the driven element",
-          "body": "The driven element was retuned to correct for the boom, bringing the simulated S11 minimum to about −22 dB within 2 MHz of the 371 MHz target.",
+          "body": "The driven element's lengths were optimised in Feko to compensate for the boom, bringing the simulated S11 minimum to about −22 dB within 2 MHz of the 371 MHz target.",
           "math": "−22 dB → |Γ| ≈ 0.08, so under 1% of the power is reflected (VSWR ≈ 1.17)"
         },
         {
           "title": "Gain with the boom in place",
-          "body": "With the boom included, the simulated peak gain is about 8 dBi: in the main beam the antenna delivers roughly six times the power density of an isotropic radiator fed the same power.",
-          "math": "8 dBi = 10^0.8 ≈ 6.3 × isotropic"
+          "body": "With the boom included, the simulated peak gain is about 9 dBi. Feko's 3D plot shows the gain on a linear scale, peaking at 8: in the main beam the antenna delivers about eight times the power density of an isotropic radiator fed the same power. The E- and H-plane cuts, plotted in dBi, agree.",
+          "math": "G = 8 (linear) → 10 · log10(8) ≈ 9.0 dBi"
         }
       ],
       "specs": [
         { "label": "Band", "value": "371 MHz (UHF)" },
-        { "label": "S11 minimum", "value": "≈ −22 dB, within 2 MHz of target (simulated, boom included)" },
-        { "label": "Peak gain", "value": "≈ 8 dBi (simulated, boom included)" },
-        { "label": "F/B ratio", "value": "TODO: POPULATE_USER_DATA" },
+        { "label": "Elements", "value": "5: reflector, driven element and three directors, on a hardboard boom" },
+        { "label": "S11, ideal wires", "value": "−18.3 dB at 371.2 MHz (simulated)" },
+        { "label": "S11, with boom", "value": "≈ −22 dB within 2 MHz of target, after retuning (simulated)" },
+        { "label": "Peak gain", "value": "≈ 9 dBi, 8 × isotropic (simulated, boom included)" },
         { "label": "Tools", "value": "Altair Feko (method of moments)" }
       ],
       "blocks": ["Ideal-wire model", "Add hardboard boom", "Retune driven element", "S11 & gain"],

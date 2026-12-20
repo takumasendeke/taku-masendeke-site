@@ -6,7 +6,6 @@ import { LenisProvider, scrollToId, useLenis } from './lib/lenis'
 import { lux } from './lib/motion'
 import { type Mode, useHashRoute } from './lib/useHashRoute'
 import { useOpened } from './lib/useOpened'
-import { isVaultUnlocked, lockVault } from './lib/vault'
 import { Archive } from './sections/Archive'
 import { Calibre } from './sections/Calibre'
 import { Cover } from './sections/Cover'
@@ -20,13 +19,11 @@ import { Stream } from './sections/Stream'
 const chunks = {
   menu: () => import('./components/MenuDrawer'),
   search: () => import('./components/SearchOverlay'),
-  vault: () => import('./components/VaultModal'),
   gallery: () => import('./components/StreamGallery'),
   worldview: () => import('./sections/Worldview'),
 }
 const MenuDrawer = lazy(() => chunks.menu().then((m) => ({ default: m.MenuDrawer })))
 const SearchOverlay = lazy(() => chunks.search().then((m) => ({ default: m.SearchOverlay })))
-const VaultModal = lazy(() => chunks.vault().then((m) => ({ default: m.VaultModal })))
 const Worldview = lazy(() => chunks.worldview().then((m) => ({ default: m.Worldview })))
 
 function usePrefetch() {
@@ -50,11 +47,8 @@ function Site() {
   const { mode, anchor, go } = useHashRoute()
   const [menu, setMenu] = useState(false)
   const [search, setSearch] = useState(false)
-  const [vault, setVault] = useState(false)
-  const [unlocked, setUnlocked] = useState(isVaultUnlocked)
   const menuOpened = useOpened(menu)
   const searchOpened = useOpened(search)
-  const vaultOpened = useOpened(vault)
   usePrefetch()
 
   useEffect(() => {
@@ -96,19 +90,12 @@ function Site() {
     go(m, a)
   }, [go, mode, lenis])
 
-  const onVault = () => {
-    if (unlocked) {
-      lockVault()
-      setUnlocked(false)
-    } else setVault(true)
-  }
-
   return (
     <>
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[90] focus:rounded-full focus:bg-fg focus:px-4 focus:py-2 focus:text-canvas">
         Skip to content
       </a>
-      <TopBar mode={mode} onMode={(m) => navigate(m)} onMenu={() => setMenu(true)} onSearch={() => setSearch(true)} onVault={onVault} unlocked={unlocked} />
+      <TopBar mode={mode} onMode={(m) => navigate(m)} onMenu={() => setMenu(true)} onSearch={() => setSearch(true)} />
 
       <AnimatePresence mode="wait">
         <motion.main key={mode} id="main" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={lux(0.7)}>
@@ -122,7 +109,7 @@ function Site() {
                 <Calibre anchor={anchor} />
                 <Sport />
                 <Archive anchor={anchor} />
-                <Stream unlocked={unlocked} anchor={anchor} />
+                <Stream anchor={anchor} />
               </>
             ) : (
               <Worldview />
@@ -134,10 +121,9 @@ function Site() {
 
       <Suspense fallback={null}>
         {menuOpened && <MenuDrawer open={menu} onClose={() => setMenu(false)} mode={mode} onNavigate={navigate} />}
-        {searchOpened && <SearchOverlay open={search} onClose={() => setSearch(false)} onSelect={navigate} unlocked={unlocked} />}
+        {searchOpened && <SearchOverlay open={search} onClose={() => setSearch(false)} onSelect={navigate} />}
       </Suspense>
       <Cursor />
-      <Suspense fallback={null}>{vaultOpened && <VaultModal open={vault} onClose={() => setVault(false)} onUnlocked={() => setUnlocked(true)} />}</Suspense>
     </>
   )
 }
