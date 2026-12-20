@@ -169,7 +169,7 @@ function Disciplines() {
   const ref = useRef<HTMLDivElement>(null)
   return (
     <div id="disciplines" ref={ref} className="relative isolate mt-40 scroll-mt-24">
-      <Loops target={ref} variant="skills" />
+      <Loops target={ref} variant="skills" tone={0.22} />
       <div className="relative z-10 flex flex-wrap items-end justify-between gap-6">
         <div>
           <p className="label">Specifications</p>

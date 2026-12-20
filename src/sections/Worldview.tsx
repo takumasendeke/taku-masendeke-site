@@ -75,7 +75,7 @@ export function Worldview() {
         </p>
         <Rule className="mt-5" />
         <div ref={headRef} className="relative isolate mt-14 grid grid-cols-[minmax(0,1fr)] items-end gap-10 md:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] lg:gap-16">
-          <Loops target={headRef} seed={3} />
+          <Loops target={headRef} seed={3} tone={0.6} />
           <div className="relative z-10">
             <h1 className="serif text-[clamp(4rem,12vw,11rem)] leading-[0.9]">
               <MaskText>First</MaskText>

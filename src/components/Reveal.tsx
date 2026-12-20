@@ -64,6 +64,9 @@ export function SettlePlate({ children, className = '' }: { children: ReactNode;
 }
 
 /** Section header: index · label, oversized title, optional lede, and the part's photograph beside it. */
+// Loop shade per section: light at the top of the page, deeper further down.
+const TONE: Record<string, number> = { '01': 0, '02': 0.45, '03': 0.7, '04': 0.95 }
+
 export function SectionHead({ index, label, title, lede, id, segment: seg }: { index: string; label: string; title: ReactNode; lede?: string; id?: string; segment?: SegmentId }) {
   const s = seg && segment(seg)
   const ref = useRef<HTMLDivElement>(null)
@@ -77,7 +80,7 @@ export function SectionHead({ index, label, title, lede, id, segment: seg }: { i
       </div>
       <Rule className="mt-5" />
       <div ref={ref} className={`relative isolate ${s ? 'mt-10 grid grid-cols-[minmax(0,1fr)] items-end gap-10 md:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] lg:gap-16' : ''}`}>
-        {s && <Loops target={ref} seed={Number(index) || 0} />}
+        {s && <Loops target={ref} seed={Number(index) || 0} tone={TONE[index] ?? 0.5} />}
         <div className="relative z-10">
           <MaskText as="h2" className={`serif text-[clamp(3rem,8vw,7.5rem)] ${s ? '' : 'mt-10'}`}>
             {title}
