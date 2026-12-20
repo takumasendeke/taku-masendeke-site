@@ -1,10 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
+import { createGlassState, EYES, eyeLine, GLASS_GLSL, type GlassState } from '../cover/glass'
 
 /**
  * Portrait behind fluted (reeded) frosted glass, rendered with a raw WebGL fragment shader.
  * A small soft clear circle follows the pointer while it moves (wider when it moves fast);
- * when the pointer rests the glass frosts over entirely. `frostRef` (0–1) lets the parent
- * add glass as the hero scrolls away.
+ * when the pointer rests the glass frosts over entirely.
+ *
+ * `state` (a ref) is shared with the cover's shatter (src/cover/glass.ts): this component writes the
+ * values it draws with into it every frame, and reads `frost` (0–1: the stage closing the circle
+ * as the visitor scrolls) and `hold` (the shards are showing the glass, so skip drawing).
  *
  * Falls back to a plain <img> when WebGL is unavailable, and renders a single still frame
  * when the user prefers reduced motion.
@@ -21,76 +25,9 @@ void main() {
 const FRAG = `
 precision highp float;
 varying vec2 vUv;
-uniform sampler2D uTex;
-uniform vec2  uRes;      // canvas size, device px
-uniform vec2  uImg;      // image size, px
-uniform vec2  uMouse;    // circle centre, device px (origin bottom-left)
-uniform float uRadius;   // clear circle radius, device px
-uniform float uSoft;     // edge softness, device px
-uniform float uFrost;    // overall glass strength 0..1
-uniform float uFlute;    // flute width, device px
-uniform float uTime;
-uniform vec2  uFocus;    // image point to keep in view (0..1, origin bottom-left)
-uniform vec2  uAnchor;   // where on screen that point sits (0..1, origin bottom-left)
-
-float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-
-// object-fit: cover, positioned so uFocus lands on uAnchor without exposing an edge
-vec2 coverUv(vec2 uv) {
-  float s = max(uRes.x / uImg.x, uRes.y / uImg.y);
-  vec2 size = uImg * s;
-  vec2 off = clamp(uRes * uAnchor - uFocus * size, uRes - size, vec2(0.0));
-  return (uv * uRes - off) / size;
-}
-
-vec3 tex(vec2 uv) { return texture2D(uTex, clamp(uv, 0.001, 0.999)).rgb; }
-
+${GLASS_GLSL}
 void main() {
-  vec2 px = vUv * uRes;
-
-  // Clear window: a soft circle, 0 inside it, 1 out in the glass.
-  float sd = length(px - uMouse) - uRadius;
-  float glass = smoothstep(-uSoft, uSoft, sd) * uFrost;
-
-  // Each flute is a vertical cylinder lens: it compresses and shifts the image
-  // across its width, so neighbouring flutes repeat offset slices of the portrait.
-  float f = fract(px.x / uFlute);
-  float lens = f - 0.5;
-  float col = floor(px.x / uFlute);
-  float shift = lens * uFlute * 2.4 + sin(col * 1.7 + uTime * 0.25) * uFlute * 0.15;
-  vec2 disp = vec2(shift, 0.0) * glass;
-
-  // Frost: small blur along the flute, wider vertically (sandblasted look).
-  float blur = 7.0 * glass;
-  vec2 uv0 = coverUv((px + disp) / uRes);
-  vec2 k = blur / (uImg * max(uRes.x / uImg.x, uRes.y / uImg.y));
-  vec3 c = vec3(0.0);
-  c += tex(uv0) * 0.20;
-  c += tex(uv0 + vec2(0.0,  1.0) * k) * 0.13;
-  c += tex(uv0 + vec2(0.0, -1.0) * k) * 0.13;
-  c += tex(uv0 + vec2(0.0,  2.2) * k) * 0.09;
-  c += tex(uv0 + vec2(0.0, -2.2) * k) * 0.09;
-  c += tex(uv0 + vec2( 0.8, 0.6) * k) * 0.09;
-  c += tex(uv0 + vec2(-0.8,-0.6) * k) * 0.09;
-  c += tex(uv0 + vec2( 0.8,-0.6) * k) * 0.09;
-  c += tex(uv0 + vec2(-0.8, 0.6) * k) * 0.09;
-
-  // Slight chromatic split at the flute edges.
-  float ca = abs(lens) * 2.0 * glass * 2.5 / uRes.x;
-  c.r = mix(c.r, tex(uv0 + vec2(ca, 0.0)).r, 0.5 * glass);
-  c.b = mix(c.b, tex(uv0 - vec2(ca, 0.0)).b, 0.5 * glass);
-
-  // Reed lighting: bright crest, soft shadowed groove.
-  float crest = pow(1.0 - abs(lens) * 2.0, 6.0);
-  float groove = smoothstep(0.42, 0.5, abs(lens));
-  c += crest * 0.05 * glass;
-  c -= groove * 0.07 * glass;
-
-  // Milky frost + fine grain.
-  c = mix(c, vec3(0.93, 0.93, 0.92), 0.16 * glass);
-  c += (hash(px + fract(uTime) * 61.0) - 0.5) * 0.045 * glass;
-
-  gl_FragColor = vec4(c, 1.0);
+  gl_FragColor = vec4(glassColor(vUv * uRes), 1.0);
 }`
 
 function compile(gl: WebGLRenderingContext, type: number, src: string) {
@@ -101,13 +38,14 @@ function compile(gl: WebGLRenderingContext, type: number, src: string) {
   return s
 }
 
-export function FrostedPortrait({ src, alt, frostRef, className = '' }: { src: string; alt: string; frostRef?: React.RefObject<number>; className?: string }) {
+export function FrostedPortrait({ src, alt, state: shared, className = '' }: { src: string; alt: string; state?: React.RefObject<GlassState>; className?: string }) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const [failed, setFailed] = useState(false)
 
   useEffect(() => {
     const cv = canvas.current
     if (!cv) return
+    const S = shared?.current ?? createGlassState()
     const gl = cv.getContext('webgl', { antialias: false, premultipliedAlpha: false, alpha: false })
     if (!gl) {
       setFailed(true)
@@ -134,11 +72,13 @@ export function FrostedPortrait({ src, alt, frostRef, className = '' }: { src: s
     gl.enableVertexAttribArray(aPos)
     gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0)
     const U = (n: string) => gl.getUniformLocation(prog, n)
-    const u = { res: U('uRes'), img: U('uImg'), mouse: U('uMouse'), radius: U('uRadius'), soft: U('uSoft'), frost: U('uFrost'), flute: U('uFlute'), time: U('uTime'), focus: U('uFocus'), anchor: U('uAnchor') }
+    const u = { res: U('uRes'), img: U('uImg'), mouse: U('uMouse'), radius: U('uRadius'), soft: U('uSoft'), open: U('uOpen'), flute: U('uFlute'), time: U('uTime'), focus: U('uFocus'), anchor: U('uAnchor') }
 
     const tex = gl.createTexture()
     gl.bindTexture(gl.TEXTURE_2D, tex)
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true)
+    // No colour-profile conversion on upload: the shatter's Three.js texture uploads raw bytes too.
+    gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE)
     for (const [p, v] of [
       [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE],
       [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE],
@@ -160,13 +100,12 @@ export function FrostedPortrait({ src, alt, frostRef, className = '' }: { src: s
     resize()
     const ro = new ResizeObserver(() => {
       resize()
-      if (still) draw(performance.now())
+      if (still) frame(performance.now())
     })
     ro.observe(cv)
 
     // The clear circle follows the pointer while it moves over the cover. When the pointer
     // rests (or leaves, or a touch ends) the circle closes and the glass frosts over entirely.
-    const EYES = { x: 0.497, y: 0.43 } // in the photo, used to keep the face in frame
     const target = { x: 0.5, y: 0.45 }
     const pos = { ...target }
     let lastMove = -1e9
@@ -199,14 +138,11 @@ export function FrostedPortrait({ src, alt, frostRef, className = '' }: { src: s
     window.addEventListener('pointerdown', onMove, { passive: true })
     document.documentElement.addEventListener('pointerleave', onLeave)
 
-    let imgW = 1
     let openness = 0
-    let imgH = 1
     let ready = false
-    const start = performance.now()
 
-    function draw(now: number) {
-      const t = (now - start) / 1000
+    /** Advance the pointer circle and publish this frame's uniforms to the shared state. */
+    function step(now: number) {
       const k = still ? 1 : 0.14
       pos.x += (target.x - pos.x) * k
       pos.y += (target.y - pos.y) * k
@@ -216,27 +152,46 @@ export function FrostedPortrait({ src, alt, frostRef, className = '' }: { src: s
       const boost = Math.min(1, Math.max(0, (speed - 1.1) / 3.4))
       grow += (boost - grow) * (boost > grow ? 0.25 : 0.05)
 
-      const scrollFrost = frostRef?.current ?? 0
-      const open = openness * (1 - scrollFrost)
+      const open = openness * (1 - Math.min(1, S.frost))
       const base = Math.min(W, H)
-      gl!.uniform2f(u.res, W, H)
-      gl!.uniform2f(u.img, imgW, imgH)
-      gl!.uniform2f(u.focus, EYES.x, 1 - EYES.y)
-      gl!.uniform2f(u.anchor, 0.5, 1 - (W > H ? 0.46 : 0.42))
-      gl!.uniform2f(u.mouse, pos.x * W, (1 - pos.y) * H)
-      gl!.uniform1f(u.radius, base * (0.23 + 0.12 * grow * grow) * open)
-      gl!.uniform1f(u.soft, base * (0.06 + 0.03 * grow))
-      gl!.uniform1f(u.frost, 1)
-      gl!.uniform1f(u.flute, Math.max(14, 26 * dpr * (W / dpr > 700 ? 1.15 : 0.8)))
-      gl!.uniform1f(u.time, t)
+      S.W = W
+      S.H = H
+      S.dpr = dpr
+      S.focus = [EYES.x, 1 - EYES.y]
+      S.anchor = [0.5, 1 - eyeLine(W > H)]
+      S.mouse = [pos.x * W, (1 - pos.y) * H]
+      S.radius = base * (0.23 + 0.12 * grow * grow) * open
+      S.soft = base * (0.06 + 0.03 * grow)
+      S.open = open
+      S.flute = Math.max(14, 26 * dpr * (W / dpr > 700 ? 1.15 : 0.8))
+    }
+
+    function render(now: number) {
+      gl!.uniform2f(u.res, S.W, S.H)
+      gl!.uniform2f(u.img, S.imgW, S.imgH)
+      gl!.uniform2f(u.focus, S.focus[0], S.focus[1])
+      gl!.uniform2f(u.anchor, S.anchor[0], S.anchor[1])
+      gl!.uniform2f(u.mouse, S.mouse[0], S.mouse[1])
+      gl!.uniform1f(u.radius, S.radius)
+      gl!.uniform1f(u.soft, S.soft)
+      gl!.uniform1f(u.open, S.open)
+      gl!.uniform1f(u.flute, S.flute)
+      gl!.uniform1f(u.time, (now - S.t0) / 1000)
       gl!.drawArrays(gl!.TRIANGLE_STRIP, 0, 4)
+    }
+
+    function frame(now: number) {
+      step(now)
+      if (ready) render(now)
     }
 
     let raf = 0
     let visible = true
     const loop = (now: number) => {
-      // Fully frosted once the sheet has covered most of the cover: nothing changes, so stop drawing.
-      if (ready && (frostRef?.current ?? 0) < 1) draw(now)
+      step(now)
+      // Fully frosted (the stage has closed the circle), or the shards are showing the glass:
+      // nothing here needs drawing.
+      if (ready && S.frost < 1 && !S.hold) render(now)
       if (visible && !still) raf = requestAnimationFrame(loop)
     }
     const io = new IntersectionObserver(([e]) => {
@@ -249,13 +204,13 @@ export function FrostedPortrait({ src, alt, frostRef, className = '' }: { src: s
     const img = new Image()
     img.decoding = 'async'
     img.onload = () => {
-      imgW = img.naturalWidth
-      imgH = img.naturalHeight
+      S.imgW = img.naturalWidth
+      S.imgH = img.naturalHeight
       gl.bindTexture(gl.TEXTURE_2D, tex)
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img)
       ready = true
       cv.dataset.ready = 'true'
-      if (still) draw(performance.now())
+      if (still) frame(performance.now())
     }
     img.onerror = () => setFailed(true)
     img.src = src
@@ -271,7 +226,7 @@ export function FrostedPortrait({ src, alt, frostRef, className = '' }: { src: s
       gl.deleteBuffer(buf)
       gl.deleteProgram(prog)
     }
-  }, [src, frostRef])
+  }, [src, shared])
 
   return (
     <div className={`relative overflow-hidden ${className}`}>

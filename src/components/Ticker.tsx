@@ -4,9 +4,9 @@ import { Fragment, useState } from 'react'
 function tilts(n: number) {
   const out: number[] = []
   while (out.length < n) {
-    const a = +(Math.random() * 4.4 - 2.2).toFixed(2)
+    const a = +(Math.random() * 3.6 - 1.8).toFixed(2)
     const prev = out[out.length - 1]
-    if (prev === undefined || (Math.abs(a - prev) >= 1.2 && Math.sign(a) !== Math.sign(prev))) out.push(a)
+    if (prev === undefined || (Math.abs(a - prev) >= 1 && Math.sign(a) !== Math.sign(prev))) out.push(a)
   }
   return out
 }
@@ -40,7 +40,7 @@ function Row({ items, dir, tilt }: { items: string[]; dir: 'left' | 'right'; til
 export function Ticker({ rows }: { rows: string[][] }) {
   const [t] = useState(() => tilts(rows.length))
   return (
-    <div className="overflow-x-clip py-[6vw]">
+    <div className="overflow-x-clip py-[max(1.5rem,3vw)]">
       <ul className="sr-only">
         {rows.flat().map((s) => (
           <li key={s}>{s}</li>
@@ -48,9 +48,9 @@ export function Ticker({ rows }: { rows: string[][] }) {
       </ul>
       {rows.map((items, i) => {
         // Gap so neighbouring strips never touch at the screen edges: half the viewport × the difference in slope.
-        const gap = i === 0 ? '0px' : `calc(66vw * ${Math.abs(Math.tan(rad(t[i])) - Math.tan(rad(t[i - 1]))).toFixed(4)} + 16px)`
+        const gap = i === 0 ? '0px' : `calc(66vw * ${Math.abs(Math.tan(rad(t[i])) - Math.tan(rad(t[i - 1]))).toFixed(4)} + 12px)`
         return (
-          <div key={i} style={{ marginTop: gap }} className="ticker-face text-[clamp(2.4rem,5.4vw,5.6rem)]" aria-hidden>
+          <div key={i} style={{ marginTop: gap }} className="ticker-face text-[clamp(2rem,min(4.6vw,7vh),4.8rem)]" aria-hidden>
             <Row items={items} dir={i % 2 ? 'right' : 'left'} tilt={t[i]} />
           </div>
         )

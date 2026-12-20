@@ -33,8 +33,8 @@ function Record({ r, open, onToggle }: { r: AcademicRecord; open: boolean; onTog
                   ))}
                 </ul>
               )}
-              <div className="overflow-hidden rounded-[1.25rem] bg-surface">
-                <div className={`grid ${cols} gap-4 border-b border-line-2 bg-surface-2 px-5 py-3`}>
+              <div className="border-t border-line-2">
+                <div className={`grid ${cols} gap-4 border-b border-line-2 py-3`}>
                   <span className="label !text-[10px] hidden sm:block">{r.rows.some((x) => x.code) ? 'Code' : ''}</span>
                   <span className="label !text-[10px]">{r.columns.subject}</span>
                   {r.columns.grade && <span className="label !text-[10px] text-right sm:text-left">{r.columns.grade}</span>}
@@ -42,7 +42,7 @@ function Record({ r, open, onToggle }: { r: AcademicRecord; open: boolean; onTog
                 </div>
                 <ul>
                   {r.rows.map((x) => (
-                    <li key={x.subject} className={`grid ${cols} items-baseline gap-4 border-b border-line px-5 py-3 text-[14px] last:border-b-0`}>
+                    <li key={x.subject} className={`grid ${cols} items-baseline gap-4 border-b border-line py-3 text-[14px] last:border-b-0`}>
                       <span className="mono hidden text-[12px] text-faint sm:block">{x.code}</span>
                       <span className="min-w-0 text-fg">{x.subject}</span>
                       {r.columns.grade && (
@@ -69,7 +69,7 @@ function Record({ r, open, onToggle }: { r: AcademicRecord; open: boolean; onTog
 export function Academics() {
   const [open, setOpen] = useState<string | null>(null)
   return (
-    <section id="academics" className="mt-24 scroll-mt-24">
+    <section id="academics" className="mt-rhythm-2 scroll-mt-24">
       <div className="flex flex-wrap items-end justify-between gap-4 border-b border-line pb-6">
         <h3 className="serif text-[clamp(2rem,3.6vw,3.25rem)] leading-none">Academic record</h3>
         <p className="max-w-[44ch] text-[14px] text-muted">{academics.intro}</p>

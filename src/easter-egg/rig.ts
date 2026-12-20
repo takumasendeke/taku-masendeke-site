@@ -1,21 +1,13 @@
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import type Lenis from 'lenis'
-
-gsap.registerPlugin(ScrollTrigger)
+import { syncLenis, watchLayout } from '../lib/scrollSync'
 
 /**
  * Scroll rig for the easter egg, loaded lazily with the scene (keeps GSAP off the initial bundle).
- * Lenis drives native scroll, so ScrollTrigger sees real scroll positions; we still forward
- * Lenis's own scroll event so triggers update on the same frame Lenis moves.
+ * Lenis ↔ ScrollTrigger sync and the re-measure on layout changes are shared with the cover
+ * (src/lib/scrollSync.ts).
  */
-
-function syncLenis(lenis: Lenis | null) {
-  if (!lenis) return () => {}
-  const update = () => ScrollTrigger.update()
-  lenis.on('scroll', update)
-  return () => lenis.off('scroll', update)
-}
 
 /**
  * Arming state: true while the bottom of `footer` sits at (or past) the bottom of the viewport,
@@ -32,17 +24,10 @@ export function createArming(footer: HTMLElement, lenis: Lenis | null, onChange:
     onToggle: (self) => onChange(self.isActive),
   })
   onChange(st.isActive)
-  // The page above keeps changing height (images, accordions, the Stream gallery), which
-  // ScrollTrigger does not notice by itself: re-measure when the document resizes.
-  let timer = 0
-  const ro = new ResizeObserver(() => {
-    window.clearTimeout(timer)
-    timer = window.setTimeout(() => ScrollTrigger.refresh(), 150)
-  })
-  ro.observe(document.body)
+  // The page above keeps changing height (images, accordions, the Stream gallery).
+  const unwatch = watchLayout()
   return () => {
-    ro.disconnect()
-    window.clearTimeout(timer)
+    unwatch()
     st.kill()
     unsync()
   }

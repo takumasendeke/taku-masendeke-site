@@ -1,6 +1,7 @@
 import { ArrowUpRight } from 'lucide-react'
 import { motion } from 'motion/react'
 import { useState } from 'react'
+import { IndexTag, PlusRule } from '../components/Marks'
 import { SegmentImage } from '../components/SegmentImage'
 import { segments } from '../data'
 import { lux, pad } from '../lib/motion'
@@ -14,14 +15,13 @@ import type { Mode } from '../lib/useHashRoute'
 export function Segments({ onNavigate }: { onNavigate: (m: Mode, anchor?: string) => void }) {
   const [active, setActive] = useState<number | null>(null)
   return (
-    <section id="segments" className="mx-auto max-w-[1600px] scroll-mt-24 px-5 pb-32 md:px-10 md:pb-48">
-      <div className="flex items-end justify-between gap-6 border-b border-line pb-5">
-        <p className="label flex items-center gap-3">
-          <span className="h-2 w-2 rounded-full bg-accent" /> Contents
-        </p>
+    <section id="segments" className="mx-auto max-w-[1600px] scroll-mt-24 px-5 pt-rhythm pb-rhythm-2 md:px-10">
+      <div className="flex items-baseline justify-between gap-6">
+        <IndexTag n="00">Contents</IndexTag>
         <span className="mono text-[11px] text-faint">{pad(segments.length)} PARTS</span>
       </div>
-      <ol className="mt-10 flex flex-col gap-3 md:h-[min(76vh,760px)] md:flex-row" onMouseLeave={() => setActive(null)}>
+      <PlusRule className="mt-4" />
+      <ol className="mt-rhythm flex flex-col gap-3 md:h-[min(76vh,760px)] md:flex-row" onMouseLeave={() => setActive(null)}>
         {segments.map((s, i) => {
           const open = active === i
           const dim = active !== null && !open

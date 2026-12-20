@@ -10,7 +10,8 @@ import { useEffect, useRef, type RefObject } from 'react'
  *
  * It never touches a photograph: the route is fitted into the free part of the header,
  * which is the area to the left of the photo on wide screens and the area above it on
- * phones. Photos are the `[data-photo]` elements inside the target (`SettlePlate`).
+ * phones. Photos are the `[data-photo]` elements inside the target (`SettlePlate`);
+ * `[data-loop-avoid]` marks dense copy it must stay off in the same way (the skills grid).
  * The tube sits behind the text. No filters or shadows: they repaint on every scroll
  * frame. The parent must be `relative isolate` and its content `relative z-10`.
  */
@@ -67,20 +68,29 @@ export function Loops({ seed = 0, variant = 'head', tone = 0.5, target }: { seed
     const measure = () => {
       const w = el.clientWidth, h = el.clientHeight
       const b = el.getBoundingClientRect()
-      const phone = w < 700
       const sw = Math.max(14, Math.min(34, w * 0.022))
       const pad = sw / 2 + 18 // keep the tube's edge this far from a photo
-      // The free area: left of the photo (wide) or above it (phone). The plate's own box
-      // is used (its image scales inside it, clipped), so a settling photo never grows into the tube.
-      let fx1 = w, fy1 = h
-      host.querySelectorAll<HTMLElement>('[data-photo]').forEach((ph) => {
+      // What the tube keeps clear of: photos (`SettlePlate`) and dense copy (`data-loop-avoid`).
+      // The plate's own box is used (its image scales inside it, clipped), so a settling
+      // photo never grows into the tube.
+      let left = w, top = h
+      const avoid = host.querySelectorAll<HTMLElement>('[data-photo],[data-loop-avoid]')
+      avoid.forEach((ph) => {
         const r = ph.getBoundingClientRect()
-        if (phone) fy1 = Math.min(fy1, r.top - b.top - pad)
-        else fx1 = Math.min(fx1, r.left - b.left - pad)
+        left = Math.min(left, r.left - b.left - pad)
+        top = Math.min(top, r.top - b.top - pad)
       })
-      if (variant === 'skills' && !phone) fx1 = Math.min(fx1, w * 0.86)
-      const odd = !phone && seed % 2 === 1 // odd sections take the mirror image top-to-bottom
-      const pts = (phone ? PHONE : WIDE).map(([x, y]) => [x * fx1, (odd ? 1 - y : y) * fy1] as Pt)
+      // The free area: left of them when they sit at the side, above them wherever the
+      // layout has stacked them under the title (phones, the skills strip below lg).
+      const above = avoid.length ? left < w * 0.3 : w < 700
+      let fx1 = above ? w : left
+      const fy1 = above ? top : h
+      if (variant === 'skills' && !above) fx1 = Math.min(fx1, w * 0.86)
+      // A tall, narrow free area (tablets, the skills strip) takes the phone route, whose
+      // loop stays round there; the wide route would be squeezed thin.
+      const route = above || fx1 / fy1 < (variant === 'skills' ? 1.1 : 0.75) ? PHONE : WIDE
+      const odd = !above && seed % 2 === 1 // odd sections take the mirror image top-to-bottom
+      const pts = route.map(([x, y]) => [(above ? x : Math.min(x, 1)) * fx1, (odd ? 1 - y : y) * fy1] as Pt)
       el.querySelector('svg')?.setAttribute('viewBox', `0 0 ${w} ${h}`)
       const path = el.querySelector('path')
       path?.setAttribute('d', spline(pts))

@@ -22,7 +22,7 @@ export function GalleryTeaser({ entries, total, onOpen }: { entries: StreamEntry
       onClick={(ev) => onOpen({ x: ev.clientX, y: ev.clientY })}
       data-gallery-teaser
       data-cursor="Open"
-      className="group relative mt-20 grid w-full overflow-hidden rounded-[1.75rem] bg-night text-left text-white md:mt-28 md:min-h-[440px] md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] md:rounded-[2.25rem]"
+      className="group relative mt-rhythm grid w-full overflow-hidden rounded-[1.75rem] bg-night text-left text-white md:min-h-[440px] md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] md:rounded-[2.25rem]"
     >
       <span className="relative z-10 flex flex-col justify-between gap-10 p-8 md:p-14">
         <span className="label !text-white/50">The full stream</span>

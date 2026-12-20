@@ -95,11 +95,11 @@ export function Stream({ unlocked, anchor }: { unlocked: boolean; anchor?: strin
   }, [anchor, unlocked])
 
   return (
-    <section className="border-b border-line py-28 md:py-40">
+    <section className="pb-rhythm">
       <div className="mx-auto max-w-[1600px] px-5 md:px-10">
         <SectionHead id="stream" index="04" label="Photographs & life" title="The Stream" lede="Places, people and bench work. Nothing here is counted, liked or ranked." segment="stream" />
 
-        <div className="mt-20 flex gap-2 overflow-x-auto no-scrollbar" role="tablist">
+        <div className="mt-rhythm-2 flex gap-2 overflow-x-auto no-scrollbar" role="tablist">
           {TABS.filter((t) => t.id === 'all' || stream.entries.some((e) => e.category === t.id && (unlocked || !e.private))).map((t) => (
             <button key={t.id} type="button" role="tab" aria-selected={tab === t.id} onClick={() => setTab(t.id)} className={`relative isolate shrink-0 rounded-full border px-4 py-2 text-[11px] font-medium tracking-[0.08em] uppercase transition-colors duration-500 ${tab === t.id ? 'border-fg text-canvas' : 'border-line-2 text-muted hover:text-fg'}`}>
               {t.label}
@@ -109,7 +109,7 @@ export function Stream({ unlocked, anchor }: { unlocked: boolean; anchor?: strin
           {unlocked && <span className="label ml-auto shrink-0 self-center pb-3 !text-accent">Private mode</span>}
         </div>
 
-        <motion.ol layout className="mt-12 grid grid-flow-row-dense gap-x-6 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
+        <motion.ol layout className="mt-rhythm grid grid-flow-row-dense gap-x-6 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
           <AnimatePresence mode="popLayout" initial={false}>
             {preview.map((e) => (
               <motion.li

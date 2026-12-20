@@ -11,10 +11,9 @@ import { type Mode, useHashRoute } from './lib/useHashRoute'
 import { isVaultUnlocked, lockVault } from './lib/vault'
 import { Archive } from './sections/Archive'
 import { Calibre } from './sections/Calibre'
+import { Cover } from './sections/Cover'
 import { EasterEgg } from './easter-egg/EasterEgg'
 import { Footer } from './sections/Footer'
-import { Hero } from './sections/Hero'
-import { Intro } from './sections/Intro'
 import { Segments } from './sections/Segments'
 import { Sport } from './sections/Sport'
 import { Stream } from './sections/Stream'
@@ -85,16 +84,13 @@ function Site() {
         <motion.main key={mode} id="main" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={lux(0.7)}>
           {mode === 'engineer' ? (
             <>
-              <Hero />
-              {/* The page slides up over the pinned cover as a rounded sheet. */}
-              <div className="relative z-10 rounded-t-[2rem] bg-canvas shadow-[0_-30px_80px_-30px_rgba(11,12,15,0.35)] md:rounded-t-[3rem]">
-                <Intro />
-                <Segments onNavigate={navigate} />
-                <Calibre anchor={anchor} />
-                <Sport />
-                <Archive anchor={anchor} />
-                <Stream unlocked={unlocked} anchor={anchor} />
-              </div>
+              {/* The cover glass shatters into the intro; the page then runs on as one continuous ground. */}
+              <Cover />
+              <Segments onNavigate={navigate} />
+              <Calibre anchor={anchor} />
+              <Sport />
+              <Archive anchor={anchor} />
+              <Stream unlocked={unlocked} anchor={anchor} />
             </>
           ) : (
             <Worldview />

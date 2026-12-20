@@ -2,6 +2,7 @@ import { ArrowUpRight, Download, X } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
 import { Loops } from '../components/Loops'
+import { BleedRule } from '../components/Marks'
 import { Overlay } from '../components/Overlay'
 import { mediaSrc } from '../components/Plate'
 import { Fade, MaskText, SectionHead } from '../components/Reveal'
@@ -109,7 +110,7 @@ function Monograph({ anchor }: { anchor?: string }) {
   }, [anchor])
 
   return (
-    <div id="monograph" className="mt-24 scroll-mt-24 md:pb-24">
+    <div id="monograph" className="mt-rhythm-2 scroll-mt-24 md:pb-16">
       <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-24">
         <div>
           <p className="label">RF Engineering</p>
@@ -122,12 +123,12 @@ function Monograph({ anchor }: { anchor?: string }) {
         </Fade>
       </div>
 
-      <motion.ol layout className="mt-10 grid grid-cols-[minmax(0,1fr)] gap-x-6 gap-y-14 md:grid-cols-2">
+      <motion.ol layout className="mt-rhythm grid grid-cols-[minmax(0,1fr)] gap-x-6 gap-y-14 md:grid-cols-2">
         <AnimatePresence initial={false}>
           {list.map((p) => {
             const n = projects.projects.indexOf(p)
             return (
-              <motion.li key={p.id} id={`project-${p.id}`} layout initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={lux(0.8)} className="scroll-mt-24 md:[&:nth-child(even)]:translate-y-24">
+              <motion.li key={p.id} id={`project-${p.id}`} layout initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={lux(0.8)} className="scroll-mt-24 md:[&:nth-child(even)]:translate-y-16">
                 <button type="button" onClick={() => setOpen(p)} data-cursor="Open" className="group block w-full text-left">
                   <span className="relative block aspect-[4/3] overflow-hidden rounded-[1.75rem] md:rounded-[2rem]">
                     <span className="block h-full w-full transition-transform duration-[1.2s] ease-lux group-hover:scale-[1.06]">
@@ -165,12 +166,13 @@ function Monograph({ anchor }: { anchor?: string }) {
 
 /* --------------------------- Discipline specs --------------------------- */
 
+/** Skills as a full-bleed strip: hairlines edge to edge, the group stated large on the left, its items in a crisp grid on the right. */
 function Disciplines() {
   const ref = useRef<HTMLDivElement>(null)
   return (
-    <div id="disciplines" ref={ref} className="relative isolate mt-40 scroll-mt-24">
+    <div id="disciplines" ref={ref} className="relative isolate mt-rhythm-2 scroll-mt-24">
       <Loops target={ref} variant="skills" tone={0.22} />
-      <div className="relative z-10 flex flex-wrap items-end justify-between gap-6">
+      <div className="relative z-10 mx-auto flex max-w-[1600px] flex-wrap items-end justify-between gap-6 px-5 md:px-10">
         <div>
           <p className="label">Specifications</p>
           <MaskText as="h3" className="serif mt-5 text-[clamp(2.75rem,5.5vw,4.75rem)]">
@@ -187,24 +189,37 @@ function Disciplines() {
           </span>
         )}
       </div>
-      <div className="relative z-10 mt-10 grid max-w-3xl gap-3">
+      {/* Open strip on the page's own ground: the loop threads through it, left of the items (`data-loop-avoid`). */}
+      <div className="relative z-10 mt-rhythm">
+        <BleedRule />
         {profile.skills.map((g, i) => (
-          <Fade key={g.id} delay={i * 0.06} className="rounded-[1.75rem] bg-surface p-7 transition-colors duration-500 hover:bg-surface-2">
-            <span className="mono text-[11px] text-accent">{pad(i + 1)}</span>
-            <p className="serif mt-3 text-[28px]">{g.title}</p>
-            <p className="mt-1 text-[12px] text-muted">{g.summary}</p>
-            <dl className="mt-6 space-y-4">
-              {g.items.map((it) => (
-                <div key={it.name}>
-                  <dt className="text-[13px] text-fg">{it.name}</dt>
-                  <dd className="mt-0.5 text-[12px] leading-relaxed text-muted">
-                    <Txt>{it.detail}</Txt>
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          </Fade>
+          <div key={g.id}>
+            {i > 0 && <BleedRule />}
+            <div className="mx-auto grid max-w-[1600px] gap-8 px-5 py-rhythm md:px-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
+              <Fade>
+                <span className="mono text-[11px] text-accent">{pad(i + 1)}</span>
+                <p className="serif mt-3 text-[clamp(2.25rem,3.6vw,3.5rem)]">{g.title}</p>
+                <p className="mt-4 max-w-sm text-[14px] leading-relaxed text-muted">{g.summary}</p>
+              </Fade>
+              <dl data-loop-avoid className="grid self-start sm:grid-cols-2 sm:gap-x-10">
+                {g.items.map((it, k) => (
+                  <Fade key={it.name} delay={0.05 * k} className="border-t border-line py-5">
+                    <dt className="flex items-baseline gap-3 text-[15px] text-fg">
+                      <span className="mono text-[10px] text-faint">
+                        {pad(i + 1)}.{k + 1}
+                      </span>
+                      {it.name}
+                    </dt>
+                    <dd className="mt-1.5 text-[13px] leading-relaxed text-muted">
+                      <Txt>{it.detail}</Txt>
+                    </dd>
+                  </Fade>
+                ))}
+              </dl>
+            </div>
+          </div>
         ))}
+        <BleedRule />
       </div>
     </div>
   )
@@ -212,12 +227,12 @@ function Disciplines() {
 
 export function Calibre({ anchor }: { anchor?: string }) {
   return (
-    <section className="pb-28 md:pb-40">
+    <section className="pb-rhythm-2">
       <div className="mx-auto max-w-[1600px] px-5 md:px-10">
         <SectionHead id="calibre" index="01" label="RF engineering" title="Career" segment="career" />
         <Monograph anchor={anchor} />
-        <Disciplines />
       </div>
+      <Disciplines />
     </section>
   )
 }

@@ -28,6 +28,10 @@
   --color-night: #0b0c0f;
 
   --ease-lux: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* Vertical rhythm of the Engineer page: one beat between blocks, two between parts. */
+  --spacing-rhythm: clamp(2.5rem, 6vh, 5.5rem);
+  --spacing-rhythm-2: calc(var(--spacing-rhythm) * 2);
 }
 
 @layer base {

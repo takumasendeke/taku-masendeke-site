@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useMemo, useState } from 'react'
 import { Academics } from '../components/Academics'
+import { Corners } from '../components/Marks'
 import { mediaSrc } from '../components/Plate'
 import { Fade, Rule, SectionHead } from '../components/Reveal'
 import { Txt } from '../components/Txt'
@@ -54,16 +55,18 @@ function ChapterIndex() {
   )
 }
 
+/** The infobox as an open sheet on the page: hairlines and corner crosses, no box. */
 function Dossier() {
   return (
-    <aside className="overflow-hidden rounded-[1.75rem] bg-surface">
-      <div className="flex items-baseline justify-between border-b border-line-2 bg-surface-2 px-5 py-4">
+    <aside>
+      <div className="flex items-baseline justify-between pb-4">
         <span className="label !text-fg">Dossier</span>
         <span className="mono text-[10px] text-accent">TAKU/001</span>
       </div>
-      <dl>
+      <dl className="relative border-y border-line-2">
+        <Corners />
         {profile.infobox.map((r) => (
-          <div key={r.label} className="grid grid-cols-[7.5rem_1fr] gap-4 border-b border-line px-5 py-3.5 text-[13px] last:border-b-0">
+          <div key={r.label} className="grid grid-cols-[7.5rem_1fr] gap-4 border-b border-line py-3.5 text-[13px] last:border-b-0">
             <dt className="label !text-[10px] self-center">{r.label}</dt>
             <dd className="text-fg">
               <Txt>{r.value}</Txt>
@@ -140,11 +143,11 @@ export function Archive({ anchor }: { anchor?: string }) {
     })
 
   return (
-    <section className="border-b border-line py-28 md:py-40">
+    <section className="pb-rhythm-2">
       <div className="mx-auto max-w-[1600px] px-5 md:px-10">
         <SectionHead id="archive" index="03" label="Life story" title="The Archive" segment="story" />
 
-        <div className="mt-20 grid grid-cols-[minmax(0,1fr)] gap-12 lg:grid-cols-[minmax(0,7fr)_minmax(0,4fr)] lg:gap-20">
+        <div className="mt-rhythm-2 grid grid-cols-[minmax(0,1fr)] gap-12 lg:grid-cols-[minmax(0,7fr)_minmax(0,4fr)] lg:gap-20">
           <Fade>
             <p className="serif text-[clamp(1.6rem,2.6vw,2.35rem)] leading-[1.35] text-fg">{renderWikiText(wiki.summary)}</p>
           </Fade>
@@ -153,7 +156,7 @@ export function Archive({ anchor }: { anchor?: string }) {
           </Fade>
         </div>
 
-        <div className="mt-28 grid grid-cols-[minmax(0,1fr)] gap-16 lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-20">
+        <div className="mt-rhythm-2 grid grid-cols-[minmax(0,1fr)] gap-rhythm lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-20">
           <ChapterIndex />
           <div>
             <Rule />
