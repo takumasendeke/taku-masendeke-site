@@ -26,6 +26,18 @@
   .line-layer path {
     fill: none; stroke-linecap: round; stroke-linejoin: round;
   }
+  .line-layer .glow { opacity: .25; filter: blur(18px); }
+  .line-layer .shine { opacity: .32; mix-blend-mode: screen; }
+
+  /* temporary: reroll the river until you like it, then lock the seed */
+  #reroll {
+    position: fixed; right: 16px; bottom: 16px; z-index: 10;
+    font: 500 12px/1 -apple-system, BlinkMacSystemFont, sans-serif; letter-spacing: .02em;
+    padding: 10px 14px; border-radius: 999px; border: 1px solid rgba(14,15,18,.12);
+    background: rgba(237,237,234,.92); color: var(--fg); cursor: pointer;
+  }
+  #reroll span { color: var(--muted); font-variant-numeric: tabular-nums; margin-left: 6px; }
+  #reroll:hover { background: var(--fg); color: var(--canvas); }
 
   /* 4 — placeholder sections */
   section {
@@ -81,7 +93,7 @@
     <div>
       <div class="kicker">01</div>
       <h2>First section</h2>
-      <p>Text on the left, an image on the right. The ribbon floats past it; reload for a new shape.</p>
+      <p>Text on the left, an image on the right. The river drifts past it; press “New river” for another.</p>
     </div>
     <div class="media">Image</div>
   </section>
@@ -90,7 +102,7 @@
     <div>
       <div class="kicker">02</div>
       <h2>Second section</h2>
-      <p>Mirrored layout. The ribbon drifts behind the content in long, wide sweeps.</p>
+      <p>Mirrored layout. Sometimes it leaves the screen and comes back lower down.</p>
     </div>
     <div class="media">Image</div>
   </section>
@@ -99,7 +111,7 @@
     <div>
       <div class="kicker">03</div>
       <h2>Third section</h2>
-      <p>Resize the window or turn a phone sideways: the ribbon is rebuilt to fit, keeping its shape.</p>
+      <p>Resize the window: the river is rebuilt to fit, with the same seed.</p>
     </div>
     <div class="media">Image</div>
   </section>
@@ -120,6 +132,7 @@
     </div>
   </section>
 </main>
+<button id="reroll" type="button">New river</button>
 
 <script type="module">
 /* ---------- 3 — smooth scroll: Lenis when it loads, plain scroll otherwise ---------- */
@@ -136,74 +149,95 @@ const grad = document.getElementById('lineGrad')
 const stops = [...grad.querySelectorAll('stop')]
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
 
-/* Catmull-Rom through the anchors → cubic Béziers ("C" commands).
-   Each anchor gets ONE tangent, shared by the segment arriving and the segment leaving it,
-   so the curve is C1-continuous everywhere. Anchors always move down the page, and each
-   tangent is scaled so its control points never step outside the vertical span of either
-   neighbouring segment: y then rises monotonically along the whole path, which means it
-   can never loop back, kink or cross itself. */
-function ribbonPath(pts) {
-  const n = pts.length
-  const tan = pts.map((p, i) => {
-    const a = pts[Math.max(0, i - 1)], b = pts[Math.min(n - 1, i + 1)]
-    let tx = (b[0] - a[0]) / 2, ty = (b[1] - a[1]) / 2            // uniform Catmull-Rom tangent
-    const dyIn = i > 0 ? p[1] - pts[i - 1][1] : Infinity
-    const dyOut = i < n - 1 ? pts[i + 1][1] - p[1] : Infinity
-    const lim = 1.2 * Math.min(dyIn, dyOut)                       // control-point y step (= ty/3) ≤ 40% of either span
-    if (ty > lim) { const k = lim / ty; tx *= k; ty *= k }
-    return [tx, ty]
-  })
+/* ---------- the river ---------- */
+
+/* Seeded random (mulberry32), so a seed always gives the same river. */
+function rng(seed) {
+  return () => {
+    seed |= 0; seed = (seed + 0x6D2B79F5) | 0
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed)
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+  }
+}
+
+/* 1D value noise: random heights at whole numbers, eased in between (smootherstep). */
+function valueNoise(r) {
+  const v = Array.from({ length: 256 }, () => r() * 2 - 1)
+  return u => {
+    const i = Math.floor(u), f = u - i
+    const t = f * f * f * (f * (f * 6 - 15) + 10)
+    const a = v[i & 255], b = v[(i + 1) & 255]
+    return a + (b - a) * t
+  }
+}
+
+/* Lock a favourite here (or use ?seed=… in the address bar). */
+const LOCKED_SEED = null
+let seed = Number(new URLSearchParams(location.search).get('seed')) || LOCKED_SEED || ((Math.random() * 1e9) >>> 0)
+
+/* 1 + 2 — organic waypoints. x is not alternated: it is read off layered noise plus two slow,
+   detuned sine harmonics, as a function of how far down the page we are. Some stretches drift
+   along one side; others swing right across, and the range runs from −18 % to 118 % of the width,
+   so the river leaves the screen now and then and comes back lower down. Gaps dy are 140–520 px. */
+function waypoints(W, H) {
+  const r = rng(seed)
+  const n1 = valueNoise(r), n2 = valueNoise(r)
+  const ph1 = r() * 6.283, ph2 = r() * 6.283
+  const k1 = 0.55 + r() * 0.5, k2 = 1.35 + r() * 0.6
+  // one noise unit ≈ the distance the river needs to cross the page without a hairpin
+  const unit = W * 0.95 + 260
+  const xAt = y => {
+    const u = y / unit
+    const n = 0.62 * n1(u + 11.3) + 0.24 * n2(u * 2.1 + 3.7)
+            + 0.22 * Math.sin(u * k1 * 2.4 + ph1) + 0.08 * Math.sin(u * k2 * 2.4 + ph2)
+    // a soft push towards the edges, so it really commits when it swings
+    const x = 0.5 + 0.86 * Math.tanh(1.6 * n)
+    return W * Math.max(-0.18, Math.min(1.18, x))
+  }
+  const pts = []
+  let y = -80
+  while (y < H + 80) { pts.push([xAt(y), y]); y += 140 + r() * 380 }
+  pts.push([xAt(H + 80), H + 80])
+  return pts
+}
+
+/* 3 — centripetal Catmull-Rom (alpha 0.5) → cubic Béziers ("C" commands).
+   Knot spacing grows with the square root of the distance between waypoints, which is what
+   rules out cusps and little self-loops inside a segment; neighbouring segments share their
+   tangent at every waypoint, so the curve is C1-continuous throughout. */
+function riverPath(pts) {
+  const P = [
+    [2 * pts[0][0] - pts[1][0], 2 * pts[0][1] - pts[1][1]],    // phantom ends keep the first/last bends natural
+    ...pts,
+    [2 * pts.at(-1)[0] - pts.at(-2)[0], 2 * pts.at(-1)[1] - pts.at(-2)[1]],
+  ]
   const f = v => v.toFixed(1)
+  const dist = (a, b) => Math.max(1e-4, Math.sqrt(Math.hypot(b[0] - a[0], b[1] - a[1])))  // |Δ|^0.5
   let d = `M${f(pts[0][0])},${f(pts[0][1])}`
-  for (let i = 0; i < n - 1; i++) {
-    const p1 = pts[i], p2 = pts[i + 1], m1 = tan[i], m2 = tan[i + 1]
+  for (let i = 1; i < P.length - 2; i++) {
+    const p0 = P[i - 1], p1 = P[i], p2 = P[i + 1], p3 = P[i + 2]
+    const d01 = dist(p0, p1), d12 = dist(p1, p2), d23 = dist(p2, p3)
+    // tangents at p1 and p2 for the non-uniform parameterisation, scaled to this segment
+    const m1 = [0, 1].map(k => ((p1[k] - p0[k]) / d01 - (p2[k] - p0[k]) / (d01 + d12) + (p2[k] - p1[k]) / d12) * d12)
+    const m2 = [0, 1].map(k => ((p2[k] - p1[k]) / d12 - (p3[k] - p1[k]) / (d12 + d23) + (p3[k] - p2[k]) / d23) * d12)
     d += ` C${f(p1[0] + m1[0] / 3)},${f(p1[1] + m1[1] / 3)} ${f(p2[0] - m2[0] / 3)},${f(p2[1] - m2[1] / 3)} ${f(p2[0])},${f(p2[1])}`
   }
   return d
 }
 
-/* Small seeded random, so the ribbon keeps its shape when the window is resized. */
-function rng(seed) {
-  return () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296 }
-}
-const SEED = (Math.random() * 1e9) >>> 0
-
-/* Asymmetric anchors: swing between the left (12–34 %) and right (66–88 %) of the page,
-   with uneven vertical gaps, so no two bends are alike. */
-function anchors(W, H, vh) {
-  const r = rng(SEED)
-  const pts = [[W * (0.55 + r() * 0.2), -60]]
-  let right = r() < 0.5
-  let x = right ? 0.66 + r() * 0.22 : 0.12 + r() * 0.22
-  // the first bend sits low enough that the opening sweep is as gentle as the rest
-  let y = Math.max(vh * (0.5 + r() * 0.25), Math.abs(x * W - pts[0][0]) * 1.2)
-  while (y < H - vh * 0.3) {
-    pts.push([W * x, y])
-    right = !right
-    const nx = right ? 0.66 + r() * 0.22 : 0.12 + r() * 0.22
-    // uneven gaps (0.7–1.45 screens), but never steeper than the swing allows: keeps every turn wide
-    y += Math.max(vh * (0.7 + r() * 0.75), Math.abs(nx - x) * W * 1.15)
-    x = nx
-  }
-  pts.push([W * (0.35 + r() * 0.3), H + 60])
-  return pts
-}
-
-/* Layers, back to front: two soft halos, the ribbon, a thin highlight. No SVG filters (they repaint every frame). */
-const layers = [
-  { w: 2.6, o: 0.10 },
-  { w: 1.7, o: 0.16 },
-  { w: 1,   o: 1, main: true },
-  { w: 0.22, o: 0.35, color: '#fff', dx: -0.18 },
-].map(l => {
-  const el = l.main ? path : document.createElementNS('http://www.w3.org/2000/svg', 'path')
-  if (!l.main) {
-    el.setAttribute('stroke', l.color || 'url(#lineGrad)')
-    el.setAttribute('opacity', l.o)
-    svg.insertBefore(el, l.dx ? null : path)
-  }
-  return { ...l, el }
-})
+/* 5 — ribbon depth, back to front: a blurred glow copy, the gradient ribbon, a glossy highlight
+   down the centre (screen blend). The blur is the one costly layer: it is repainted while drawing. */
+const NS = 'http://www.w3.org/2000/svg'
+const glow = document.createElementNS(NS, 'path')
+glow.setAttribute('stroke', 'url(#lineGrad)')
+glow.setAttribute('class', 'glow')
+svg.insertBefore(glow, path)
+const shine = document.createElementNS(NS, 'path')
+shine.setAttribute('stroke', '#fff')
+shine.setAttribute('class', 'shine')
+svg.appendChild(shine)
+const layers = [{ el: glow, w: 1.9 }, { el: path, w: 1 }, { el: shine, w: 0.12 }]
 
 let total = 0, lookup = [], H = 1
 
@@ -214,25 +248,35 @@ function build() {
   grad.setAttribute('y2', H)
   const sw = Math.max(18, Math.min(28, W * 0.019))
 
-  const pts = anchors(W, H, innerHeight)
-  const d = ribbonPath(pts)
+  const d = riverPath(waypoints(W, H))
   for (const l of layers) {
     l.el.setAttribute('d', d)
     l.el.style.strokeWidth = (sw * l.w).toFixed(1)
-    // the highlight rides on the upper-left edge of the ribbon
-    l.el.style.transform = l.dx ? `translate(${sw * l.dx}px, ${sw * l.dx}px)` : ''
   }
   total = path.getTotalLength()
   for (const l of layers) l.el.style.strokeDasharray = `${total} ${total}`
 
-  // y → length lookup (y only ever increases along this path)
+  // y → length lookup, by the furthest y reached so far
   lookup = []
+  let maxY = -Infinity
   const N = Math.ceil(total / 8)
   for (let i = 0; i <= N; i++) {
     const len = (i / N) * total
-    lookup.push([path.getPointAtLength(len).y, len])
+    maxY = Math.max(maxY, path.getPointAtLength(len).y)
+    lookup.push([maxY, len])
   }
 }
+
+/* 4 — temporary reroll button */
+const btn = document.getElementById('reroll')
+function label() { btn.innerHTML = `New river <span>#${seed}</span>` }
+btn.addEventListener('click', () => {
+  seed = (Math.random() * 1e9) >>> 0
+  history.replaceState(null, '', `?seed=${seed}`)
+  const p = total ? shown / total : 0
+  build(); shown = p * total; label()
+})
+label()
 
 /* Length of path whose tip sits at page height y. */
 function lengthAtY(y) {
