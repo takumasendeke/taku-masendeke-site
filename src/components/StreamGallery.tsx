@@ -5,7 +5,9 @@ import { createPortal } from 'react-dom'
 import type { StreamCategory, StreamEntry } from '../data'
 import { useLenis } from '../lib/lenis'
 import { lux, LUX } from '../lib/motion'
-import { ASPECT, mediaSrc, Plate } from './Plate'
+import { ASPECT } from '../lib/media'
+import { Photo } from './Photo'
+import { Plate } from './Plate'
 
 export type Origin = { x: number; y: number }
 
@@ -46,7 +48,7 @@ export function GalleryTeaser({ entries, total, onOpen }: { entries: StreamEntry
           return (
             <span
               key={e.id}
-              className="absolute left-1/2 top-1/2 block w-[38%] max-w-[230px] overflow-hidden rounded-2xl shadow-[0_24px_60px_-20px_rgba(0,0,0,0.7)] ring-1 ring-white/10 transition-transform duration-[1.1s] ease-lux [transform:translate(calc(-50%+var(--x0)),-50%)_rotate(var(--r0))] group-hover:[transform:translate(calc(-50%+var(--x1)),calc(-50%+var(--y1)))_rotate(var(--r1))]"
+              className="absolute left-1/2 top-1/2 block w-[38%] max-w-[230px] overflow-hidden rounded-2xl bg-white/5 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.7)] ring-1 ring-white/10 transition-transform duration-[1.1s] ease-lux [transform:translate(calc(-50%+var(--x0)),-50%)_rotate(var(--r0))] group-hover:[transform:translate(calc(-50%+var(--x1)),calc(-50%+var(--y1)))_rotate(var(--r1))]"
               style={{
                 aspectRatio: '3 / 4',
                 zIndex: 10 - Math.abs(Math.round(d)),
@@ -57,7 +59,7 @@ export function GalleryTeaser({ entries, total, onOpen }: { entries: StreamEntry
                 ['--r1' as string]: `${d * 9}deg`,
               }}
             >
-              <img src={mediaSrc(e.image)} alt="" loading="lazy" className="h-full w-full object-cover" />
+              <Photo path={e.image ?? ''} alt="" className="h-full w-full object-cover" />
             </span>
           )
         })}
@@ -159,7 +161,7 @@ export function StreamGallery({
                 transition={{ duration: 1, ease: LUX, delay: 0.35 + Math.min(i, 12) * 0.05 }}
               >
                 <button type="button" onClick={() => onPick(e)} data-cursor="View" className="group block w-full text-left">
-                  <span className="block overflow-hidden rounded-[1.25rem]" style={{ aspectRatio: ASPECT[e.aspect] }}>
+                  <span className="block overflow-hidden rounded-[1.25rem] bg-white/5" style={{ aspectRatio: ASPECT[e.aspect] }}>
                     <span className="block h-full w-full transition-transform duration-[1.4s] ease-lux group-hover:scale-[1.04]">
                       <Plate entry={e} index={plateNo.get(e.id) ?? 0} />
                     </span>

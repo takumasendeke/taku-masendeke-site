@@ -2,7 +2,8 @@ import { X } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useMemo, useState } from 'react'
 import { Overlay } from '../components/Overlay'
-import { ASPECT, Plate } from '../components/Plate'
+import { Plate } from '../components/Plate'
+import { ASPECT } from '../lib/media'
 import { Fade, SectionHead, SettlePlate } from '../components/Reveal'
 import { GalleryTeaser, StreamGallery, type Origin } from '../components/StreamGallery'
 import { Txt } from '../components/Txt'
@@ -32,7 +33,7 @@ function Lightbox({ entry, onClose }: { entry: StreamEntry | null; onClose: () =
         <div className="grid min-h-full lg:grid-cols-[minmax(0,1fr)_420px]">
           <div className="flex items-center justify-center bg-canvas p-5 pt-20 md:p-12 lg:pt-12">
             <div className="w-full max-w-[min(100%,calc(80dvh*var(--r)))]" style={{ aspectRatio: ASPECT[e.aspect], ['--r' as string]: RATIO[e.aspect] }}>
-              <div className="h-full overflow-hidden rounded-[1.5rem]"><Plate entry={e} index={plateNo.get(e.id) ?? 0} /></div>
+              <div className="h-full overflow-hidden rounded-[1.5rem] bg-surface"><Plate entry={e} index={plateNo.get(e.id) ?? 0} /></div>
             </div>
           </div>
           <aside className="relative flex flex-col border-l border-line p-8 md:p-12">

@@ -1,6 +1,7 @@
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import type Lenis from 'lenis'
+import { LAYOUT_SETTLE } from './media'
 
 /**
  * ScrollTrigger plumbing for the cover shatter. Only lazy chunks import this file, so GSAP
@@ -38,18 +39,26 @@ let watchers = 0
 let ro: ResizeObserver | null = null
 let timer = 0
 
+const refreshSoon = () => {
+  window.clearTimeout(timer)
+  timer = window.setTimeout(() => ScrollTrigger.refresh(), 150)
+}
+
 /**
- * The page keeps changing height (images, accordions, the Stream gallery, the layout settling),
- * which ScrollTrigger does not notice by itself: re-measure every trigger, debounced, whenever
- * the document resizes. Shared by every caller.
+ * The page keeps changing (images decoding, accordions, the Stream gallery, fonts, the layout
+ * settling), which ScrollTrigger does not notice by itself: re-measure every trigger, debounced,
+ * whenever the document resizes, a photograph reports in (`settleLayout` from `Photo`), the
+ * window finishes loading or the fonts are ready. Shared by every caller.
  */
 export function watchLayout() {
   if (watchers++ === 0) {
-    ro = new ResizeObserver(() => {
-      window.clearTimeout(timer)
-      timer = window.setTimeout(() => ScrollTrigger.refresh(), 150)
-    })
+    ro = new ResizeObserver(refreshSoon)
     ro.observe(document.body)
+    window.addEventListener(LAYOUT_SETTLE, refreshSoon)
+    window.addEventListener('load', refreshSoon)
+    void document.fonts?.ready.then(() => {
+      if (watchers > 0) refreshSoon()
+    })
   }
   let done = false
   return () => {
@@ -58,6 +67,8 @@ export function watchLayout() {
     if (--watchers === 0) {
       ro?.disconnect()
       ro = null
+      window.removeEventListener(LAYOUT_SETTLE, refreshSoon)
+      window.removeEventListener('load', refreshSoon)
       window.clearTimeout(timer)
     }
   }

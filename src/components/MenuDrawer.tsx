@@ -5,6 +5,7 @@ import { profile, segment, segments, type Segment } from '../data'
 import { lux, roman } from '../lib/motion'
 import type { Mode } from '../lib/useHashRoute'
 import { Overlay } from './Overlay'
+import { Photo } from './Photo'
 import { Roll } from './Roll'
 import { SegmentImage } from './SegmentImage'
 import { ModeSwitch } from './TopBar'
@@ -40,7 +41,7 @@ const ITEMS: Item[] = [
     preview: () => (
       <div className="flex h-full flex-col">
         <div className="aspect-[16/10] overflow-hidden rounded-[1.5rem]">
-          <img src={`${import.meta.env.BASE_URL}media/portrait.jpg`} alt="" className="h-full w-full object-cover object-[50%_43%] blur-[6px] scale-110" />
+          <Photo path="media/portrait.jpg" alt="" loading="eager" className="h-full w-full object-cover object-[50%_43%] blur-[6px] scale-110" />
         </div>
         <p className="label mt-6">{profile.title} — {profile.location}</p>
       </div>

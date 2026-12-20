@@ -43,7 +43,7 @@ export function Segments({ onNavigate }: { onNavigate: (m: Mode, anchor?: string
                 data-cursor="Explore"
                 className="group relative block h-full w-full overflow-hidden rounded-[1.75rem] text-left md:rounded-[2rem]"
               >
-                <span className={`absolute inset-0 block transition-transform duration-[1.4s] ease-lux ${open ? 'scale-[1.04]' : 'scale-100'}`}>
+                <span className={`absolute inset-0 block bg-surface transition-transform duration-[1.4s] ease-lux ${open ? 'scale-[1.04]' : 'scale-100'}`}>
                   <SegmentImage s={s} />
                 </span>
                 {/* Legibility wash, stronger on narrowed cards. */}

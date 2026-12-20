@@ -56,7 +56,7 @@ export function SettlePlate({ children, className = '' }: { children: ReactNode;
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'center center'] })
   const scale = useTransform(scrollYProgress, [0, 1], [1.06, 1])
   return (
-    <div ref={ref} data-photo className={`overflow-hidden ${className}`}>
+    <div ref={ref} data-photo className={`overflow-hidden bg-surface ${className}`}>
       <motion.div className="h-full w-full" style={{ scale }}>
         {children}
       </motion.div>

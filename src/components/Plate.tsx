@@ -1,17 +1,9 @@
 import type { StreamEntry } from '../data'
+import { Photo } from './Photo'
 
-export function mediaSrc(path?: string) {
-  if (!path) return ''
-  return /^https?:/.test(path) ? path : `${import.meta.env.BASE_URL}${path.replace(/^\//, '')}`
-}
-
-export const ASPECT: Record<StreamEntry['aspect'], string> = { '4:5': '4 / 5', '3:4': '3 / 4', '4:3': '4 / 3', '16:9': '16 / 9' }
-
-/** Photograph, or an engraved studio plate until one is added. */
+/** Photograph, or an engraved studio plate until one is added (or if it fails to load). */
 export function Plate({ entry, index }: { entry: StreamEntry; index: number }) {
-  const src = mediaSrc(entry.image)
-  if (src) return <img src={src} alt={entry.title} loading="lazy" decoding="async" className="h-full w-full object-cover" />
-  return (
+  const placeholder = (
     <div
       role="img"
       aria-label={`${entry.title} — photograph to add`}
@@ -27,4 +19,6 @@ export function Plate({ entry, index }: { entry: StreamEntry; index: number }) {
       </span>
     </div>
   )
+  if (!entry.image) return placeholder
+  return <Photo path={entry.image} alt={entry.title} fallback={placeholder} className="h-full w-full object-cover" />
 }

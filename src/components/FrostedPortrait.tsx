@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { createGlassState, EYES, eyeLine, GLASS_GLSL, type GlassState } from '../cover/glass'
+import { reportBroken } from '../lib/media'
+import { Photo } from './Photo'
 
 /**
  * Portrait behind fluted (reeded) frosted glass, rendered with a raw WebGL fragment shader.
@@ -16,18 +18,17 @@ import { createGlassState, EYES, eyeLine, GLASS_GLSL, type GlassState } from '..
 
 const VERT = `
 attribute vec2 aPos;
-varying vec2 vUv;
 void main() {
-  vUv = aPos * 0.5 + 0.5;
   gl_Position = vec4(aPos, 0.0, 1.0);
 }`
 
+// The glass at each pixel centre (gl_FragCoord is exact, where an interpolated coordinate can
+// differ by an ulp between rasterisers): the shatter draws the same pixels the same way.
 const FRAG = `
 precision highp float;
-varying vec2 vUv;
 ${GLASS_GLSL}
 void main() {
-  gl_FragColor = vec4(glassColor(vUv * uRes), 1.0);
+  gl_FragColor = vec4(glassColor(gl_FragCoord.xy), 1.0);
 }`
 
 function compile(gl: WebGLRenderingContext, type: number, src: string) {
@@ -212,7 +213,10 @@ export function FrostedPortrait({ src, alt, state: shared, className = '' }: { s
       cv.dataset.ready = 'true'
       if (still) frame(performance.now())
     }
-    img.onerror = () => setFailed(true)
+    img.onerror = () => {
+      reportBroken(img, 'cover texture')
+      setFailed(true)
+    }
     img.src = src
 
     return () => {
@@ -231,7 +235,7 @@ export function FrostedPortrait({ src, alt, state: shared, className = '' }: { s
   return (
     <div className={`relative overflow-hidden ${className}`}>
       {failed ? (
-        <img src={src} alt={alt} className="h-full w-full object-cover object-[50%_38%]" />
+        <Photo path={src} alt={alt} loading="eager" className="h-full w-full object-cover object-[50%_38%]" />
       ) : (
         <>
           <canvas ref={canvas} aria-hidden className="block h-full w-full touch-pan-y opacity-0 transition-opacity duration-[1.6s] data-[ready=true]:opacity-100" />

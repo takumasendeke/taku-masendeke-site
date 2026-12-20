@@ -2,7 +2,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useMemo, useState } from 'react'
 import { Academics } from '../components/Academics'
 import { Corners } from '../components/Marks'
-import { mediaSrc } from '../components/Plate'
+import { Photo } from '../components/Photo'
 import { Fade, Rule, SectionHead } from '../components/Reveal'
 import { Txt } from '../components/Txt'
 import { profile, wiki } from '../data'
@@ -84,7 +84,7 @@ function Chapter({ c, i, open, onToggle }: { c: (typeof wiki.chapters)[number]; 
       <button type="button" onClick={onToggle} aria-expanded={open} className="group grid w-full grid-cols-[3.5rem_1fr_auto] items-baseline gap-4 py-8 text-left md:grid-cols-[5rem_1fr_auto_2rem]">
         <span className="serif text-[28px] text-accent">{roman(i + 1)}.</span>
         <span className="flex items-center gap-4 md:gap-6">
-          {c.logo && <img src={mediaSrc(c.logo)} alt="" loading="lazy" className="h-12 w-12 shrink-0 rounded-xl bg-white object-contain p-1 md:h-16 md:w-16 md:rounded-2xl md:p-1.5" />}
+          {c.logo && <Photo path={c.logo} alt="" width={64} height={64} className="h-12 w-12 shrink-0 rounded-xl bg-white object-contain p-1 md:h-16 md:w-16 md:rounded-2xl md:p-1.5" />}
           <span className="serif text-[clamp(2rem,3.6vw,3.25rem)] transition-colors duration-500 group-hover:text-fg-soft">{c.title}</span>
         </span>
         <span className="mono hidden text-[11px] text-muted md:block">

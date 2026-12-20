@@ -2,7 +2,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
 import { philosophy, wiki } from '../data'
 import { lux, pad } from '../lib/motion'
-import { mediaSrc } from './Plate'
+import { Photo } from './Photo'
 import { Txt } from './Txt'
 
 // Number terms in reading order (summary, then chapters, then the essays), so footnotes run 1, 2, 3…
@@ -40,7 +40,6 @@ export function Footnote({ id, label }: { id: string; label?: string }) {
     clearTimeout(timer.current)
     timer.current = window.setTimeout(() => setOpen(v), ms)
   }
-  const img = mediaSrc(term.image)
 
   return (
     <span
@@ -68,7 +67,7 @@ export function Footnote({ id, label }: { id: string; label?: string }) {
             transition={lux(0.6)}
             className="absolute left-0 top-full z-40 mt-3 block w-[min(22rem,82vw)] overflow-hidden rounded-2xl bg-canvas text-left shadow-[0_30px_60px_-20px_rgba(11,12,15,0.35)] ring-1 ring-line"
           >
-            {img && <img src={img} alt="" className={`block aspect-[16/9] w-full ${term.kind === 'School' ? 'bg-white object-contain p-4' : 'object-cover'}`} />}
+            {term.image && <Photo path={term.image} alt="" loading="eager" className={`block aspect-[16/9] w-full ${term.kind === 'School' ? 'bg-white object-contain p-4' : 'object-cover'}`} />}
             <span className="block p-5">
               <span className="flex items-baseline justify-between">
                 <span className="label">{term.kind}</span>

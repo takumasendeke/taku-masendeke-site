@@ -12,11 +12,11 @@
  * Seeds are denser over the portrait, and a small ring of them sits on the origin so the
  * fracture radiates from one point.
  *
- * Each cell is extruded into a thin slab: a front face at z = 0 (exactly the pane at rest), a
- * back face at z = -thickness, and side walls. Front and back are fans from the centroid, so
- * every triangle has one outline edge, and its distance to that edge (`face.x`) is an affine
- * function the GPU interpolates exactly: the shader draws the hairline crack and shades the
- * bevel from it.
+ * Each cell is extruded into a thin slab of glass (a few thousandths of the screen height): a
+ * front face at z = 0 (exactly the pane at rest), a back face at z = -thickness, and side walls.
+ * Front and back are fans from the centroid, so every triangle has one outline edge, and its
+ * distance to that edge (`face.x`) is an affine function the GPU interpolates exactly: the
+ * shader draws the hairline crack, rolls the micro-chamfer and deepens the thickness map from it.
  */
 
 export type Shards = {
@@ -269,7 +269,7 @@ export function buildShards(aspect: number, opts: { origin: P; count: number; th
   const shard = new Float32Array(n * 4), axis = new Float32Array(n * 4), drift = new Float32Array(n * 3)
   let v = 0
 
-  for (const poly of cells) {
+  const pieces = cells.map((poly) => {
     const c = centroid(poly)
     const d = Math.hypot(c[0] - ox, c[1] - oy)
     const per = [d, d / maxDist, rand(), rand()]
@@ -281,7 +281,16 @@ export function buildShards(aspect: number, opts: { origin: P; count: number; th
     const dl = Math.hypot(dx, dy) || 1
     dx /= dl; dy /= dl
     const far = 0.1 + 0.35 * per[1] + 0.12 * rand()
+    return { poly, c, per, ax, ay, az, spin, dx, dy, far }
+  })
+  // Draw order: the shard that leaves last first. At any moment the shards that left earlier
+  // are nearer the camera, so drawing in this order is back to front, and a shard fading out as
+  // it reaches the camera blends over the ones behind it. (The scene's flight delay is
+  // 0.18 + 0.5·shard.y + 0.05·shard.z.)
+  const delay = (s: (typeof pieces)[number]) => 0.5 * s.per[1] + 0.05 * s.per[2]
+  pieces.sort((a, b) => delay(b) - delay(a))
 
+  for (const { poly, c, per, ax, ay, az, spin, dx, dy, far } of pieces) {
     const put = (x: number, y: number, z: number, nx: number, ny: number, nz: number, edgeDist: number, kind: number, ox2: number, oy2: number) => {
       position.set([x - c[0], y - c[1], z + T / 2], v * 3)
       normal.set([nx, ny, nz], v * 3)
