@@ -117,3 +117,25 @@
     transition-duration: 0.001ms !important;
   }
 }
+
+/* Intro ticker strips: the track holds the phrases twice and slides by half its width. */
+@keyframes ticker {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+.ticker-track {
+  animation: ticker var(--ticker-s, 70s) linear infinite;
+  will-change: transform;
+}
+.ticker-track[data-dir='right'] {
+  animation-direction: reverse;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ticker-track {
+    animation: none !important;
+  }
+}

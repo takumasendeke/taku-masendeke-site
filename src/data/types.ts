@@ -35,6 +35,10 @@ export interface Profile {
   location: string
   tagline: string
   bio: string
+  /** Short main statement on the intro. */
+  headline?: string
+  /** Intro ticker rows: each row is a list of phrases separated by dots. */
+  marquee?: string[][]
   currentFocus: string[]
   contact: { email: string; linkedin: string; github: string }
   cvUrl: string

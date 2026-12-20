@@ -6,6 +6,24 @@
   "location": "Cape Town, South Africa",
   "tagline": "Radio frequency and signal systems — built from first principles.",
   "bio": "Electrical & Computer Engineering student at the University of Cape Town, focused on RF: directional antennas, link budgets and signal systems. Born in Harare and schooled at St George's College, where Design & Technology pointed him toward engineering.",
+  "headline": "Electrical & Computer Engineering at UCT, focused on RF.",
+  "marquee": [
+    [
+      "University of Cape Town",
+      "Electrical & Computer Engineering",
+      "Radio frequency"
+    ],
+    [
+      "Directional antennas",
+      "Link budgets",
+      "Signal systems"
+    ],
+    [
+      "Born in Harare",
+      "St George's College",
+      "Design & Technology led to engineering"
+    ]
+  ],
   "currentFocus": [
     "RF engineering & link budgets",
     "Directional antenna & signal systems"
