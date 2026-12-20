@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Scroll-drawn line — test page</title>
+<style>
+  :root {
+    --canvas: #EDEDEA; --fg: #0E0F12; --muted: #5E6168; --accent: #2B3BFF;
+    --gutter: clamp(20px, 6vw, 96px);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--canvas); color: var(--fg); }
+  body { font: 400 17px/1.55 -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif; overflow-x: hidden; }
+  html.lenis, html.lenis body { height: auto; }
+  .lenis.lenis-smooth { scroll-behavior: auto !important; }
+
+  /* The wrapper the SVG is positioned against. overflow: clip keeps the line from ever widening the page. */
+  .page { position: relative; overflow: clip; }
+
+  /* 1 — the SVG layer, behind everything */
+  .line-layer {
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+    pointer-events: none; z-index: 0;
+  }
+  .line-layer path {
+    fill: none; stroke-linecap: round; stroke-linejoin: round;
+  }
+
+  /* 4 — placeholder sections */
+  section {
+    position: relative; z-index: 1;
+    min-height: 90vh; padding: 18vh var(--gutter);
+    display: grid; grid-template-columns: 1fr 1fr; gap: clamp(24px, 5vw, 80px); align-items: center;
+  }
+  section:nth-of-type(even) .media { order: -1; }
+  .kicker { font-size: 12px; letter-spacing: .18em; text-transform: uppercase; color: var(--accent); font-variant-numeric: tabular-nums; }
+  h1, h2 { font-weight: 600; letter-spacing: -0.045em; line-height: .95; margin: .3em 0 .4em; }
+  h1 { font-size: clamp(3rem, 9vw, 8.5rem); }
+  h2 { font-size: clamp(2.4rem, 6vw, 5.5rem); }
+  p { color: var(--muted); max-width: 34ch; margin: 0; }
+  .media {
+    aspect-ratio: 4 / 3; border-radius: 28px;
+    background: linear-gradient(135deg, #d8d9e6, #c9cbe0 55%, #e3d6dc);
+    display: grid; place-items: center; color: #7d8090; font-size: 13px; letter-spacing: .12em; text-transform: uppercase;
+  }
+  .hero { grid-template-columns: 1fr; min-height: 100vh; align-content: center; }
+  .hero p { max-width: 42ch; }
+  .end { grid-template-columns: 1fr; text-align: center; justify-items: center; min-height: 80vh; }
+
+  @media (max-width: 760px) {
+    section { grid-template-columns: 1fr; padding: 14vh var(--gutter); min-height: auto; }
+    section:nth-of-type(even) .media { order: 0; }
+  }
+</style>
+</head>
+<body>
+<main class="page" id="page">
+  <svg class="line-layer" id="lineSvg" aria-hidden="true" preserveAspectRatio="none">
+    <defs>
+      <!-- 2 — gradient spanning the full height of the path, in page coordinates -->
+      <linearGradient id="lineGrad" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="1000">
+        <stop offset="0"    stop-color="#2B3BFF" />
+        <stop offset="0.35" stop-color="#6D4BFF" />
+        <stop offset="0.7"  stop-color="#C04FD8" />
+        <stop offset="1"    stop-color="#FF6F61" />
+      </linearGradient>
+    </defs>
+    <path id="linePath" stroke="url(#lineGrad)" />
+  </svg>
+
+  <section class="hero">
+    <div>
+      <div class="kicker">00 — Start</div>
+      <h1>Scroll to draw.</h1>
+      <p>One continuous line, drawn as you scroll. It weaves between the sections, and its colour moves from blue through violet to coral.</p>
+    </div>
+  </section>
+
+  <section>
+    <div>
+      <div class="kicker">01</div>
+      <h2>First section</h2>
+      <p>Text on the left, an image on the right. The line passes in the space between this block and the next.</p>
+    </div>
+    <div class="media">Image</div>
+  </section>
+
+  <section>
+    <div>
+      <div class="kicker">02</div>
+      <h2>Second section</h2>
+      <p>Mirrored layout. The line swaps sides in the gap, so it never runs through a paragraph.</p>
+    </div>
+    <div class="media">Image</div>
+  </section>
+
+  <section>
+    <div>
+      <div class="kicker">03</div>
+      <h2>Third section</h2>
+      <p>Resize the window or turn a phone sideways: the path is rebuilt from the real positions of the sections.</p>
+    </div>
+    <div class="media">Image</div>
+  </section>
+
+  <section>
+    <div>
+      <div class="kicker">04</div>
+      <h2>Fourth section</h2>
+      <p>Near the end the colours have shifted along with your progress down the page.</p>
+    </div>
+    <div class="media">Image</div>
+  </section>
+
+  <section class="end">
+    <div>
+      <div class="kicker">05 — End</div>
+      <h2>Fin.</h2>
+    </div>
+  </section>
+</main>
+
+<script type="module">
+/* ---------- 3 — smooth scroll: Lenis when it loads, plain scroll otherwise ---------- */
+let lenis = null
+try {
+  const { default: Lenis } = await import('https://cdn.jsdelivr.net/npm/lenis@1.1.20/+esm')
+  lenis = new Lenis({ lerp: 0.09, smoothWheel: true })
+} catch { /* offline or blocked: the line still glides, via its own easing below */ }
+
+const page = document.getElementById('page')
+const svg = document.getElementById('lineSvg')
+const path = document.getElementById('linePath')
+const grad = document.getElementById('lineGrad')
+const stops = [...grad.querySelectorAll('stop')]
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
+
+/* Catmull-Rom (centripetal-ish, tension 0.5) through points → one smooth cubic Bézier path. */
+function smoothPath(pts) {
+  let d = `M${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)}`
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2
+    const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6]
+    const c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6]
+    d += ` C${c1[0].toFixed(1)},${c1[1].toFixed(1)} ${c2[0].toFixed(1)},${c2[1].toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`
+  }
+  return d
+}
+
+/* A loop: points round a circle, entering at the top, turning once and a quarter. */
+function loop(cx, cy, r, dir) {
+  const out = []
+  for (let k = 0; k <= 13; k++) {           // every 30°, from the top round once, leaving heading outward
+    const a = -Math.PI / 2 + dir * k * (Math.PI / 6)
+    out.push([cx + r * Math.cos(a), cy + r * Math.sin(a)])
+  }
+  return out
+}
+
+let total = 0, lookup = [], H = 1
+
+/* Build the route from where the sections actually are. */
+function build() {
+  const W = page.clientWidth
+  H = page.scrollHeight
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`)
+  grad.setAttribute('y2', H)
+  path.style.strokeWidth = Math.max(12, Math.min(24, W * 0.016))
+
+  const secs = [...page.querySelectorAll('section')].map(s => ({ top: s.offsetTop, h: s.offsetHeight }))
+  const narrow = W < 760
+  const L = W * (narrow ? 0.1 : 0.07), R = W * (narrow ? 0.9 : 0.93)
+  const pts = [[W * 0.62, -40], [W * 0.78, secs[0].top + secs[0].h * 0.25]]
+
+  secs.forEach((s, i) => {
+    const gapY = s.top + s.h                 // the boundary between this section and the next
+    const goRight = i % 2 === 1              // swing to the opposite side each time
+    const side = goRight ? R : L
+    if (i === secs.length - 1) {            // final section: settle under the closing title
+      pts.push([W * 0.3, s.top + s.h * 0.8], [W * 0.5, H + 40])
+      return
+    }
+    // run down the outside edge beside the section, clear of the text column
+    pts.push([goRight ? L : R, s.top + s.h * 0.55])
+    if (i === 1 || i === 3) {
+      // a loop in open space mid-crossing, entered from its outer side so there is no pinch
+      const r = Math.min(W * 0.09, 110)
+      const dir = goRight ? 1 : -1
+      const cx = W * 0.5
+      pts.push([cx - dir * 1.6 * r, gapY - r])
+      pts.push(...loop(cx, gapY, r, dir), [cx + dir * 1.9 * r, gapY - 0.2 * r])
+    } else {
+      // otherwise cross the gap with a gentle S
+      pts.push([W * 0.5, gapY - s.h * 0.06])
+    }
+    pts.push([side, gapY + s.h * 0.12])
+  })
+
+  path.setAttribute('d', smoothPath(pts))
+  total = path.getTotalLength()
+  path.style.strokeDasharray = `${total} ${total}`
+
+  // y → length lookup, using the furthest y reached so far (loops travel up for a moment)
+  lookup = []
+  let maxY = -Infinity
+  const N = Math.ceil(total / 8)
+  for (let i = 0; i <= N; i++) {
+    const len = (i / N) * total
+    maxY = Math.max(maxY, path.getPointAtLength(len).y)
+    lookup.push([maxY, len])
+  }
+}
+
+/* Length of path whose tip sits at page height y. */
+function lengthAtY(y) {
+  let lo = 0, hi = lookup.length - 1
+  if (y <= lookup[0][0]) return 0
+  if (y >= lookup[hi][0]) return total
+  while (hi - lo > 1) { const m = (lo + hi) >> 1; if (lookup[m][0] < y) lo = m; else hi = m }
+  const [y0, l0] = lookup[lo], [y1, l1] = lookup[hi]
+  return l0 + (l1 - l0) * ((y - y0) / Math.max(1e-6, y1 - y0))
+}
+
+/* Colour shift with progress: every stop's hue rotates a little as you go down. */
+const base = [[234, 100, 58], [253, 100, 65], [290, 64, 58], [5, 100, 69]]
+function paintStops(p) {
+  base.forEach(([h, s, l], i) => {
+    const hue = (h + p * 22 + 360) % 360
+    stops[i].setAttribute('stop-color', `hsl(${hue.toFixed(1)} ${s}% ${l}%)`)
+  })
+}
+
+let shown = 0
+function frame(time) {
+  lenis?.raf(time)
+  const vh = innerHeight
+  // the tip leads a little below the middle of the screen; at the very bottom, finish the line
+  const y = scrollY + vh * 0.62
+  const atEnd = scrollY + vh >= document.documentElement.scrollHeight - 2
+  const target = reduce ? total : atEnd ? total : lengthAtY(y)
+  shown += (target - shown) * (reduce ? 1 : 0.12)   // inertia, roughly a 0.5 s scrub
+  path.style.strokeDashoffset = (total - shown).toFixed(1)
+  paintStops(total ? shown / total : 0)
+  requestAnimationFrame(frame)
+}
+
+build()
+new ResizeObserver(() => { const p = total ? shown / total : 0; build(); shown = p * total }).observe(page)
+document.fonts?.ready.then(build)
+requestAnimationFrame(frame)
+</script>
+</body>
+</html>
