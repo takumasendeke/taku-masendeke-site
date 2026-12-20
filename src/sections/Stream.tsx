@@ -1,14 +1,15 @@
 import { X } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
-import { useEffect, useMemo, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import { Overlay } from '../components/Overlay'
 import { Plate } from '../components/Plate'
 import { ASPECT } from '../lib/media'
 import { Fade, SectionHead, SettlePlate } from '../components/Reveal'
-import { GalleryTeaser, StreamGallery, type Origin } from '../components/StreamGallery'
+import { GalleryTeaser, type Origin } from '../components/GalleryTeaser'
 import { Txt } from '../components/Txt'
 import { stream, type StreamCategory, type StreamEntry } from '../data'
 import { lux } from '../lib/motion'
+import { useOpened } from '../lib/useOpened'
 
 const TABS: { id: 'all' | StreamCategory; label: string }[] = [
   { id: 'all', label: 'All plates' },
@@ -16,6 +17,9 @@ const TABS: { id: 'all' | StreamCategory; label: string }[] = [
   { id: 'Photography', label: 'Photography' },
   { id: 'RF & Lab', label: 'RF & Lab' },
 ]
+// The full wall loads the first time it is opened (and at idle, with the other overlays: App.tsx).
+const StreamGallery = lazy(() => import('../components/StreamGallery').then((m) => ({ default: m.StreamGallery })))
+
 /** Plates shown on the page before the full gallery takes over. */
 const PREVIEW = 6
 const RATIO: Record<StreamEntry['aspect'], number> = { '4:5': 0.8, '3:4': 0.75, '4:3': 4 / 3, '16:9': 16 / 9 }
@@ -77,6 +81,7 @@ export function Stream({ unlocked, anchor }: { unlocked: boolean; anchor?: strin
   const [tab, setTab] = useState<(typeof TABS)[number]['id']>('all')
   const [open, setOpen] = useState<StreamEntry | null>(null)
   const [gallery, setGallery] = useState(false)
+  const galleryOpened = useOpened(gallery)
   const [origin, setOrigin] = useState<Origin>({ x: 0, y: 0 })
   const entries = useMemo(
     () =>
@@ -150,7 +155,11 @@ export function Stream({ unlocked, anchor }: { unlocked: boolean; anchor?: strin
         )}
         {entries.length > PREVIEW && <GalleryTeaser entries={entries.slice(PREVIEW)} total={entries.length} onOpen={(o) => (setOrigin(o), setGallery(true))} />}
       </div>
-      <StreamGallery open={gallery} origin={origin} entries={visible} plateNo={plateNo} onClose={() => setGallery(false)} onPick={setOpen} lightboxOpen={!!open} />
+      {galleryOpened && (
+        <Suspense fallback={null}>
+          <StreamGallery open={gallery} origin={origin} entries={visible} plateNo={plateNo} onClose={() => setGallery(false)} onPick={setOpen} lightboxOpen={!!open} />
+        </Suspense>
+      )}
       <Lightbox entry={open} onClose={() => setOpen(null)} />
     </section>
   )

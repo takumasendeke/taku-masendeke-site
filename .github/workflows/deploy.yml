@@ -23,15 +23,19 @@ jobs:
         with:
           node-version: 22
           cache: npm
+      - id: pages
+        uses: actions/configure-pages@v5
       - run: npm ci
       - name: Build
-        # For a user site (<user>.github.io repo) set BASE_PATH to "/".
         run: npm run build
         env:
-          BASE_PATH: /${{ github.event.repository.name }}/
+          # The public address: the SITE_URL repository variable if set, else the address Pages
+          # reports (the custom domain once one is set). The base path follows from it.
+          SITE_URL: ${{ vars.SITE_URL || format('{0}/', steps.pages.outputs.base_url) }}
+          # Optional: the content of Search Console's HTML-tag verification, as a repository variable.
+          GOOGLE_SITE_VERIFICATION: ${{ vars.GOOGLE_SITE_VERIFICATION }}
       # SPA fallback so deep links never 404.
       - run: cp dist/index.html dist/404.html
-      - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

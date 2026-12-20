@@ -1,0 +1,144 @@
+import { readFileSync } from 'node:fs'
+import type { Plugin } from 'vite'
+
+/**
+ * Search and link-preview metadata, written into index.html at build time from the site's own
+ * data (src/data/profile.json and projects.json), so every fact lives in one place:
+ *
+ *  - title, description, canonical, Open Graph and Twitter card tags, with absolute URLs
+ *  - JSON-LD: WebSite, ProfilePage and Person (alternate names, links, school, skills)
+ *  - a plain copy of the essentials inside #root, for crawlers and readers without JavaScript;
+ *    React replaces it on its first render, and it only fades in if that render is slow
+ *  - robots.txt and sitemap.xml
+ *
+ * `site` is the public address with a trailing slash (SITE_URL in the deploy workflow).
+ */
+
+interface Profile {
+  name: string
+  title: string
+  location: string
+  bio: string
+  cvUrl?: string
+  contact: { linkedin?: string; github?: string }
+  seo: {
+    description: string
+    alternateNames: string[]
+    knowsAbout: string[]
+    affiliation: { name: string; url?: string }
+    alumniOf: { name: string; locality: string; country: string }[]
+  }
+}
+interface Projects { projects: { title: string; summary: string }[] }
+
+const read = <T,>(path: string): T => JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8')) as T
+
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+const real = (s?: string) => !!s && !s.includes('TODO')
+
+export function seo(site: string, base: string, verification?: string): Plugin {
+  const profile = read<Profile>('./src/data/profile.json')
+  const { projects } = read<Projects>('./src/data/projects.json')
+  const { seo: s } = profile
+  const city = profile.location.split(',')[0].trim()
+  const title = `${profile.name} — ${profile.title}, ${city}`
+  const image = `${site}og.jpg`
+  const imageAlt = `Portrait of ${profile.name} behind fluted frosted glass, his name set across it`
+  const sameAs = [profile.contact.linkedin, profile.contact.github].filter(real) as string[]
+  const today = new Date().toISOString().slice(0, 10)
+
+  const person = {
+    '@type': 'Person',
+    '@id': `${site}#person`,
+    name: profile.name,
+    alternateName: s.alternateNames,
+    givenName: profile.name.split(' ')[0],
+    additionalName: profile.name.split(' ').slice(1, -1).join(' ') || undefined,
+    familyName: profile.name.split(' ').at(-1),
+    jobTitle: profile.title,
+    description: s.description,
+    url: site,
+    image: `${site}media/portrait.jpg`,
+    address: { '@type': 'PostalAddress', addressLocality: city, addressCountry: 'ZA' },
+    affiliation: { '@type': 'CollegeOrUniversity', ...s.affiliation },
+    alumniOf: s.alumniOf.map((a) => ({
+      '@type': 'EducationalOrganization',
+      name: a.name,
+      address: { '@type': 'PostalAddress', addressLocality: a.locality, addressCountry: a.country },
+    })),
+    knowsAbout: s.knowsAbout,
+    sameAs,
+  }
+  const graph = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      { '@type': 'WebSite', '@id': `${site}#website`, url: site, name: profile.name, alternateName: s.alternateNames, inLanguage: 'en', publisher: { '@id': `${site}#person` } },
+      { '@type': 'ProfilePage', '@id': `${site}#profile`, url: site, name: title, isPartOf: { '@id': `${site}#website` }, mainEntity: { '@id': `${site}#person` }, dateModified: today },
+      person,
+    ],
+  }
+  // `<` is escaped so no string in the data can close the script element.
+  const jsonLd = JSON.stringify(graph).replace(/</g, '\\u003c')
+
+  const meta = [
+    `<title>${esc(title)}</title>`,
+    `<meta name="description" content="${esc(s.description)}" />`,
+    `<meta name="author" content="${esc(profile.name)}" />`,
+    `<meta name="robots" content="index, follow, max-image-preview:large" />`,
+    verification ? `<meta name="google-site-verification" content="${esc(verification)}" />` : '',
+    `<link rel="canonical" href="${site}" />`,
+    `<meta property="og:type" content="website" />`,
+    `<meta property="og:site_name" content="${esc(profile.name)}" />`,
+    `<meta property="og:locale" content="en_ZA" />`,
+    `<meta property="og:url" content="${site}" />`,
+    `<meta property="og:title" content="${esc(`${profile.name} — ${profile.title}`)}" />`,
+    `<meta property="og:description" content="${esc(s.description)}" />`,
+    `<meta property="og:image" content="${image}" />`,
+    `<meta property="og:image:type" content="image/jpeg" />`,
+    `<meta property="og:image:width" content="1200" />`,
+    `<meta property="og:image:height" content="630" />`,
+    `<meta property="og:image:alt" content="${esc(imageAlt)}" />`,
+    `<meta name="twitter:card" content="summary_large_image" />`,
+    `<meta name="twitter:title" content="${esc(`${profile.name} — ${profile.title}`)}" />`,
+    `<meta name="twitter:description" content="${esc(s.description)}" />`,
+    `<meta name="twitter:image" content="${image}" />`,
+    `<meta name="twitter:image:alt" content="${esc(imageAlt)}" />`,
+    `<script type="application/ld+json">${jsonLd}</script>`,
+  ]
+    .filter(Boolean)
+    .join('\n    ')
+
+  const links = [
+    real(profile.cvUrl) && `<li><a href="${base}${profile.cvUrl}">Curriculum vitae (PDF)</a></li>`,
+    real(profile.contact.linkedin) && `<li><a href="${profile.contact.linkedin}">LinkedIn</a></li>`,
+    real(profile.contact.github) && `<li><a href="${profile.contact.github}">GitHub</a></li>`,
+  ].filter(Boolean)
+  const shell = `<main id="shell">
+        <p class="eyebrow">${esc(`${profile.title} — ${city}`)}</p>
+        <h1>${esc(profile.name)}</h1>
+        <p>${esc(profile.bio)}</p>
+        <h2>Projects</h2>
+        <ul>${projects
+          .filter((p) => real(p.title) && real(p.summary))
+          .map((p) => `\n          <li><strong>${esc(p.title)}</strong> — ${esc(p.summary)}</li>`)
+          .join('')}
+        </ul>
+        <ul class="links">${links.map((l) => `\n          ${l}`).join('')}
+        </ul>
+      </main>`
+
+  return {
+    name: 'site-seo',
+    transformIndexHtml(html) {
+      return html.replace('<!--seo-->', meta).replace('<!--shell-->', shell)
+    },
+    generateBundle() {
+      this.emitFile({ type: 'asset', fileName: 'robots.txt', source: `User-agent: *\nAllow: /\n\nSitemap: ${site}sitemap.xml\n` })
+      this.emitFile({
+        type: 'asset',
+        fileName: 'sitemap.xml',
+        source: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url>\n    <loc>${site}</loc>\n    <lastmod>${today}</lastmod>\n  </url>\n</urlset>\n`,
+      })
+    },
+  }
+}

@@ -31,9 +31,145 @@
   "contact": {
     "email": "takumasendeke@gmail.com",
     "linkedin": "https://www.linkedin.com/in/takumasendeke/",
-    "github": ""
+    "github": "https://github.com/takumasendeke"
   },
-  "cvUrl": "",
+  "cvUrl": "cv/Takudzwa-Masendeke-CV.pdf",
+  "seo": {
+    "description": "Takudzwa (Taku) Masendeke: RF engineer and Electrical & Computer Engineering student at the University of Cape Town, working on antennas and RF design tools.",
+    "alternateNames": [
+      "Takudzwa Masendeke",
+      "Taku Masendeke"
+    ],
+    "knowsAbout": [
+      "Radio-frequency engineering",
+      "Antenna design",
+      "Impedance matching",
+      "Transmission lines",
+      "Radio propagation",
+      "Altair Feko",
+      "MATLAB",
+      "Python"
+    ],
+    "affiliation": {
+      "name": "University of Cape Town",
+      "url": "https://www.uct.ac.za/"
+    },
+    "alumniOf": [
+      {
+        "name": "St George's College",
+        "locality": "Harare",
+        "country": "ZW"
+      }
+    ]
+  },
+  "experience": [
+    {
+      "period": "Dec 2025 – Jan 2026",
+      "role": "Vacation Work Student",
+      "org": "UCT Radar Remote Sensing Group",
+      "place": "Cape Town",
+      "points": [
+        "Designed and prototyped a contactless hand-washing monitor using ultrasonic sensors and shift registers",
+        "Wrote the real-time C/C++ control logic"
+      ]
+    },
+    {
+      "period": "Nov 2024 – Feb 2025",
+      "role": "IT Systems Intern",
+      "org": "Kenac Computer Systems",
+      "place": "Harare",
+      "points": [
+        "Diagnosed and repaired hardware and software faults on over 50 laptops and desktops",
+        "Assisted with server maintenance and system administration"
+      ]
+    }
+  ],
+  "certifications": [
+    {
+      "name": "ICDL Profile",
+      "issuer": "ICDL · St George's College test centre",
+      "year": "2018–2019",
+      "detail": "Six modules passed",
+      "modules": [
+        {
+          "label": "Computer Essentials",
+          "value": "92%"
+        },
+        {
+          "label": "Online Essentials",
+          "value": "92%"
+        },
+        {
+          "label": "Word Processing",
+          "value": "78%"
+        },
+        {
+          "label": "Spreadsheets",
+          "value": "75%"
+        },
+        {
+          "label": "Presentation",
+          "value": "81%"
+        },
+        {
+          "label": "Using Databases",
+          "value": "84%"
+        }
+      ]
+    },
+    {
+      "name": "MATLAB Certified",
+      "issuer": "",
+      "year": "",
+      "detail": "TODO: POPULATE_USER_DATA — issuer, course or exam, and year"
+    },
+    {
+      "name": "Cambridge International A Levels",
+      "issuer": "Cambridge International · St George's College",
+      "year": "2023",
+      "detail": "Design and Technology, Mathematics, Physics and Chemistry"
+    },
+    {
+      "name": "Cambridge IGCSE",
+      "issuer": "Cambridge International · St George's College",
+      "year": "2021",
+      "detail": "International Certificate of Education with Distinction"
+    }
+  ],
+  "awards": [
+    {
+      "year": "2024–2026",
+      "name": "Dean's Merit List",
+      "detail": "University of Cape Town — for academic performance in 2024, 2025 and 2026"
+    },
+    {
+      "year": "2025",
+      "name": "UCT Plus Gold Award",
+      "detail": "Recognised for 60 hours of role-modelling leadership"
+    },
+    {
+      "year": "2024",
+      "name": "Highest Design & Technology mark in Zimbabwe",
+      "detail": "Top national mark in A Level Design & Technology"
+    },
+    {
+      "year": "2023",
+      "name": "Old Mutual Mathematics Olympiad",
+      "detail": "Finalist in the national competition"
+    },
+    {
+      "year": "",
+      "name": "Best Design and Technology Student"
+    },
+    {
+      "year": "",
+      "name": "Tennis Colours · Studies Colours"
+    },
+    {
+      "year": "",
+      "name": "Student Mentor"
+    }
+  ],
   "infobox": [
     {
       "label": "Full name",
@@ -80,23 +216,54 @@
     {
       "id": "rf",
       "title": "RF Engineering",
-      "summary": "Antennas, propagation and the RF front end.",
+      "summary": "Antennas, matching, transmission lines and propagation.",
       "items": [
         {
-          "name": "Directional antennas",
-          "detail": "Yagi-Uda, patch and array design; gain and beamwidth trade-offs"
+          "name": "Antenna design & simulation",
+          "detail": "Yagi–Uda design in Altair Feko (method of moments): match, gain and the effect of the real boom"
         },
         {
-          "name": "Link budgets",
-          "detail": "Path loss, fade margin, EIRP and receiver sensitivity"
+          "name": "Impedance matching",
+          "detail": "Quarter-wave, lumped-element and single-stub networks; microstrip sizing; E12/E24 parts"
+        },
+        {
+          "name": "Transmission lines",
+          "detail": "Line parameters, Z0, reflection coefficient and VSWR for coax, two-wire, parallel-plate and microstrip"
+        },
+        {
+          "name": "Radio propagation",
+          "detail": "Two-ray model with Fresnel reflection over lossy, sloping ground; coverage maps"
         },
         {
           "name": "Measurement",
           "detail": "VNA, spectrum analyser, S-parameters — TODO: POPULATE_USER_DATA (instruments used)"
+        }
+      ]
+    },
+    {
+      "id": "tools",
+      "title": "Tools",
+      "summary": "What the RF work is built and simulated in.",
+      "items": [
+        {
+          "name": "Altair Feko",
+          "detail": "Antenna simulation and impedance matching"
         },
         {
-          "name": "Simulation",
-          "detail": "Altair Feko: method-of-moments EM simulation of antennas"
+          "name": "MATLAB / Simulink",
+          "detail": "RF design tools and signal processing"
+        },
+        {
+          "name": "Python",
+          "detail": "NumPy and Matplotlib"
+        },
+        {
+          "name": "KiCad",
+          "detail": "Schematic capture and PCB design"
+        },
+        {
+          "name": "Git & Linux",
+          "detail": "Version control and the command line"
         }
       ]
     }

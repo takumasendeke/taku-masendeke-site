@@ -42,6 +42,18 @@ export interface Profile {
   currentFocus: string[]
   contact: { email: string; linkedin: string; github: string }
   cvUrl: string
+  /** Search and link-preview metadata; read at build time by vite.seo.ts, not by the app. */
+  seo: {
+    description: string
+    alternateNames: string[]
+    knowsAbout: string[]
+    affiliation: { name: string; url?: string }
+    alumniOf: { name: string; locality: string; country: string }[]
+  }
+  /** Roles, newest first (Career → Record). */
+  experience?: { period: string; role: string; org: string; place: string; points: string[] }[]
+  certifications?: { name: string; issuer: string; year: string; detail?: string; modules?: InfoboxRow[] }[]
+  awards?: { year: string; name: string; detail?: string }[]
   infobox: InfoboxRow[]
   skills: SkillGroup[]
   training: {
@@ -92,6 +104,14 @@ export interface Wiki {
 // ---------- projects.json ----------
 export type ProjectCategory = 'RF'
 
+/** One step of a project's "How it works" walkthrough. */
+export interface HowStep {
+  title: string
+  body: string
+  /** The relation behind the step, set on its own line. */
+  math?: string
+}
+
 export interface Project {
   id: string
   title: string
@@ -99,6 +119,16 @@ export interface Project {
   year: string
   summary: string
   description: string
+  /** What it is built in (tool or language), shown as chips on the tile and in the dossier. */
+  stack: string[]
+  /** The tile's generated cover until a screenshot is chosen as `cover`. */
+  art: 'yagi' | 'match' | 'line' | 'tworay'
+  /** Optional cover image under public/ (e.g. the app's home page). */
+  cover?: string
+  /** Screenshots under public/, the app's home page first. Empty → "Screenshots to follow". */
+  shots?: { src: string; caption: string }[]
+  /** How it works, in order. */
+  how: HowStep[]
   specs: InfoboxRow[]
   /** Ordered stages rendered as a block diagram. */
   blocks: string[]

@@ -1,71 +1,199 @@
 {
-  "_todo": "RF project entries are templates — replace titles, specs and links with your real work. Every project 'github' field is empty — add repository URLs.",
+  "_todo": "The four RF projects, from the owner's CV (Dec 2026). 'How it works' explains the method each tool's listed features rest on; add app screenshots (shots/cover), the Yagi's front-to-back ratio and pattern plots, and repository links when available.",
   "projects": [
     {
       "id": "yagi-array",
-      "title": "451 MHz Yagi–Uda Antenna",
+      "title": "371 MHz Yagi–Uda Antenna",
       "category": "RF",
-      "year": "TODO: POPULATE_USER_DATA",
-      "summary": "A directional UHF antenna for 451 MHz, designed and simulated in Altair Feko.",
-      "description": "A Yagi–Uda antenna designed for 451 MHz (UHF) and simulated in Altair Feko. TODO: POPULATE_USER_DATA — design goals, element count and spacing, simulated gain and front-to-back ratio, and whether it was built and measured.",
-      "specs": [
+      "year": "2026",
+      "summary": "A directional UHF antenna designed and simulated in Altair Feko, then retuned so it stays on frequency once its hardboard boom is part of the model.",
+      "description": "Modelled first as ideal wires, then with the hardboard boom included. The driven element was retuned to correct for the boom, giving a simulated S11 minimum of about −22 dB within 2 MHz of the target and a simulated peak gain of about 8 dBi with the boom in place. TODO: POPULATE_USER_DATA — element count and spacing, front-to-back ratio and the pattern plots from the Feko report.",
+      "stack": ["Altair Feko"],
+      "art": "yagi",
+      "shots": [],
+      "how": [
         {
-          "label": "Band",
-          "value": "451 MHz (UHF)"
+          "title": "One driven element, the rest parasitic",
+          "body": "Only one element is fed. A slightly longer reflector behind it and shorter directors in front pick up its field and re-radiate it with a phase that makes the waves add toward the directors and cancel behind: a directional end-fire beam from a light, simple structure.",
+          "math": "λ = c / f ≈ 0.81 m at 371 MHz: a half-wave element is about 40 cm long"
         },
         {
-          "label": "Gain",
-          "value": "TODO: POPULATE_USER_DATA"
+          "title": "Ideal wires first",
+          "body": "The antenna was first modelled as ideal wires. Feko solves for the current on every element with the method of moments; the currents give the input impedance, and from it the match (S11), as well as the radiation pattern.",
+          "math": "S11 = Γ = (Z_in − Z0) / (Z_in + Z0)"
         },
         {
-          "label": "F/B ratio",
-          "value": "TODO: POPULATE_USER_DATA"
+          "title": "Then the real boom",
+          "body": "The physical antenna is carried on a hardboard boom, which the ideal-wire model leaves out. It was added to the model so that its effect on the elements shows up in the simulated match."
         },
         {
-          "label": "Tools",
-          "value": "Altair Feko"
+          "title": "Retune the driven element",
+          "body": "The driven element was retuned to correct for the boom, bringing the simulated S11 minimum to about −22 dB within 2 MHz of the 371 MHz target.",
+          "math": "−22 dB → |Γ| ≈ 0.08, so under 1% of the power is reflected (VSWR ≈ 1.17)"
+        },
+        {
+          "title": "Gain with the boom in place",
+          "body": "With the boom included, the simulated peak gain is about 8 dBi: in the main beam the antenna delivers roughly six times the power density of an isotropic radiator fed the same power.",
+          "math": "8 dBi = 10^0.8 ≈ 6.3 × isotropic"
         }
       ],
-      "blocks": [
-        "Requirements",
-        "Element design",
-        "Feko simulation",
-        "Pattern & gain"
+      "specs": [
+        { "label": "Band", "value": "371 MHz (UHF)" },
+        { "label": "S11 minimum", "value": "≈ −22 dB, within 2 MHz of target (simulated, boom included)" },
+        { "label": "Peak gain", "value": "≈ 8 dBi (simulated, boom included)" },
+        { "label": "F/B ratio", "value": "TODO: POPULATE_USER_DATA" },
+        { "label": "Tools", "value": "Altair Feko (method of moments)" }
       ],
-      "tags": [
-        "Antenna",
-        "UHF",
-        "Feko"
-      ],
+      "blocks": ["Ideal-wire model", "Add hardboard boom", "Retune driven element", "S11 & gain"],
+      "tags": ["Antenna", "UHF", "Feko", "Method of moments"],
       "github": ""
     },
     {
-      "id": "link-budget",
-      "title": "Point-to-Point Link Budget Tool",
+      "id": "circuit-match-designer",
+      "title": "Circuit Match Designer",
       "category": "RF",
-      "year": "TODO: POPULATE_USER_DATA",
-      "summary": "Link budget and fade-margin calculator for directional links.",
-      "description": "TODO: POPULATE_USER_DATA — what the tool computes (FSPL, Fresnel clearance, fade margin), inputs and outputs.",
-      "specs": [
+      "year": "2026",
+      "summary": "A MATLAB tool that designs quarter-wave, lumped-element and single-stub matching networks, then turns them into microstrip dimensions and real E12/E24 parts.",
+      "description": "Designs quarter-wave, lumped-element and single-stub matching networks; plots input impedance against frequency, sizes the microstrip and picks E12/E24 parts. TODO: POPULATE_USER_DATA — screenshots of the app and a worked example.",
+      "stack": ["MATLAB"],
+      "art": "match",
+      "shots": [],
+      "how": [
         {
-          "label": "Language",
-          "value": "TODO: POPULATE_USER_DATA"
+          "title": "Why match at all",
+          "body": "A load that differs from the line's characteristic impedance reflects part of the incident power back toward the source. A matching network sits between them and transforms the load so the line sees exactly Z0 at the design frequency.",
+          "math": "Γ = (Z_L − Z0) / (Z_L + Z0)   →   0 when matched"
         },
         {
-          "label": "Models",
-          "value": "FSPL · Fresnel zone · fade margin"
+          "title": "Quarter-wave transformer",
+          "body": "A section of line a quarter-wavelength long inverts the impedance it is terminated in. Choosing its impedance as the geometric mean of Z0 and a resistive load presents exactly Z0 at the input.",
+          "math": "Z_in = Z1² / R_L   →   Z1 = √(Z0 · R_L)"
+        },
+        {
+          "title": "Lumped elements",
+          "body": "Reactances in series and in shunt move the load across the Smith chart onto the match point. Each reactance is then converted to an inductance or a capacitance at the design frequency.",
+          "math": "L = X / ω,   C = 1 / (ω |X|)"
+        },
+        {
+          "title": "Single stub",
+          "body": "Moving along the line away from the load, the admittance's real part reaches Y0 at some distance d. A stub placed there, cut to the right length, adds the opposite susceptance and cancels what is left.",
+          "math": "Y(d) = Y0 + jB   →   stub supplies −jB"
+        },
+        {
+          "title": "Across the band",
+          "body": "Every design is exact only at its centre frequency. Plotting the input impedance against frequency shows how each network behaves on either side of it."
+        },
+        {
+          "title": "From theory to parts",
+          "body": "Line sections become microstrip: a track width for the required impedance and a length for the required electrical length on the substrate. Ideal inductor and capacitor values are rounded to the E12/E24 preferred values you can actually buy.",
+          "math": "λ_g = c / (f √ε_eff)"
         }
       ],
-      "blocks": [
-        "Tx power + gain",
-        "Path loss model",
-        "Rx sensitivity",
-        "Margin report"
+      "specs": [
+        { "label": "Networks", "value": "Quarter-wave · lumped-element · single-stub" },
+        { "label": "Plots", "value": "Input impedance against frequency" },
+        { "label": "Outputs", "value": "Microstrip dimensions · E12/E24 parts" },
+        { "label": "Language", "value": "MATLAB" }
       ],
-      "tags": [
-        "Link budget",
-        "Propagation"
+      "blocks": ["Load & Z0", "Choose network", "Solve elements", "Z_in vs frequency", "Microstrip & E12/E24"],
+      "tags": ["Impedance matching", "Smith chart", "Microstrip", "MATLAB"],
+      "github": ""
+    },
+    {
+      "id": "transmission-line-calculator",
+      "title": "Transmission Line Calculator",
+      "category": "RF",
+      "year": "2026",
+      "summary": "A MATLAB calculator for coaxial, two-wire, parallel-plate and microstrip lines: line parameters, impedance, reflection coefficient and VSWR.",
+      "description": "Computes line parameters, impedance, reflection coefficient and VSWR for coaxial, two-wire, parallel-plate and microstrip lines. TODO: POPULATE_USER_DATA — screenshots of the app and a worked example.",
+      "stack": ["MATLAB"],
+      "art": "line",
+      "shots": [],
+      "how": [
+        {
+          "title": "Geometry to line parameters",
+          "body": "Every line is described by four quantities per metre: series resistance and inductance, shunt conductance and capacitance. Each line type has closed-form expressions for them in terms of its dimensions and materials.",
+          "math": "coax:  L′ = (μ / 2π) ln(b/a),   C′ = 2πε / ln(b/a)"
+        },
+        {
+          "title": "Characteristic impedance and propagation",
+          "body": "From the four line parameters follow the characteristic impedance and the propagation constant: how fast the wave is attenuated (α) and how its phase advances (β) along the line.",
+          "math": "Z0 = √((R′ + jωL′) / (G′ + jωC′)),   γ = α + jβ = √((R′ + jωL′)(G′ + jωC′))"
+        },
+        {
+          "title": "Looking into the line",
+          "body": "A load seen through a length of line is transformed: the impedance at the input depends on the load, the line's Z0 and its electrical length.",
+          "math": "Z_in = Z0 (Z_L + Z0 tanh γℓ) / (Z0 + Z_L tanh γℓ)"
+        },
+        {
+          "title": "Reflection and VSWR",
+          "body": "The mismatch between load and line sets the reflection coefficient; the reflected wave beats against the incident one, and the ratio of the standing wave's peaks to its troughs is the VSWR.",
+          "math": "Γ = (Z_L − Z0) / (Z_L + Z0),   VSWR = (1 + |Γ|) / (1 − |Γ|)"
+        },
+        {
+          "title": "Microstrip is different",
+          "body": "On microstrip the field runs partly through the substrate and partly through the air above it, so the line behaves as if it sat in an effective permittivity between that of air and that of the board.",
+          "math": "1 < ε_eff < ε_r"
+        }
       ],
+      "specs": [
+        { "label": "Line types", "value": "Coaxial · two-wire · parallel-plate · microstrip" },
+        { "label": "Computes", "value": "Line parameters · impedance · reflection coefficient · VSWR" },
+        { "label": "Language", "value": "MATLAB" }
+      ],
+      "blocks": ["Geometry & materials", "R′ L′ G′ C′", "Z0 & γ", "Z_in · Γ · VSWR"],
+      "tags": ["Transmission lines", "VSWR", "Microstrip", "MATLAB"],
+      "github": ""
+    },
+    {
+      "id": "two-ray-coverage",
+      "title": "Two-Ray Radio Coverage Simulator",
+      "category": "RF",
+      "year": "2026",
+      "summary": "A Python model of radio coverage that adds the direct ray to the one reflected off lossy, sloping ground, for both polarisations, and draws the result as a heatmap.",
+      "description": "Combines direct and ground-reflected paths using Fresnel coefficients, models both polarisations over lossy, sloping ground and draws a coverage heatmap. TODO: POPULATE_USER_DATA — screenshots of the heatmap and the inputs used.",
+      "stack": ["Python"],
+      "art": "tworay",
+      "shots": [],
+      "how": [
+        {
+          "title": "Two paths to every point",
+          "body": "At each receiver position the signal arrives twice: straight from the transmitter, and after bouncing off the ground. The reflected path can be traced with an image of the transmitter mirrored in the ground surface.",
+          "math": "r₁ = direct path,   r₂ = ground-reflected path"
+        },
+        {
+          "title": "How much reflects",
+          "body": "The ground is a lossy dielectric. Its complex permittivity sets the Fresnel reflection coefficient, which changes with the grazing angle ψ and differs between horizontal and vertical polarisation.",
+          "math": "ε_c = ε_r − jσ/(ωε₀),   Γ_h = (sin ψ − √(ε_c − cos²ψ)) / (sin ψ + √(ε_c − cos²ψ))"
+        },
+        {
+          "title": "Vertical polarisation",
+          "body": "For vertical polarisation the permittivity also weights the sine term, so the reflection passes through a minimum near the (pseudo-)Brewster angle, where horizontally polarised waves still reflect strongly.",
+          "math": "Γ_v = (ε_c sin ψ − √(ε_c − cos²ψ)) / (ε_c sin ψ + √(ε_c − cos²ψ))"
+        },
+        {
+          "title": "Sloping ground",
+          "body": "On a slope the grazing angle is measured from the local ground surface rather than the horizontal, which moves the reflection point and changes how strong the reflected ray is."
+        },
+        {
+          "title": "Adding the rays",
+          "body": "The two contributions add as phasors. Their path difference sets the relative phase, so they reinforce or cancel and the received level ripples with distance.",
+          "math": "E = E₀ [ e^(−jkr₁) / r₁ + Γ e^(−jkr₂) / r₂ ]"
+        },
+        {
+          "title": "Coverage map",
+          "body": "Repeating the calculation over a grid of receiver positions gives the received level everywhere, drawn as a coverage heatmap."
+        }
+      ],
+      "specs": [
+        { "label": "Model", "value": "Direct + ground-reflected ray (Fresnel coefficients)" },
+        { "label": "Ground", "value": "Lossy, sloping" },
+        { "label": "Polarisation", "value": "Horizontal and vertical" },
+        { "label": "Output", "value": "Coverage heatmap" },
+        { "label": "Language", "value": "Python" }
+      ],
+      "blocks": ["Tx, Rx & terrain", "Direct ray", "Reflected ray (Fresnel Γ)", "Phasor sum", "Coverage heatmap"],
+      "tags": ["Propagation", "Two-ray model", "Fresnel", "Python"],
       "github": ""
     }
   ]

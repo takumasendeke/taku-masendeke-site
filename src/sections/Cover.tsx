@@ -198,9 +198,10 @@ export function Cover() {
   return (
     <section id="cover" ref={stage} className="relative" style={{ height: `calc(100svh + ${reduce ? RUN_REDUCED : RUN}svh)` }}>
       <div className="sticky top-0 isolate h-[100svh] overflow-hidden bg-canvas text-fg">
-        {/* Name, set across the portrait */}
-        <div ref={nameLayer} className="pointer-events-none absolute inset-0 z-30 will-change-transform">
-          <h1 className="absolute inset-0 mx-auto max-w-[1600px] px-5 text-[#f4f4f2] mix-blend-difference md:px-10">
+        {/* Name, set across the portrait. The blend sits on the layer: the layer's z-index makes it a
+            stacking context, so a blend on the h1 inside would only see the empty layer. */}
+        <div ref={nameLayer} className="pointer-events-none absolute inset-0 z-30 mix-blend-difference will-change-transform">
+          <h1 className="absolute inset-0 mx-auto max-w-[1600px] px-5 text-[#f4f4f2] md:px-10">
             <span className="sr-only">{profile.name}</span>
             <span aria-hidden className="editorial absolute left-5 top-[19%] text-[clamp(3.4rem,12.5vw,13rem)] leading-[0.85] md:left-10 md:top-[16%]">
               <Line delay={0.55}>Takudzwa</Line>

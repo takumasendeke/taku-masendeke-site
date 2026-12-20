@@ -90,7 +90,7 @@
       "logo": "media/logos/uct.png",
       "lede": "Electrical and Computer Engineering at the University of Cape Town, specialising toward RF.",
       "body": [
-        "Studies Electrical & Computer Engineering at the [[uct|University of Cape Town]], where he has been on the Dean's Merit List. Coursework spans electromagnetics, signals and systems, analogue electronics and embedded systems; his RF work includes a [[yagi|Yagi–Uda antenna]] for 451 MHz, simulated in [[feko|Altair Feko]].",
+        "Studies Electrical & Computer Engineering at the [[uct|University of Cape Town]], where he has been on the Dean's Merit List. Coursework spans electromagnetics, signals and systems, analogue electronics and embedded systems; his RF work includes a [[yagi|Yagi–Uda antenna]] for 371 MHz, simulated in [[feko|Altair Feko]], and RF design tools in MATLAB and Python.",
         "In first year he played tennis for the university, but Cape Town's wind and rain cancelled many sessions, training ran late at night on courts far up the hill, and he lived a long way from campus.",
         "In second year a pickup game of table tennis at a friend's residence turned into a serious commitment: he joined the team, trained twice a week between lectures with one-on-one coaching, and played matches and tournaments. He also joined the UCT Table Tennis committee, serving as its Transformation Leader for 2025. At the end of third year he played at the [[ussa|University Sport South Africa]] national trials, going out in the round of 32.",
         "He has since stepped back from table tennis to focus on health and fitness — weightlifting and running, and building a strong cardiovascular base — which also fit a busier final year better than a sport that needs a table, a partner and a fixed time.",
@@ -103,7 +103,7 @@
         },
         {
           "label": "Honours",
-          "value": "Dean's Merit List · 2024, 2025"
+          "value": "Dean's Merit List · 2024, 2025, 2026"
         },
         {
           "label": "Final year",
