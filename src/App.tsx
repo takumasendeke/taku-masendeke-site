@@ -1,9 +1,10 @@
-import { AnimatePresence, motion } from 'motion/react'
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
 import { Cursor } from './components/Cursor'
 import { TopBar } from './components/TopBar'
 import { LenisProvider, scrollToId, useLenis } from './lib/lenis'
 import { lux } from './lib/motion'
+import { setTheme } from './lib/theme'
 import { type Mode, useHashRoute } from './lib/useHashRoute'
 import { useOpened } from './lib/useOpened'
 import { Archive } from './sections/Archive'
@@ -21,6 +22,7 @@ const chunks = {
   search: () => import('./components/SearchOverlay'),
   gallery: () => import('./components/StreamGallery'),
   worldview: () => import('./sections/Worldview'),
+  lidar: () => import('./worldview/lidar'), // Worldview's point cloud (three.js is shared with the cover)
 }
 const MenuDrawer = lazy(() => chunks.menu().then((m) => ({ default: m.MenuDrawer })))
 const SearchOverlay = lazy(() => chunks.search().then((m) => ({ default: m.SearchOverlay })))
@@ -49,7 +51,11 @@ function Site() {
   const [search, setSearch] = useState(false)
   const menuOpened = useOpened(menu)
   const searchOpened = useOpened(search)
+  const reduce = useReducedMotion()
   usePrefetch()
+
+  // Worldview is the dark side: the colours flip with the route (instantly under reduced motion).
+  useEffect(() => setTheme(mode === 'worldview', !reduce), [mode, reduce])
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -62,11 +68,14 @@ function Site() {
     return () => removeEventListener('keydown', onKey)
   }, [])
 
-  // Switching mode starts at the top of the new chapter.
-  useEffect(() => {
+  // A visit starts at the top, and so does each new chapter: the page that is leaving fades out
+  // where it is (jumping it to its top would wake its cover just to unmount it), and the
+  // scroll resets the moment the new one mounts.
+  const toTop = useCallback(() => {
     lenis?.scrollTo(0, { immediate: true, force: true })
     if (!lenis) window.scrollTo(0, 0)
-  }, [mode, lenis])
+  }, [lenis])
+  useEffect(toTop, [toTop])
 
   // Deep links scroll once the page (and any mode transition) has settled.
   // The target may not exist yet while the previous mode is still fading out, so wait for it.
@@ -97,7 +106,7 @@ function Site() {
       </a>
       <TopBar mode={mode} onMode={(m) => navigate(m)} onMenu={() => setMenu(true)} onSearch={() => setSearch(true)} />
 
-      <AnimatePresence mode="wait">
+      <AnimatePresence mode="wait" onExitComplete={toTop}>
         <motion.main key={mode} id="main" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={lux(0.7)}>
           {/* One boundary for the page and its footer, so the footer never shows alone while Worldview loads. */}
           <Suspense fallback={null}>

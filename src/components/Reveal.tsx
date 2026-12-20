@@ -19,6 +19,19 @@ export function MaskText({ children, as: Tag = 'span', className = '', delay = 0
   )
 }
 
+/** One line of display type rising out of its own clipped box as the page mounts (the landing names). */
+export function RiseLine({ children, delay, className = '' }: { children: ReactNode; delay: number; className?: string }) {
+  return (
+    <span className={`block overflow-hidden pb-[0.08em] ${className}`}>
+      {/* 125%, not 105%: with the 0.08em of padding under the line, the serifs of a tall k or d
+          would otherwise wait in plain sight at the mask's bottom edge before the rise. */}
+      <motion.span className="block" initial={{ y: '125%' }} animate={{ y: 0 }} transition={lux(1.6, delay)}>
+        {children}
+      </motion.span>
+    </span>
+  )
+}
+
 /** Clip-path wipe, bottom → top. For blocks larger than a line. */
 export function Wipe({ children, className = '', delay = 0 }: { children: ReactNode; className?: string; delay?: number }) {
   return (

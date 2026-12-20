@@ -14,18 +14,24 @@
   /* Numbers, indices and specs: Apple's system face (SF Pro) where available. */
   --font-mono: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', 'Helvetica Neue', system-ui, sans-serif;
 
-  /* Light studio canvas, near-black ink, one electric accent. */
-  --color-canvas: #ededea;
-  --color-surface: #e2e2de;
-  --color-surface-2: #d8d8d3;
-  --color-fg: #0e0f12;
-  --color-fg-soft: #2a2c31;
-  --color-muted: #5e6168;
-  --color-faint: #8d9096;
-  --color-accent: #2b3bff;
-  --color-line: rgba(14, 15, 18, 0.1);
-  --color-line-2: rgba(14, 15, 18, 0.18);
-  --color-night: #0b0c0f;
+  /* Light studio canvas, near-black ink, one electric accent (Engineer); Worldview turns the
+     same names to their night side. The values of both sides are in :root below, and these
+     names are what the utilities use. Never `@theme inline`: the flip relies on utilities
+     reading these variables. */
+  --color-canvas: var(--light-canvas);
+  --color-surface: var(--light-surface);
+  --color-surface-2: var(--light-surface-2);
+  --color-fg: var(--light-fg);
+  --color-fg-soft: var(--light-fg-soft);
+  --color-muted: var(--light-muted);
+  --color-faint: var(--light-faint);
+  --color-accent: var(--light-accent);
+  --color-line: var(--light-line);
+  --color-line-2: var(--light-line-2);
+  --color-night: var(--light-night);
+  /* Constants that never flip: the cursor disc stays a light disc with dark type, scrims stay dark. */
+  --color-paper: #ededea;
+  --color-ink: #0e0f12;
 
   --ease-lux: cubic-bezier(0.16, 1, 0.3, 1);
 
@@ -35,6 +41,80 @@
 }
 
 @layer base {
+  /* The two sides of the palette. Light is the page as written; dark is <html data-theme="dark">
+     (Worldview). During a flip (src/lib/theme.ts) <html data-flip> makes every token a mix of
+     its two ends by --theme-t, 0 light → 1 dark, so one number moves the whole page. */
+  :root {
+    --light-canvas: #ededea;
+    --light-surface: #e2e2de;
+    --light-surface-2: #d8d8d3;
+    --light-fg: #0e0f12;
+    --light-fg-soft: #2a2c31;
+    --light-muted: #5e6168;
+    --light-faint: #8d9096;
+    --light-accent: #2b3bff;
+    --light-line: rgba(14, 15, 18, 0.1);
+    --light-line-2: rgba(14, 15, 18, 0.18);
+    --light-night: #0b0c0f;
+
+    /* Obsidian ground, off-white type, the accent lifted so it still reads as electric blue. */
+    --dark-canvas: #0d0e11;
+    --dark-surface: #16171b;
+    --dark-surface-2: #1d1f24;
+    --dark-fg: #ecebe6;
+    --dark-fg-soft: #c9c8c2;
+    --dark-muted: #9a9da4;
+    --dark-faint: #6c6f76;
+    --dark-accent: #7381ff;
+    --dark-line: rgba(236, 235, 230, 0.1);
+    --dark-line-2: rgba(236, 235, 230, 0.18);
+    /* The closing panel is lifted off the obsidian ground rather than sunk into it. */
+    --dark-night: #18191e;
+  }
+  :root[data-theme='dark'] {
+    color-scheme: dark;
+    --color-canvas: var(--dark-canvas);
+    --color-surface: var(--dark-surface);
+    --color-surface-2: var(--dark-surface-2);
+    --color-fg: var(--dark-fg);
+    --color-fg-soft: var(--dark-fg-soft);
+    --color-muted: var(--dark-muted);
+    --color-faint: var(--dark-faint);
+    --color-accent: var(--dark-accent);
+    --color-line: var(--dark-line);
+    --color-line-2: var(--dark-line-2);
+    --color-night: var(--dark-night);
+  }
+  /* After [data-theme]: while both are set, the flip wins. */
+  :root[data-flip] {
+    --flip: calc(var(--theme-t, 0) * 100%);
+    --color-canvas: color-mix(in oklab, var(--light-canvas), var(--dark-canvas) var(--flip));
+    --color-surface: color-mix(in oklab, var(--light-surface), var(--dark-surface) var(--flip));
+    --color-surface-2: color-mix(in oklab, var(--light-surface-2), var(--dark-surface-2) var(--flip));
+    --color-fg: color-mix(in oklab, var(--light-fg), var(--dark-fg) var(--flip));
+    --color-fg-soft: color-mix(in oklab, var(--light-fg-soft), var(--dark-fg-soft) var(--flip));
+    --color-muted: color-mix(in oklab, var(--light-muted), var(--dark-muted) var(--flip));
+    --color-faint: color-mix(in oklab, var(--light-faint), var(--dark-faint) var(--flip));
+    --color-accent: color-mix(in oklab, var(--light-accent), var(--dark-accent) var(--flip));
+    --color-line: color-mix(in oklab, var(--light-line), var(--dark-line) var(--flip));
+    --color-line-2: color-mix(in oklab, var(--light-line-2), var(--dark-line-2) var(--flip));
+    --color-night: color-mix(in oklab, var(--light-night), var(--dark-night) var(--flip));
+  }
+  /* Colour transitions would chase the moving tokens and lag behind the page: during the flip
+     (and two frames after it lands, data-flipping) only motion keeps its transitions. */
+  :root[data-flipping] *,
+  :root[data-flipping] *::before,
+  :root[data-flipping] *::after {
+    transition-property: opacity, transform, translate, scale, rotate, clip-path, flex-grow, max-height, margin, background-size !important;
+  }
+  /* Photographs are never inverted: on the dark side they only come down a touch in exposure. */
+  :root[data-theme='dark'] img {
+    filter: brightness(0.93);
+  }
+  :root[data-flip] img {
+    filter: brightness(calc(1 - 0.07 * var(--theme-t, 0)));
+  }
+
   html {
     background: var(--color-canvas);
     color: var(--color-fg);

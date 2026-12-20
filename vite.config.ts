@@ -20,8 +20,9 @@ export default defineConfig({
   base,
   plugins: [react(), tailwindcss(), seo(site, base, process.env.GOOGLE_SITE_VERIFICATION)],
   build: {
-    // The only chunk over 500 kB is the cover's shard engine (three.js and GSAP, about 680 kB),
-    // which loads lazily at idle; everything else on the first load is in the main file (~490 kB).
+    // The only chunk over 500 kB is three.js (about 540 kB), shared by the cover's shard engine and
+    // the Worldview point cloud, both lazy and fetched at idle; everything else on the first load
+    // is in the main file (~490 kB).
     chunkSizeWarningLimit: 720,
   },
   resolve: {

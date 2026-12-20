@@ -38,7 +38,7 @@ export function Overlay({ open, onClose, label, variant = 'full', children, clas
       {open && (
         <div className="fixed inset-0 z-[80]" role="dialog" aria-modal="true" aria-label={label}>
           {variant !== 'full' && (
-            <motion.div className="absolute inset-0 bg-night/40" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={lux(0.6)} onClick={onClose} />
+            <motion.div className="absolute inset-0 bg-ink/40" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={lux(0.6)} onClick={onClose} />
           )}
           <motion.div
             ref={panel}

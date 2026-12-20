@@ -41,7 +41,7 @@ export function Cursor() {
             animate={{ scale: 1 }}
             exit={{ scale: 0 }}
             transition={{ type: 'spring', stiffness: 420, damping: 30 }}
-            className="-ml-11 -mt-11 flex h-22 w-22 items-center justify-center rounded-full bg-canvas text-[11px] font-medium tracking-[0.14em] text-fg uppercase shadow-[0_12px_40px_-8px_rgba(11,12,15,0.35)]"
+            className="-ml-11 -mt-11 flex h-22 w-22 items-center justify-center rounded-full bg-paper text-[11px] font-medium tracking-[0.14em] text-ink uppercase shadow-[0_12px_40px_-8px_rgba(11,12,15,0.35)]"
           >
             {label}
           </motion.div>

@@ -6,6 +6,7 @@ import { Txt } from '../components/Txt'
 import { philosophy, type Essay, segment } from '../data'
 import { roman } from '../lib/motion'
 import { renderWikiText } from '../lib/wikiText'
+import { WorldviewHero } from './WorldviewHero'
 
 const linkify = (p: string) => (p.includes('TODO') ? <Txt>{p}</Txt> : renderWikiText(p.replace(/\bDavid Benatar\b/, '[[benatar|David Benatar]]')))
 
@@ -68,7 +69,10 @@ export function Worldview() {
   const n = philosophy.essays.length + 1
   const headRef = useRef<HTMLDivElement>(null)
   return (
-    <div className="mx-auto max-w-[1600px] px-5 pt-40 pb-20 md:px-10">
+    <>
+      {/* The landing: the portrait as a point cloud, fixed behind the page while the header rises over it. */}
+      <WorldviewHero />
+      <div className="relative z-10 mx-auto max-w-[1600px] px-5 pt-24 pb-20 md:px-10 md:pt-32">
       <header className="pb-24 md:pb-36">
         <p className="label">
           <span className="text-accent">Worldview</span> — A deliberate chapter
@@ -128,6 +132,7 @@ export function Worldview() {
           ))}
         </ol>
       </section>
-    </div>
+      </div>
+    </>
   )
 }

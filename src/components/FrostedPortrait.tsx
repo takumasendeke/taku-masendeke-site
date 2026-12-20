@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { createGlassState, EYES, eyeLine, GLASS_GLSL, type GlassState } from '../cover/glass'
 import { reportBroken } from '../lib/media'
+import { releaseWhenDetached } from '../lib/webgl'
 import { Photo } from './Photo'
 
 /**
@@ -229,6 +230,7 @@ export function FrostedPortrait({ src, alt, state: shared, className = '' }: { s
       gl.deleteTexture(tex)
       gl.deleteBuffer(buf)
       gl.deleteProgram(prog)
+      releaseWhenDetached(cv, gl) // the context itself, once the cover has really gone
     }
   }, [src, shared])
 

@@ -1,10 +1,13 @@
 import { motion, useMotionValueEvent, useReducedMotion, useScroll } from 'motion/react'
-import { useCallback, useEffect, useLayoutEffect, useRef } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { FrostedPortrait } from '../components/FrostedPortrait'
+import { RiseLine } from '../components/Reveal'
 import { createGlassState } from '../cover/glass'
 import { profile } from '../data'
 import { useLenis } from '../lib/lenis'
+import { afterFlip, flipping } from '../lib/theme'
 import { lux } from '../lib/motion'
+import { webgl2 } from '../lib/webgl'
 import { Intro } from './Intro'
 
 type Engine = typeof import('../cover/engine')
@@ -20,22 +23,6 @@ const clamp01 = (x: number) => (x < 0 ? 0 : x > 1 ? 1 : x)
 const remap = (x: number, a: number, b: number) => clamp01((x - a) / (b - a))
 const smooth = (x: number) => x * x * (3 - 2 * x)
 const easeOut = (x: number) => 1 - (1 - x) ** 3
-
-const webgl2 = () => {
-  try {
-    return !!document.createElement('canvas').getContext('webgl2')
-  } catch {
-    return false
-  }
-}
-
-const Line = ({ children, delay, className = '' }: { children: React.ReactNode; delay: number; className?: string }) => (
-  <span className={`block overflow-hidden pb-[0.08em] ${className}`}>
-    <motion.span className="block" initial={{ y: '105%' }} animate={{ y: 0 }} transition={lux(1.6, delay)}>
-      {children}
-    </motion.span>
-  </span>
-)
 
 /**
  * The cover, and the way off it. A tall stage holds a sticky viewport with four layers:
@@ -67,6 +54,12 @@ export function Cover() {
   const glass = useRef(createGlassState())
   const shattering = useRef(false)
   const handover = useRef<((raw: number) => void) | null>(null)
+
+  // Coming back from Worldview, the page mounts while the colours are still turning light: the
+  // portrait waits for them to land, so it wipes in over the ground it was made for rather than
+  // rising as a pale panel over a passing grey.
+  const [wipe, setWipe] = useState(() => !flipping())
+  useEffect(() => (wipe ? undefined : afterFlip(() => setWipe(true))), [wipe])
 
   const { scrollYProgress } = useScroll({ target: stage, offset: ['start start', 'end end'] })
 
@@ -204,13 +197,13 @@ export function Cover() {
           <h1 className="absolute inset-0 mx-auto max-w-[1600px] px-5 text-[#f4f4f2] md:px-10">
             <span className="sr-only">{profile.name}</span>
             <span aria-hidden className="editorial absolute left-5 top-[19%] text-[clamp(3.4rem,12.5vw,13rem)] leading-[0.85] md:left-10 md:top-[16%]">
-              <Line delay={0.55}>Takudzwa</Line>
+              <RiseLine delay={0.55}>Takudzwa</RiseLine>
             </span>
             <span aria-hidden className="editorial absolute right-5 bottom-[17%] text-right text-[clamp(3.4rem,12.5vw,13rem)] leading-[0.85] md:right-10 md:bottom-[14%]">
-              <Line delay={0.75} className="text-[0.22em] italic tracking-[0.02em]">
+              <RiseLine delay={0.75} className="text-[0.22em] italic tracking-[0.02em]">
                 Antony
-              </Line>
-              <Line delay={0.7}>Masendeke</Line>
+              </RiseLine>
+              <RiseLine delay={0.7}>Masendeke</RiseLine>
             </span>
           </h1>
         </div>
@@ -242,8 +235,8 @@ export function Cover() {
 
         {/* The glass, as one pane (rest) and as shards (on the way through) */}
         <div ref={portraitLayer} className="absolute inset-0 z-10">
-          <motion.div initial={{ clipPath: 'inset(100% 0 0 0)' }} animate={{ clipPath: 'inset(0% 0 0 0)' }} transition={lux(1.8, 0.1)} className="absolute inset-0">
-            <FrostedPortrait src={portrait} alt={`Portrait of ${profile.name}`} state={glass} className="h-full w-full bg-[#e9e9e6]" />
+          <motion.div initial={{ clipPath: 'inset(100% 0 0 0)' }} animate={wipe ? { clipPath: 'inset(0% 0 0 0)' } : undefined} transition={lux(1.8, 0.1)} className="absolute inset-0">
+            <FrostedPortrait src={portrait} alt={`Portrait of ${profile.name}`} state={glass} className="h-full w-full bg-canvas" />
           </motion.div>
         </div>
         <canvas ref={shardCanvas} aria-hidden className="pointer-events-none absolute inset-0 z-20 block h-full w-full" style={{ visibility: 'hidden' }} />
