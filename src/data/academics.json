@@ -1,0 +1,135 @@
+{
+  "_todo": "Transcribed from the owner's own results documents (Cambridge certificates and statements, NBT confirmation, St George's and UCT transcripts). Never add candidate, certificate, ID or student numbers here.",
+  "intro": "Results as printed on the certificates and transcripts, from IGCSE to the latest year at UCT.",
+  "records": [
+    {
+      "id": "igcse",
+      "year": "2021",
+      "title": "Cambridge IGCSE",
+      "issuer": "Cambridge International · St George's College",
+      "headline": "A* A* A* A A B C D D",
+      "columns": { "subject": "Subject", "grade": "Grade" },
+      "rows": [
+        { "subject": "Chemistry", "grade": "A*" },
+        { "subject": "Design and Technology", "grade": "A*" },
+        { "subject": "Mathematics", "grade": "A*" },
+        { "subject": "First Language English", "grade": "A" },
+        { "subject": "Physics", "grade": "A" },
+        { "subject": "Accounting", "grade": "B" },
+        { "subject": "Art and Design", "grade": "C" },
+        { "subject": "French", "grade": "D" },
+        { "subject": "Literature in English", "grade": "D" }
+      ],
+      "honours": ["International Certificate of Education with Distinction"]
+    },
+    {
+      "id": "as-level",
+      "year": "2022",
+      "title": "Cambridge AS Level",
+      "issuer": "Cambridge International · St George's College",
+      "headline": "a b b b e",
+      "columns": { "subject": "Subject", "grade": "Grade", "mark": "Uniform mark" },
+      "rows": [
+        { "code": "9705", "subject": "Design and Technology", "grade": "a", "mark": "80%" },
+        { "code": "9709", "subject": "Mathematics", "grade": "b", "mark": "78%" },
+        { "code": "9702", "subject": "Physics", "grade": "b", "mark": "76%" },
+        { "code": "9701", "subject": "Chemistry", "grade": "b", "mark": "73%" },
+        { "code": "9093", "subject": "English Language", "grade": "e", "mark": "44%" }
+      ],
+      "note": "Five AS Levels; English Language was a school requirement."
+    },
+    {
+      "id": "a-level",
+      "year": "2023",
+      "title": "Cambridge A Level",
+      "issuer": "Cambridge International · St George's College",
+      "headline": "A B B C",
+      "columns": { "subject": "Subject", "grade": "Grade", "mark": "Uniform mark" },
+      "rows": [
+        { "code": "9705", "subject": "Design and Technology", "grade": "A", "mark": "88%" },
+        { "code": "9709", "subject": "Mathematics", "grade": "B", "mark": "79%" },
+        { "code": "9702", "subject": "Physics", "grade": "B", "mark": "74%" },
+        { "code": "9701", "subject": "Chemistry", "grade": "C", "mark": "68%" }
+      ],
+      "honours": ["Design & Technology award"]
+    },
+    {
+      "id": "nbt",
+      "year": "2023",
+      "title": "National Benchmark Tests",
+      "issuer": "CETAP, University of Cape Town · August",
+      "headline": "AL 67 · QL 72 · MAT 84",
+      "columns": { "subject": "Test", "mark": "Score" },
+      "rows": [
+        { "subject": "Academic Literacy", "mark": "67" },
+        { "subject": "Quantitative Literacy", "mark": "72" },
+        { "subject": "Mathematics", "mark": "84" }
+      ]
+    },
+    {
+      "id": "uct-2024",
+      "year": "2024",
+      "title": "UCT · First year",
+      "issuer": "BSc (Eng) Electrical & Computer Engineering",
+      "headline": "GPA 72.70",
+      "columns": { "subject": "Course", "grade": "Class", "mark": "Mark" },
+      "rows": [
+        { "code": "MEC1003F", "subject": "Engineering Drawing", "grade": "1", "mark": "92" },
+        { "code": "MAM1020F", "subject": "Mathematics 1A for Engineers", "grade": "1", "mark": "86" },
+        { "code": "MAM1021S", "subject": "Mathematics 1B for Engineers", "grade": "1", "mark": "85" },
+        { "code": "EEE1006F", "subject": "Introduction to Electronic Engineering", "grade": "1", "mark": "78" },
+        { "code": "EEE1007S", "subject": "Introduction to Electrical Engineering", "grade": "2+", "mark": "70" },
+        { "code": "ASL1200S", "subject": "Africa: Culture, Identity & Globalisation", "grade": "2-", "mark": "68" },
+        { "code": "PHY1012F", "subject": "Physics A for Engineers", "grade": "2-", "mark": "68" },
+        { "code": "PHY1013S", "subject": "Physics B for Engineers", "grade": "2-", "mark": "65" },
+        { "code": "CSC1016S", "subject": "Computer Science 1016", "grade": "2-", "mark": "63" },
+        { "code": "CSC1015F", "subject": "Computer Science 1015", "grade": "2-", "mark": "61" }
+      ],
+      "honours": ["Dean's Merit List"]
+    },
+    {
+      "id": "uct-2025",
+      "year": "2025",
+      "title": "UCT · Second year",
+      "issuer": "BSc (Eng) Electrical & Computer Engineering",
+      "headline": "GPA 77.94",
+      "columns": { "subject": "Course", "grade": "Class", "mark": "Mark" },
+      "rows": [
+        { "code": "CON2026S", "subject": "Project Management", "grade": "1", "mark": "85" },
+        { "code": "EEE2046F", "subject": "Embedded Systems I", "grade": "1", "mark": "85" },
+        { "code": "EEE2048F", "subject": "Professional Communication for Electrical Engineers", "grade": "1", "mark": "82" },
+        { "code": "EEE2045F", "subject": "Analogue Electronics", "grade": "1", "mark": "79" },
+        { "code": "MAM2084S", "subject": "Linear Algebra & Differential Equations for Engineers", "grade": "1", "mark": "79" },
+        { "code": "PHY2010S", "subject": "Electromagnetism for Engineers", "grade": "1", "mark": "77" },
+        { "code": "MEC1009F", "subject": "Introduction to Engineering Mechanics", "grade": "1", "mark": "76" },
+        { "code": "EEE2044S", "subject": "Introduction to Power Engineering", "grade": "1", "mark": "75" },
+        { "code": "MAM2083F", "subject": "Vector Calculus for Engineers", "grade": "1", "mark": "75" },
+        { "code": "EEE2047S", "subject": "Signals and Systems I", "grade": "2+", "mark": "72" },
+        { "code": "EEE1000X", "subject": "Practical Training", "grade": "Pass" }
+      ],
+      "honours": ["Dean's Merit List", "UCT Plus Gold · 60 hours role-modelling leadership"]
+    },
+    {
+      "id": "uct-2026",
+      "year": "2026",
+      "title": "UCT · Third year",
+      "issuer": "BSc (Eng) Electrical & Computer Engineering",
+      "headline": "GPA 76.04",
+      "columns": { "subject": "Course", "grade": "Class", "mark": "Mark" },
+      "rows": [
+        { "code": "FTX2000S", "subject": "Personal Financial Management", "grade": "1", "mark": "91" },
+        { "code": "EEE3089F", "subject": "Electromagnetic Engineering", "grade": "1", "mark": "84" },
+        { "code": "EEE3097S", "subject": "Engineering Design: ECE", "grade": "1", "mark": "82" },
+        { "code": "EEE3088F", "subject": "Design Principles", "grade": "1", "mark": "76" },
+        { "code": "EEE3092F", "subject": "Signals & Systems II", "grade": "1", "mark": "75" },
+        { "code": "CSC2002S", "subject": "Computer Science 2002", "grade": "2+", "mark": "74" },
+        { "code": "EEE3090F", "subject": "Electronic Devices & Circuits", "grade": "2+", "mark": "73" },
+        { "code": "EEE3094S", "subject": "Control Systems Engineering", "grade": "2+", "mark": "72" },
+        { "code": "EEE3096S", "subject": "Embedded Systems II", "grade": "2+", "mark": "70" },
+        { "code": "CSC2001F", "subject": "Computer Science 2001", "grade": "2-", "mark": "69" },
+        { "code": "EEE3000X", "subject": "Practical Training", "grade": "In progress" }
+      ],
+      "note": "Class: 1 = first class (75%+), 2+ = 70–74%, 2- = 60–69%."
+    }
+  ]
+}

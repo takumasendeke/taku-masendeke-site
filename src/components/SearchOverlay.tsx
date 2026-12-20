@@ -1,7 +1,7 @@
 import Fuse from 'fuse.js'
 import { ArrowUpRight, X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { isTodo, philosophy, profile, projects, stream, wiki } from '../data'
+import { academics, isTodo, philosophy, profile, projects, stream, wiki } from '../data'
 import { pad } from '../lib/motion'
 import type { Mode } from '../lib/useHashRoute'
 import { stripWiki } from '../lib/wikiText'
@@ -25,6 +25,7 @@ function buildDocs(unlocked: boolean): Doc[] {
     ...profile.skills.map((s) => ({ id: `s-${s.id}`, title: s.title, kind: 'Discipline', text: s.items.map((i) => `${i.name} ${i.detail}`).join(' '), mode: 'engineer' as Mode, anchor: 'disciplines' })),
     ...wiki.chapters.map((c) => ({ id: `c-${c.id}`, title: c.title, kind: 'Archive', text: stripWiki(`${c.lede} ${c.body.join(' ')}`), mode: 'engineer' as Mode, anchor: c.id })),
     ...wiki.glossary.filter((g) => !isTodo(g.title)).map((g) => ({ id: `g-${g.id}`, title: g.title, kind: 'Note', text: g.summary, mode: 'engineer' as Mode, anchor: 'archive' })),
+    ...academics.records.map((r) => ({ id: `a-${r.id}`, title: `${r.title} · ${r.year}`, kind: 'Academics', text: `${r.headline} ${r.issuer} ${r.rows.map((x) => x.subject).join(' ')} ${(r.honours ?? []).join(' ')}`, mode: 'engineer' as Mode, anchor: 'academics' })),
     ...(profile.training.journey ?? []).map((j, i) => ({ id: `j-${i}`, title: `Sport · ${j.stage}`, kind: 'Sport', text: `${j.place} ${j.items.join(' ')}`, mode: 'engineer' as Mode, anchor: 'sport' })),
     ...stream.entries.filter((e) => unlocked || !e.private).map((e) => ({ id: `e-${e.id}`, title: e.title, kind: 'Plate', text: `${e.category} ${e.location ?? ''} ${e.caption}`, mode: 'engineer' as Mode, anchor: `plate-${e.id}` })),
     ...philosophy.essays.map((e) => ({ id: `w-${e.id}`, title: e.title, kind: 'Worldview', text: `${e.thesis} ${e.sections.flatMap((s) => [s.heading, ...s.body]).join(' ')}`, mode: 'worldview' as Mode, anchor: e.id })),

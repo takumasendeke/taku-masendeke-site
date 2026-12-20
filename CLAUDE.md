@@ -31,7 +31,7 @@
 ## 4. Content (`src/data/*.json`, typed in `src/data/types.ts`)
 - `profile.json`, `wiki.json`, `projects.json`, `stream.json`, `philosophy.json`, `segments.json`.
 - Strings containing `TODO: POPULATE_USER_DATA` render as a blue "to add" mark. Never invent personal facts to fill them.
-- Life story and profile facts come from the owner's own account (Dec 2026). Years marked "(est.)" were worked out from his birth date and exam ages, not stated by him.
+- Life story and profile facts come from the owner's own account (Dec 2026). Years and grades are confirmed by his school and university records. Grades live in `academics.json` (the "Academic record" dropdowns at the end of the Life story); never add candidate, certificate, ID or student numbers.
 - Inline footnotes: `[[glossary-id|Display text]]` in wiki/summary text.
 - Vault: `stream.json` entries with `"private": true`, unlocked by SHA-256 match against `profile.json → vault.passphraseSha256`. It is a privacy curtain only — private entries ship in the public bundle.
 

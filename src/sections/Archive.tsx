@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useMemo, useState } from 'react'
+import { Academics } from '../components/Academics'
 import { mediaSrc } from '../components/Plate'
 import { Fade, Rule, SectionHead } from '../components/Reveal'
 import { Txt } from '../components/Txt'
@@ -8,7 +9,7 @@ import { scrollToId, useLenis } from '../lib/lenis'
 import { lux, roman } from '../lib/motion'
 import { renderWikiText } from '../lib/wikiText'
 
-const INDEX = [...wiki.chapters.map((c, i) => ({ id: c.id, n: roman(i + 1), title: c.title }))]
+const INDEX = [...wiki.chapters.map((c, i) => ({ id: c.id, n: roman(i + 1), title: c.title })), { id: 'academics', n: '§', title: 'Academic record' }]
 
 function useActive(ids: string[]) {
   const [active, setActive] = useState<string | null>(null)
@@ -159,6 +160,7 @@ export function Archive({ anchor }: { anchor?: string }) {
             {wiki.chapters.map((c, i) => (
               <Chapter key={c.id} c={c} i={i} open={open.has(c.id)} onToggle={() => toggle(c.id)} />
             ))}
+            <Academics />
           </div>
         </div>
       </div>

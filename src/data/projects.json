@@ -3,15 +3,15 @@
   "projects": [
     {
       "id": "yagi-array",
-      "title": "Directional Yagi–Uda Antenna",
+      "title": "451 MHz Yagi–Uda Antenna",
       "category": "RF",
       "year": "TODO: POPULATE_USER_DATA",
-      "summary": "Design, simulation and measurement of a high-gain directional antenna.",
-      "description": "TODO: POPULATE_USER_DATA — design goals (band, gain, front-to-back ratio), simulation approach, fabrication and measured results versus simulation.",
+      "summary": "A directional UHF antenna for 451 MHz, designed and simulated in Altair Feko.",
+      "description": "A Yagi–Uda antenna designed for 451 MHz (UHF) and simulated in Altair Feko. TODO: POPULATE_USER_DATA — design goals, element count and spacing, simulated gain and front-to-back ratio, and whether it was built and measured.",
       "specs": [
         {
           "label": "Band",
-          "value": "TODO: POPULATE_USER_DATA"
+          "value": "451 MHz (UHF)"
         },
         {
           "label": "Gain",
@@ -23,20 +23,19 @@
         },
         {
           "label": "Tools",
-          "value": "TODO: POPULATE_USER_DATA"
+          "value": "Altair Feko"
         }
       ],
       "blocks": [
         "Requirements",
-        "EM simulation",
-        "Fabrication",
-        "VNA measurement",
-        "Field test"
+        "Element design",
+        "Feko simulation",
+        "Pattern & gain"
       ],
       "tags": [
         "Antenna",
-        "Simulation",
-        "VNA"
+        "UHF",
+        "Feko"
       ],
       "github": ""
     },

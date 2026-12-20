@@ -70,7 +70,7 @@ export interface WikiChapter {
 export interface GlossaryTerm {
   id: string
   title: string
-  kind: 'School' | 'Team' | 'Concept' | 'Person' | 'Place'
+  kind: 'School' | 'Team' | 'Concept' | 'Person' | 'Place' | 'Tool'
   summary: string
   link?: string
   /** Optional image under public/ shown in the footnote card. */
@@ -167,4 +167,33 @@ export interface Segment {
 }
 export interface Segments {
   segments: Segment[]
+}
+
+/** One row of an academic record: a subject or course and its result. */
+export interface AcademicRow {
+  code?: string
+  subject: string
+  /** Letter grade, class or status as printed on the record. */
+  grade?: string
+  /** Percentage or score. */
+  mark?: string
+}
+
+/** One results document (an exam series or a university year), shown as a dropdown. */
+export interface AcademicRecord {
+  id: string
+  year: string
+  title: string
+  issuer: string
+  /** Short result line shown on the closed row, e.g. "A* A* A* A A". */
+  headline: string
+  columns: { subject: string; grade?: string; mark?: string }
+  rows: AcademicRow[]
+  honours?: string[]
+  note?: string
+}
+
+export interface Academics {
+  intro: string
+  records: AcademicRecord[]
 }
