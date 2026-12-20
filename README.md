@@ -15,7 +15,7 @@ Everything lives in `src/data/*.json`. No component changes needed.
 | File | Holds |
 | --- | --- |
 | `profile.json` | Dossier infobox, bio, disciplines, CV link, training records + session dates, vault hash |
-| `wiki.json` | Archive chapters I–IV, athletics ledger, footnote glossary (optional `image` per note) |
+| `wiki.json` | Life story chapters I–IV (optional `logo` crest per chapter), footnote glossary (optional `image` per note) |
 | `segments.json` | The parts of the site (Career, Sport, Life story, Stream, Worldview) and the photograph for each |
 | `projects.json` | RF projects shown as cards in Career, each with a slide-over dossier |
 | `stream.json` | Plates (`aspect`: `"4:5"` or `"16:9"`; `private: true` hides behind the vault) |

@@ -25,7 +25,7 @@ function buildDocs(unlocked: boolean): Doc[] {
     ...profile.skills.map((s) => ({ id: `s-${s.id}`, title: s.title, kind: 'Discipline', text: s.items.map((i) => `${i.name} ${i.detail}`).join(' '), mode: 'engineer' as Mode, anchor: 'disciplines' })),
     ...wiki.chapters.map((c) => ({ id: `c-${c.id}`, title: c.title, kind: 'Archive', text: stripWiki(`${c.lede} ${c.body.join(' ')}`), mode: 'engineer' as Mode, anchor: c.id })),
     ...wiki.glossary.filter((g) => !isTodo(g.title)).map((g) => ({ id: `g-${g.id}`, title: g.title, kind: 'Note', text: g.summary, mode: 'engineer' as Mode, anchor: 'archive' })),
-    ...wiki.athletics.filter((a) => !isTodo(a.sport)).map((a, i) => ({ id: `a-${i}`, title: a.sport, kind: 'Athletics', text: `${a.team} ${a.institution} ${a.role}`, mode: 'engineer' as Mode, anchor: 'athletics' })),
+    ...(profile.training.journey ?? []).map((j, i) => ({ id: `j-${i}`, title: `Sport · ${j.stage}`, kind: 'Sport', text: `${j.place} ${j.items.join(' ')}`, mode: 'engineer' as Mode, anchor: 'sport' })),
     ...stream.entries.filter((e) => unlocked || !e.private).map((e) => ({ id: `e-${e.id}`, title: e.title, kind: 'Plate', text: `${e.category} ${e.location ?? ''} ${e.caption}`, mode: 'engineer' as Mode, anchor: `plate-${e.id}` })),
     ...philosophy.essays.map((e) => ({ id: `w-${e.id}`, title: e.title, kind: 'Worldview', text: `${e.thesis} ${e.sections.flatMap((s) => [s.heading, ...s.body]).join(' ')}`, mode: 'worldview' as Mode, anchor: e.id })),
     { id: 'w-principles', title: philosophy.principlesTitle, kind: 'Worldview', text: philosophy.principles.map((p) => `${p.title} ${p.body}`).join(' '), mode: 'worldview' as Mode, anchor: 'principles' },

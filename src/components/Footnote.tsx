@@ -1,11 +1,20 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
-import { wiki } from '../data'
+import { philosophy, wiki } from '../data'
 import { lux, pad } from '../lib/motion'
 import { mediaSrc } from './Plate'
 import { Txt } from './Txt'
 
-const terms = new Map(wiki.glossary.map((g, i) => [g.id, { ...g, n: i + 1 }]))
+// Number terms in reading order (summary, then chapters, then the essays), so footnotes run 1, 2, 3…
+const order: string[] = []
+const scan = (t: string) => {
+  for (const m of t.matchAll(/\[\[([a-z0-9-]+)\|/g)) if (!order.includes(m[1])) order.push(m[1])
+}
+scan(wiki.summary)
+wiki.chapters.forEach((c) => c.body.forEach(scan))
+scan(JSON.stringify(philosophy))
+wiki.glossary.forEach((g) => !order.includes(g.id) && order.push(g.id))
+const terms = new Map(wiki.glossary.map((g) => [g.id, { ...g, n: order.indexOf(g.id) + 1 }]))
 
 /** Cross-linked term with a numbered footnote card (hover on desktop, tap on touch). */
 export function Footnote({ id, label }: { id: string; label?: string }) {
@@ -59,7 +68,7 @@ export function Footnote({ id, label }: { id: string; label?: string }) {
             transition={lux(0.6)}
             className="absolute left-0 top-full z-40 mt-3 block w-[min(22rem,82vw)] overflow-hidden rounded-2xl bg-canvas text-left shadow-[0_30px_60px_-20px_rgba(11,12,15,0.35)] ring-1 ring-line"
           >
-            {img && <img src={img} alt="" className="block aspect-[16/9] w-full object-cover" />}
+            {img && <img src={img} alt="" className={`block aspect-[16/9] w-full ${term.kind === 'School' ? 'bg-white object-contain p-4' : 'object-cover'}`} />}
             <span className="block p-5">
               <span className="flex items-baseline justify-between">
                 <span className="label">{term.kind}</span>

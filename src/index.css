@@ -4,14 +4,14 @@
 @import '@fontsource/cormorant-garamond/400-italic.css';
 @import '@fontsource-variable/dm-sans';
 @import '@fontsource-variable/inter-tight';
-@import '@fontsource-variable/jetbrains-mono';
 @import 'tailwindcss';
 
 @theme {
   --font-serif: 'Cormorant Garamond', 'Times New Roman', serif;
   --font-display: 'Inter Tight Variable', 'Helvetica Neue', Arial, sans-serif;
   --font-sans: 'DM Sans Variable', 'Helvetica Neue', Arial, sans-serif;
-  --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+  /* Numbers, indices and specs: Apple's system face (SF Pro) where available. */
+  --font-mono: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', 'Helvetica Neue', system-ui, sans-serif;
 
   /* Light studio canvas, near-black ink, one electric accent. */
   --color-canvas: #ededea;
@@ -83,7 +83,7 @@
   }
   .mono {
     @apply font-mono tabular-nums;
-    font-feature-settings: 'zero' 0;
+    letter-spacing: 0.01em;
   }
   .rule {
     @apply h-px w-full bg-line;

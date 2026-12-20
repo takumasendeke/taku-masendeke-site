@@ -7,25 +7,27 @@
       "kicker": "RF engineering",
       "summary": "Directional antennas, link budgets and signal systems: the engineering work and the projects behind it.",
       "image": "media/sections/career.jpg",
-      "imageAlt": "A large dish antenna at dusk",
+      "imageAlt": "Two large radio telescope dishes against a blue sky",
       "mode": "engineer",
-      "anchor": "calibre"
+      "anchor": "calibre",
+      "imagePosition": "30% 50%"
     },
     {
       "id": "sport",
       "title": "Sport",
       "kicker": "Training & athletics",
-      "summary": "Training logs, records and every team played for.",
+      "summary": "Personal records, and the sports that came before the barbell.",
       "image": "media/sections/sport.jpg",
-      "imageAlt": "A pair of hexagonal dumbbells",
+      "imageAlt": "A sled track on black turf running down a dark gym, with racks of kettlebells and weights",
       "mode": "engineer",
-      "anchor": "sport"
+      "anchor": "sport",
+      "imagePosition": "50% 60%"
     },
     {
       "id": "story",
       "title": "Life story",
       "kicker": "The archive",
-      "summary": "From pre-school to university, chapter by chapter.",
+      "summary": "Harare to Cape Town: pre-school, Gateway, St George's and UCT.",
       "image": "media/sections/story.jpg",
       "imageAlt": "Taku as a toddler, from an old print photograph",
       "mode": "engineer",

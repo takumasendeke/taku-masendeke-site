@@ -1,132 +1,114 @@
 {
-  "_todo": "Chapters, athletics and school/team glossary entries are placeholders. Inline links use [[term-id|Display text]] and must match a glossary id. Glossary entries accept an optional 'image' (path under public/) shown in the footnote card.",
+  "_todo": "Chapters are written from the owner's own account. Years marked 'est.' are worked out from his date of birth and exam ages, not stated by him. Inline links use [[term-id|Display text]] and must match a glossary id. A chapter's optional 'logo' (path under public/) is shown beside its title; glossary entries accept an optional 'image' shown in the footnote card.",
   "title": "Takudzwa Antony Masendeke",
-  "summary": "Takudzwa Antony Masendeke is an RF engineer based in [[cape-town|Cape Town]], South Africa, working on directional antennas and signal systems.",
+  "summary": "Takudzwa Antony Masendeke (born 2 June 2005, [[harare|Harare]]) is a Zimbabwean-born RF engineer and Electrical & Computer Engineering student at the [[uct|University of Cape Town]], working on directional antennas and signal systems.",
   "chapters": [
     {
       "id": "early-years",
       "title": "Early Years & Pre-School",
-      "period": "TODO: POPULATE_USER_DATA (years)",
-      "lede": "TODO: POPULATE_USER_DATA — one-sentence summary of early childhood.",
+      "period": "2005–2010 (est.)",
+      "lede": "Born in Harare; the first school was a pre-school close to home.",
       "body": [
-        "Born in TODO: POPULATE_USER_DATA (city) to TODO: POPULATE_USER_DATA. Early memories, family, the first signs of curiosity about how things work.",
-        "Attended [[preschool|TODO: POPULATE_USER_DATA (pre-school name)]], where TODO: POPULATE_USER_DATA."
+        "Born on 2 June 2005 at Baines Avenue Clinic in [[harare|Harare]], Zimbabwe.",
+        "Attended [[kidz-college|Kidz College]], a pre-school in Harare."
       ],
       "facts": [
         {
-          "label": "Pre-school",
-          "value": "TODO: POPULATE_USER_DATA"
+          "label": "Born",
+          "value": "2 June 2005"
         },
         {
-          "label": "Home town",
-          "value": "TODO: POPULATE_USER_DATA"
+          "label": "Place",
+          "value": "Baines Avenue Clinic, Harare"
+        },
+        {
+          "label": "Pre-school",
+          "value": "Kidz College"
         }
       ]
     },
     {
       "id": "primary-school",
       "title": "Primary School",
-      "period": "TODO: POPULATE_USER_DATA (years)",
-      "lede": "TODO: POPULATE_USER_DATA — first formal schooling, first teams.",
+      "period": "Grades 1–7 · 2011–2017 (est.)",
+      "logo": "media/logos/gateway.png",
+      "lede": "Exceptional at mathematics and science; languages and the arts held the overall ranking back.",
       "body": [
-        "Attended [[primary-school|TODO: POPULATE_USER_DATA (primary school name)]] from TODO: POPULATE_USER_DATA to TODO: POPULATE_USER_DATA.",
-        "First competitive sport: TODO: POPULATE_USER_DATA. Represented [[primary-team|TODO: POPULATE_USER_DATA (team name)]]."
+        "Attended [[gateway|Gateway Primary School]] from Grade 1 to Grade 7, sitting the [[zimsec|ZIMSEC]] Grade 7 examinations. Classes were ranked in three streams, and he was placed in the second throughout: strong mathematics and science results were offset by weaker marks in languages and the arts.",
+        "Boys were required to play cricket and rugby, which he did not enjoy. Once the rules changed to allow any sport, he took up volleyball and played soccer seriously, spending a long spell in the first team, before moving to tennis, where he flourished and won the award for Most Improved. Tennis would carry on through high school and into university.",
+        "Outside class he was in the quiz team and the cross-country team (as a reserve, despite asthma and being very small at the time), and took chess seriously: he read theory and favoured the [[accelerated-london|Accelerated London]] opening, before eventually giving the game up."
       ],
       "facts": [
         {
           "label": "School",
-          "value": "TODO: POPULATE_USER_DATA"
+          "value": "Gateway Primary School"
         },
         {
-          "label": "Favourite subject",
-          "value": "TODO: POPULATE_USER_DATA"
+          "label": "Exams",
+          "value": "ZIMSEC Grade 7"
+        },
+        {
+          "label": "Award",
+          "value": "Tennis — Most Improved"
         }
       ]
     },
     {
       "id": "high-school",
       "title": "High School",
-      "period": "TODO: POPULATE_USER_DATA (years)",
-      "lede": "TODO: POPULATE_USER_DATA — mathematics, physics and the decision to pursue engineering.",
+      "period": "Form 1 – Upper Sixth · 2018–2023 (est.)",
+      "logo": "media/logos/st-georges.png",
+      "lede": "Six years of boarding at St George's College, a clear lean toward the sciences, and the subject that pointed to engineering.",
       "body": [
-        "Attended [[high-school|TODO: POPULATE_USER_DATA (high school name)]]. Academic focus on TODO: POPULATE_USER_DATA.",
-        "Sport and leadership: TODO: POPULATE_USER_DATA. The moment engineering became the obvious path: TODO: POPULATE_USER_DATA."
+        "Attended [[st-georges|St George's College]], then an all-boys school, as a boarder for all six years — despite living about three kilometres away. He has said plainly that boarding did not suit him; it gave him friends he still talks to, but on the whole it was not a happy time. The school followed the [[cambridge|Cambridge]] system: IGCSEs at 16, AS Levels at 17 and A Levels at 18.",
+        "A placement test put him in the top class of five in Form 1, and in the top mathematics set, where he stayed until Form 4. After Form 2 he moved to the second class, largely because of history, English literature and similar subjects he did not value as much — he knew early that he was headed for STEM and prioritised accordingly. In Form 3 school went online for COVID; his grades dipped, and the months without sport showed him how central being active is to him.",
+        "IGCSE subjects were Mathematics, English First Language, English Literature, French, Art, Accounting, Design & Technology, Physics and Chemistry. At AS Level he took Mathematics, Physics, Chemistry and Design & Technology, plus English Language as a school requirement — five AS Levels and four A Levels, an unusual load. He won the school's Design & Technology award at both IGCSE and A Level, and had the highest Design & Technology marks in the school four years running.",
+        "Two people shaped those years: [[obedi-mulalazi|Obedi Mulalazi]], his Design & Technology teacher, to whom he credits much of his work ethic, and [[richmo-murape|Richmo Murape]], his tennis coach — tough on court, generous off it.",
+        "Back from lockdown in Lower Sixth he played a great deal of sport and made the provincial tennis team at around 17, alongside some hockey and volleyball and weekend soccer and basketball in boarding. It was also when he began weightlifting, transforming from an underweight, skinny teenager. In his final year he joined the debate club and the orators' society to work on public speaking, having previously been in the quiz club, where the team went to competitions and won a few.",
+        "Design & Technology, and the teacher behind it, decided the next step: engineering, rather than the actuarial science many people around him expected given his mathematics."
       ],
       "facts": [
         {
           "label": "School",
-          "value": "TODO: POPULATE_USER_DATA"
+          "value": "St George's College (boarding)"
         },
         {
-          "label": "Matric subjects",
-          "value": "TODO: POPULATE_USER_DATA"
+          "label": "A Levels",
+          "value": "Mathematics, Physics, Chemistry, Design & Technology"
+        },
+        {
+          "label": "Awards",
+          "value": "Design & Technology — IGCSE and A Level"
         }
       ]
     },
     {
       "id": "university",
       "title": "University & Engineering Studies",
-      "period": "TODO: POPULATE_USER_DATA (years)",
-      "lede": "Formal training in electrical engineering, specialising toward RF.",
+      "period": "2024 – present (est.)",
+      "logo": "media/logos/uct.png",
+      "lede": "Electrical and Computer Engineering at the University of Cape Town, specialising toward RF.",
       "body": [
-        "Studied TODO: POPULATE_USER_DATA (degree) at [[university|TODO: POPULATE_USER_DATA (university name)]]. Coursework spanning electromagnetics, RF and [[dsp|digital signal processing]].",
-        "Design work centred on RF projects: the [[yagi|Yagi–Uda antenna]] and directional link design.",
+        "Studies Electrical & Computer Engineering at the [[uct|University of Cape Town]]. Coursework spanning electromagnetics, RF and [[dsp|digital signal processing]]; design work centred on RF projects, including the [[yagi|Yagi–Uda antenna]] and directional link design.",
+        "In first year he played tennis for the university, but Cape Town's wind and rain cancelled many sessions, training ran late at night on courts far up the hill, and he lived a long way from campus.",
+        "In second year a pickup game of table tennis at a friend's residence turned into a serious commitment: he joined the team, trained twice a week between lectures with one-on-one coaching, and played matches and tournaments. At the end of third year he played at the [[ussa|University Sport South Africa]] national trials, going out in the round of 32.",
+        "He has since stepped back from table tennis to focus on health and fitness — weightlifting and running, and building a strong cardiovascular base — which also fit a busier final year better than a sport that needs a table, a partner and a fixed time.",
         "Final-year project and thesis: TODO: POPULATE_USER_DATA."
       ],
       "facts": [
         {
           "label": "Degree",
-          "value": "TODO: POPULATE_USER_DATA"
+          "value": "BSc (Eng) Electrical & Computer Engineering"
         },
         {
           "label": "Specialisation",
           "value": "RF"
         },
         {
-          "label": "Graduated",
-          "value": "TODO: POPULATE_USER_DATA"
+          "label": "Final year",
+          "value": "2027 (est.)"
         }
       ]
-    }
-  ],
-  "athletics": [
-    {
-      "sport": "TODO: POPULATE_USER_DATA",
-      "ageRange": "6–12",
-      "years": "TODO: POPULATE_USER_DATA",
-      "team": "TODO: POPULATE_USER_DATA",
-      "institution": "TODO: POPULATE_USER_DATA",
-      "stage": "Primary School",
-      "role": "TODO: POPULATE_USER_DATA"
-    },
-    {
-      "sport": "TODO: POPULATE_USER_DATA",
-      "ageRange": "13–18",
-      "years": "TODO: POPULATE_USER_DATA",
-      "team": "TODO: POPULATE_USER_DATA",
-      "institution": "TODO: POPULATE_USER_DATA",
-      "stage": "High School",
-      "role": "TODO: POPULATE_USER_DATA",
-      "highlight": "TODO: POPULATE_USER_DATA"
-    },
-    {
-      "sport": "TODO: POPULATE_USER_DATA",
-      "ageRange": "18–22",
-      "years": "TODO: POPULATE_USER_DATA",
-      "team": "TODO: POPULATE_USER_DATA",
-      "institution": "TODO: POPULATE_USER_DATA",
-      "stage": "University",
-      "role": "TODO: POPULATE_USER_DATA"
-    },
-    {
-      "sport": "Strength & conditioning",
-      "ageRange": "18+",
-      "years": "Ongoing",
-      "team": "Independent",
-      "institution": "—",
-      "stage": "Adult",
-      "role": "Athlete",
-      "highlight": "Logged in The Stream"
     }
   ],
   "glossary": [
@@ -159,38 +141,80 @@
       "image": ""
     },
     {
-      "id": "preschool",
-      "title": "TODO: POPULATE_USER_DATA",
-      "kind": "School",
-      "summary": "TODO: POPULATE_USER_DATA — one-line description of the pre-school.",
+      "id": "harare",
+      "title": "Harare",
+      "kind": "Place",
+      "summary": "Capital and largest city of Zimbabwe.",
       "image": ""
     },
     {
-      "id": "primary-school",
-      "title": "TODO: POPULATE_USER_DATA",
+      "id": "kidz-college",
+      "title": "Kidz College",
       "kind": "School",
-      "summary": "TODO: POPULATE_USER_DATA — one-line description of the primary school.",
+      "summary": "Pre-school in Harare, Zimbabwe.",
       "image": ""
     },
     {
-      "id": "primary-team",
-      "title": "TODO: POPULATE_USER_DATA",
+      "id": "gateway",
+      "title": "Gateway Primary School",
+      "kind": "School",
+      "summary": "Christian primary school in Harare. Motto: “Great is God's faithfulness.”",
+      "image": "media/logos/gateway.png"
+    },
+    {
+      "id": "zimsec",
+      "title": "ZIMSEC",
+      "kind": "Concept",
+      "summary": "Zimbabwe School Examinations Council, which sets the national Grade 7, O Level and A Level examinations.",
+      "image": ""
+    },
+    {
+      "id": "st-georges",
+      "title": "St George's College",
+      "kind": "School",
+      "summary": "Jesuit boys' school in Harare, founded in 1896. Motto: “Ex fide fiducia.”",
+      "image": "media/logos/st-georges.png"
+    },
+    {
+      "id": "cambridge",
+      "title": "Cambridge International",
+      "kind": "Concept",
+      "summary": "The Cambridge examination system: IGCSE at 16, then AS and A Levels at 17 and 18.",
+      "image": ""
+    },
+    {
+      "id": "accelerated-london",
+      "title": "Accelerated London System",
+      "kind": "Concept",
+      "summary": "A chess opening for White: 1.d4 and an early Bf4, developing the bishop before Nf3 to reach the London System's solid set-up quickly.",
+      "image": ""
+    },
+    {
+      "id": "obedi-mulalazi",
+      "title": "Obedi Mulalazi",
+      "kind": "Person",
+      "summary": "Design & Technology teacher at St George's College and tennis TA; the teacher who pointed the way to engineering.",
+      "image": ""
+    },
+    {
+      "id": "richmo-murape",
+      "title": "Richmo Murape",
+      "kind": "Person",
+      "summary": "Tennis coach at St George's College — tough on court, generous off it.",
+      "image": ""
+    },
+    {
+      "id": "uct",
+      "title": "University of Cape Town",
+      "kind": "School",
+      "summary": "South Africa's oldest university, founded in 1829, on the slopes of Devil's Peak. Motto: “Spes bona.”",
+      "image": "media/logos/uct.png"
+    },
+    {
+      "id": "ussa",
+      "title": "University Sport South Africa",
       "kind": "Team",
-      "summary": "TODO: POPULATE_USER_DATA — team, league, notable results.",
-      "image": ""
-    },
-    {
-      "id": "high-school",
-      "title": "TODO: POPULATE_USER_DATA",
-      "kind": "School",
-      "summary": "TODO: POPULATE_USER_DATA — one-line description of the high school.",
-      "image": ""
-    },
-    {
-      "id": "university",
-      "title": "TODO: POPULATE_USER_DATA",
-      "kind": "School",
-      "summary": "TODO: POPULATE_USER_DATA — university and faculty.",
+      "summary": "The national governing body for university sport in South Africa, which runs inter-university championships and national trials.",
       "image": ""
     }
   ]

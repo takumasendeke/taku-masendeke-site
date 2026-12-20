@@ -13,15 +13,15 @@
 
 ## 2. Typography & Motion
 - Display: **Inter Tight** via the `.serif` class (historic name: it is the display face, medium weight, `-0.045em`). Cover name only: **Cormorant Garamond** via `.editorial`.
-- Body/UI: **DM Sans**; small labels uppercase tracked. Telemetry/specs/dates/indices: **JetBrains Mono**, `tabular-nums`.
-- Fonts are self-hosted via `@fontsource` (no Google Fonts request at runtime).
+- Body/UI: **DM Sans**; small labels uppercase tracked. Numbers, specs, dates and indices (`.mono`): **Apple's system face** (SF Pro via `-apple-system`; falls back to the platform UI font elsewhere), `tabular-nums`. No monospace face — the owner asked for it to go.
+- Display, body and cover fonts are self-hosted via `@fontsource` (no Google Fonts request at runtime); SF Pro is never bundled (Apple's licence), only referenced as a system font.
 - **Lenis** inertial scroll (`src/lib/lenis.tsx`). Overlays call `lenis.stop()`; scroll with `scrollToId()` (forced, so it works while a dossier is open).
 - **motion**: easing `[0.16, 1, 0.3, 1]` (`LUX` in `src/lib/motion.ts`, `ease-lux` in CSS); masked text reveals and plate settle in `src/components/Reveal.tsx`.
 - `fuse.js` search; `lucide-react` icons.
 
 ## 3. Layout
 - **Header** (`TopBar.tsx`): `Taku.` wordmark · pills for Search (⌘K), Vault, `ENGINEER | WORLDVIEW`, and Menu (full-screen two-column drawer with live previews).
-- **Engineer mode** (`#/engineer`): Cover → sheet: Intro statement → **Contents** (`Segments.tsx`: one large image card per part — Career, Sport, Life story, Stream, Worldview) → `01` Career (`#calibre`: RF project cards with slide-over dossiers, RF skills) → `02` Sport (`#sport`: training telemetry + records, sortable Athletics & Teams ledger) → `03` Life story (`#archive`: dossier infobox, chapters accordion + sticky index, numbered footnotes) → `04` Stream (pill tab filters, 4:5 / 16:9 plates, lightbox) → dark footer.
+- **Engineer mode** (`#/engineer`): Cover → sheet: Intro statement → **Contents** (`Segments.tsx`: all five parts side by side in one row; the card under the pointer/focus expands while the others narrow and turn their titles sideways; phones get a stack) → `01` Career (`#calibre`: RF project cards with slide-over dossiers, RF skills) → `02` Sport (`#sport`: personal records, body stats, "The sporting thread" timeline from `profile.training.journey`; the training heatmap only shows when `training.sessions` has real dates — the Athletics & Teams ledger was removed at the owner's request) → `03` Life story (`#archive`: dossier infobox, chapters accordion + sticky index with school crests from `public/media/logos/` via a chapter's `logo`, footnotes numbered in reading order) → `04` Stream (pill tab filters, 4:5 / 16:9 plates, lightbox) → dark footer.
 - Each part's photograph comes from `src/data/segments.json` (`image`, a path under `public/`); empty shows a "Photograph to follow" placeholder (`SegmentImage.tsx`). It appears on its Contents card, beside its section title (`SectionHead segment=…`) and in the menu preview.
 - Scope: RF engineering only — no VLSI / FPGA / Verilog / RISC-V, embedded or MATLAB/DSP project work (Hygiene Hero was removed at the owner's request).
 - **Worldview mode** (`#/worldview`): Atheism & Rational Inquiry · Anti-Natalism (Benatar) · Personal Philosophy.
@@ -31,6 +31,7 @@
 ## 4. Content (`src/data/*.json`, typed in `src/data/types.ts`)
 - `profile.json`, `wiki.json`, `projects.json`, `stream.json`, `philosophy.json`, `segments.json`.
 - Strings containing `TODO: POPULATE_USER_DATA` render as a blue "to add" mark. Never invent personal facts to fill them.
+- Life story and profile facts come from the owner's own account (Dec 2026). Years marked "(est.)" were worked out from his birth date and exam ages, not stated by him.
 - Inline footnotes: `[[glossary-id|Display text]]` in wiki/summary text.
 - Vault: `stream.json` entries with `"private": true`, unlocked by SHA-256 match against `profile.json → vault.passphraseSha256`. It is a privacy curtain only — private entries ship in the public bundle.
 

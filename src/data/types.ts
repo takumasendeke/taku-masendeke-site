@@ -44,6 +44,9 @@ export interface Profile {
     benchmarks: Benchmark[]
     /** ISO dates (YYYY-MM-DD) of completed sessions; drives the heatmap. */
     sessions: string[]
+    body?: Benchmark[]
+    /** Sports by stage of life, shown as a short timeline in the Sport section. */
+    journey?: { stage: string; place: string; items: string[] }[]
   }
   vault: {
     /** Hex SHA-256 of the vault passphrase. Generate with: printf 'your-pass' | sha256sum */
@@ -60,17 +63,8 @@ export interface WikiChapter {
   /** Paragraphs. Wrap glossary terms as [[term-id|Display text]] to make inline wiki links. */
   body: string[]
   facts?: InfoboxRow[]
-}
-
-export interface SportRecord {
-  sport: string
-  ageRange: string
-  years: string
-  team: string
-  institution: string
-  stage: 'Pre-School' | 'Primary School' | 'High School' | 'University' | 'Adult'
-  role: string
-  highlight?: string
+  /** Optional crest/logo under public/, shown beside the chapter title. */
+  logo?: string
 }
 
 export interface GlossaryTerm {
@@ -88,7 +82,6 @@ export interface Wiki {
   title: string
   summary: string
   chapters: WikiChapter[]
-  athletics: SportRecord[]
   glossary: GlossaryTerm[]
 }
 

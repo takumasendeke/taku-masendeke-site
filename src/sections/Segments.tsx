@@ -1,13 +1,18 @@
 import { ArrowUpRight } from 'lucide-react'
 import { motion } from 'motion/react'
-import { SettlePlate } from '../components/Reveal'
+import { useState } from 'react'
 import { SegmentImage } from '../components/SegmentImage'
 import { segments } from '../data'
 import { lux, pad } from '../lib/motion'
 import type { Mode } from '../lib/useHashRoute'
 
-/** The parts of the site, each a large card: the way in, before any detail. */
+/**
+ * The parts of the site, side by side. On wide screens all five sit in one row and the
+ * one under the pointer (or keyboard focus) opens up while the others narrow; phones
+ * get a simple stack.
+ */
 export function Segments({ onNavigate }: { onNavigate: (m: Mode, anchor?: string) => void }) {
+  const [active, setActive] = useState<number | null>(null)
   return (
     <section id="segments" className="mx-auto max-w-[1600px] scroll-mt-24 px-5 pb-32 md:px-10 md:pb-48">
       <div className="flex items-end justify-between gap-6 border-b border-line pb-5">
@@ -16,36 +21,62 @@ export function Segments({ onNavigate }: { onNavigate: (m: Mode, anchor?: string
         </p>
         <span className="mono text-[11px] text-faint">{pad(segments.length)} PARTS</span>
       </div>
-      <ol className="mt-10 grid grid-cols-[minmax(0,1fr)] gap-x-5 gap-y-14 md:grid-cols-6">
-        {segments.map((s, i) => (
-          <motion.li
-            key={s.id}
-            initial={{ opacity: 0, y: 40 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '-10% 0px' }}
-            transition={lux(1.1, (i % 3) * 0.08)}
-            className={i < 2 ? 'md:col-span-3' : 'md:col-span-2'}
-          >
-            <button type="button" onClick={() => onNavigate(s.mode, s.anchor)} data-cursor="Explore" className="group block w-full text-left">
-              <SettlePlate className={`relative rounded-[1.75rem] md:rounded-[2rem] ${i < 2 ? 'aspect-[4/3]' : 'aspect-[4/5]'}`}>
-                <span className="block h-full w-full transition-transform duration-[1.2s] ease-lux group-hover:scale-[1.05]">
+      <ol className="mt-10 flex flex-col gap-3 md:h-[min(76vh,760px)] md:flex-row" onMouseLeave={() => setActive(null)}>
+        {segments.map((s, i) => {
+          const open = active === i
+          const dim = active !== null && !open
+          return (
+            <motion.li
+              key={s.id}
+              initial={{ opacity: 0, y: 40 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: '-10% 0px' }}
+              transition={lux(1.1, i * 0.07)}
+              className="relative h-64 min-w-0 md:basis-0 transition-[flex-grow] duration-[900ms] ease-lux sm:h-80 md:h-auto"
+              style={{ flexGrow: open ? 4.2 : 1 }}
+              onMouseEnter={() => setActive(i)}
+            >
+              <button
+                type="button"
+                onClick={() => onNavigate(s.mode, s.anchor)}
+                onFocus={() => setActive(i)}
+                data-cursor="Explore"
+                className="group relative block h-full w-full overflow-hidden rounded-[1.75rem] text-left md:rounded-[2rem]"
+              >
+                <span className={`absolute inset-0 block transition-transform duration-[1.4s] ease-lux ${open ? 'scale-[1.04]' : 'scale-100'}`}>
                   <SegmentImage s={s} />
                 </span>
+                {/* Legibility wash, stronger on narrowed cards. */}
+                <span className={`absolute inset-0 bg-gradient-to-t from-night/80 via-night/20 to-transparent transition-opacity duration-700 ${dim ? 'opacity-100' : 'opacity-80'}`} />
                 <span className="mono absolute left-5 top-5 rounded-full bg-canvas/90 px-3 py-1.5 text-[10px] text-fg">{pad(i + 1)}</span>
-              </SettlePlate>
-              <span className="mt-5 flex items-start justify-between gap-6">
-                <span>
-                  <span className="label block">{s.kicker}</span>
-                  <span className="serif mt-2 block text-[clamp(2rem,3.4vw,3.25rem)]">{s.title}</span>
-                  <span className="mt-2 block max-w-md text-[14px] leading-relaxed text-muted">{s.summary}</span>
+
+                {/* Narrowed: the title turns to run up the card. */}
+                <span
+                  aria-hidden
+                  className={`serif absolute bottom-6 left-1/2 hidden -translate-x-1/2 rotate-180 whitespace-nowrap text-[clamp(1.6rem,2vw,2.25rem)] leading-none text-white transition-opacity duration-500 [writing-mode:vertical-rl] md:block ${dim ? 'opacity-100 delay-200' : 'opacity-0'}`}
+                >
+                  {s.title}
                 </span>
-                <span className="mt-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-line-2 transition-colors duration-500 group-hover:border-accent group-hover:bg-accent group-hover:text-white">
-                  <ArrowUpRight className="h-4 w-4 transition-transform duration-500 group-hover:rotate-45" strokeWidth={1.5} />
+                <span className={`absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-5 text-white transition-opacity duration-300 md:p-7 ${dim ? 'md:opacity-0' : 'opacity-100'}`}>
+                  <span className="min-w-0">
+                    <span className={`label block !text-white/75 transition-opacity duration-500 ${dim ? 'md:opacity-0' : 'opacity-100'}`}>{s.kicker}</span>
+                    <span className="serif mt-1.5 block truncate text-[clamp(1.6rem,2.2vw,2.5rem)] leading-none">{s.title}</span>
+                    <span
+                      className={`block max-w-md overflow-hidden text-[14px] leading-relaxed text-white/80 transition-all duration-700 ease-lux md:max-h-0 md:opacity-0 ${open ? 'md:!max-h-24 md:mt-3 md:!opacity-100' : ''} mt-2`}
+                    >
+                      {s.summary}
+                    </span>
+                  </span>
+                  <span
+                    className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-fg transition-all duration-500 ${open ? 'md:scale-100 md:opacity-100' : 'md:scale-75 md:opacity-0'}`}
+                  >
+                    <ArrowUpRight className={`h-4 w-4 transition-transform duration-500 ${open ? 'rotate-45' : ''}`} strokeWidth={1.5} />
+                  </span>
                 </span>
-              </span>
-            </button>
-          </motion.li>
-        ))}
+              </button>
+            </motion.li>
+          )
+        })}
       </ol>
     </section>
   )
