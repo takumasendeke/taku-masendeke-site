@@ -891,7 +891,7 @@ function run(canvas: HTMLCanvasElement, maps: Maps, o: LidarOptions) {
     const alpha = (1 - smooth(remap(p, 0.1, 0.7))) * themeProgress() // gone by the time the title is mid-screen
     const intro = smooth(remap(since, 300, 2200))
     faceU.uAlpha.value = alpha * smooth(clamp01(since / FADE_MS))
-    // The rain and the terrain go sooner: the essays come up through them.
+    // The rain and the terrain go sooner: the intro comes up through them.
     rainU.uAlpha.value = alpha * intro * (1 - smooth(remap(p, 0.04, 0.45)))
     landU.uAlpha.value = alpha * intro * (1 - smooth(remap(p, 0.02, 0.32)))
     shared.uTime.value = T

@@ -166,21 +166,33 @@ export interface Stream {
 }
 
 // ---------- philosophy.json ----------
-export interface Essay {
+/** One position in the matrix: the topic, its formal tags, the position in plain words. An entry
+ *  without `text` is an open question (`open: true`): shown as such, never filled in. */
+export interface Position {
+  topic: string
+  tags: string[]
+  text?: string
+  quote?: string
+  open?: boolean
+}
+
+export interface Domain {
   id: string
   title: string
-  kicker: string
-  thesis: string
-  sections: { heading: string; body: string[] }[]
-  references?: { author: string; work: string; year?: string }[]
+  entries: Position[]
 }
 
 export interface Philosophy {
   _todo?: string
   intro: string
-  essays: Essay[]
-  principlesTitle: string
-  principles: { title: string; body: string }[]
+  thesis: string
+  axioms: string[]
+  heresies: string[]
+  currentTension: string
+  domains: Domain[]
+  tensions: { title: string; body: string }[]
+  /** The only books the page names (the owner's rule). */
+  reading: { work: string; author: string; year?: string }[]
 }
 
 // ---------- segments.json ----------

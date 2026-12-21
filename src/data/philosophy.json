@@ -1,105 +1,345 @@
 {
-  "_todo": "Essays are drafted as neutral outlines of each position. Rewrite in your own voice — this section should read as your view, not a summary.",
-  "intro": "What follows is opt-in. It is how I think about belief, existence and how to live — written plainly, from first principles, and open to argument.",
-  "essays": [
+  "intro": "What follows is opt-in. It is how I think about truth, ethics, power, technology, risk and how to live: written plainly, from first principles, and open to argument. The tensions are left in on purpose.",
+  "thesis": "Deterministic, antinatalist egoist: I value signal, competence and clean exits over consensus.",
+  "axioms": [
+    "Negative rights only.",
+    "Determinism over free will.",
+    "Observation defines lived reality."
+  ],
+  "heresies": [
+    "Intellectual property.",
+    "Procreation as a virtue.",
+    "Moralised tribalism."
+  ],
+  "currentTension": "Hard determinism and anti-essentialism colliding with egoistic agency, aesthetic standards and eating meat out of akrasia.",
+  "domains": [
     {
-      "id": "atheism",
-      "title": "Atheism & Rational Inquiry",
-      "kicker": "On belief",
-      "thesis": "Belief should be proportioned to evidence. Absent good evidence for a god, the reasonable position is not to believe in one.",
-      "sections": [
+      "id": "truth",
+      "title": "Metaphysics, Epistemology & Truth",
+      "entries": [
         {
-          "heading": "Burden of proof",
-          "body": [
-            "The person making a positive claim carries the burden of supporting it. Declining to accept an unsupported claim is not itself a claim.",
-            "TODO: POPULATE_USER_DATA — your own framing."
-          ]
+          "topic": "Reality & signal",
+          "tags": [
+            "Anti-realism",
+            "Phenomenalism",
+            "Observer-dependent epistemology"
+          ],
+          "text": "A physical event may be possible, but as a phenomenon (a sound, a lived reality) it only registers through observation."
         },
         {
-          "heading": "How I decide what's true",
-          "body": [
-            "Prefer explanations that are testable, make risky predictions and survive attempts to refute them. Hold conclusions with confidence that tracks the strength of the evidence, and change them when it changes.",
-            "TODO: POPULATE_USER_DATA"
-          ]
+          "topic": "Certainty budget",
+          "tags": [
+            "Pragmatic fallibilism",
+            "Bounded rationality"
+          ],
+          "text": "Outside technical work, a Bayesian intuition is enough. Formal proof is reserved for where error compounds."
         },
         {
-          "heading": "Meaning without metaphysics",
-          "body": [
-            "TODO: POPULATE_USER_DATA — where purpose and ethics come from without a deity."
-          ]
-        }
-      ],
-      "references": [
-        {
-          "author": "Bertrand Russell",
-          "work": "Is There a God?",
-          "year": "1952"
+          "topic": "Blind spots",
+          "tags": [
+            "Deconstructed prior belief"
+          ],
+          "text": "Religious indoctrination: a belief I was raised in and have since taken apart."
         },
         {
-          "author": "Karl Popper",
-          "work": "The Logic of Scientific Discovery",
-          "year": "1959"
+          "topic": "Model decay",
+          "tags": [
+            "First-principles orthodoxy"
+          ],
+          "text": "Leaning too hard on high-level AI abstraction risks hollowing out the foundational mental models underneath it."
+        },
+        {
+          "topic": "Signal vs. noise",
+          "tags": [],
+          "text": "Short-form media is a sink for attention that wears down long-horizon judgement."
         }
       ]
     },
     {
-      "id": "anti-natalism",
-      "title": "Anti-Natalism",
-      "kicker": "On existence",
-      "thesis": "Coming into existence carries guaranteed harms and no benefit that anyone is deprived of by never existing.",
-      "sections": [
+      "id": "ethics",
+      "title": "Ethics, Agency & Responsibility",
+      "entries": [
         {
-          "heading": "The asymmetry",
-          "body": [
-            "David Benatar's argument rests on an asymmetry: the absence of pain is good even if no one exists to enjoy that good, while the absence of pleasure is not bad unless someone exists who is deprived of it.",
-            "On this view, never existing has an advantage over existing that existing cannot make up for."
-          ]
+          "topic": "Duty vs. outcome",
+          "tags": [
+            "Rational egoism",
+            "Prudence-first rule compliance"
+          ],
+          "text": "I keep rules for self-preservation. Dissent goes through formal channels, not unilateral moral rebellion."
         },
         {
-          "heading": "Objections I take seriously",
-          "body": [
-            "TODO: POPULATE_USER_DATA — the strongest counter-arguments and your response."
-          ]
+          "topic": "Positive vs. negative obligations",
+          "tags": [
+            "Libertarian negative rights",
+            "Contractualism"
+          ],
+          "text": "Only negative rights are owed; positive claims are conditional privileges. Free platforms that capture data run on Terms-of-Service consent."
         },
         {
-          "heading": "What it does and doesn't imply",
-          "body": [
-            "Anti-natalism is a claim about bringing new people into existence. It is not a claim that existing lives are not worth continuing.",
-            "TODO: POPULATE_USER_DATA"
-          ]
+          "topic": "Asymmetry & existence",
+          "tags": [
+            "Hard antinatalism"
+          ],
+          "text": "Echoing [[benatar|David Benatar]]'s asymmetry argument: non-existence avoids suffering, while procreation is non-consensual and often ego-driven."
+        },
+        {
+          "topic": "Moral luck",
+          "tags": [
+            "Hard determinism",
+            "Constitutive and resultant moral luck"
+          ],
+          "text": "Outcomes are heavily mediated by luck. Outcome bias and the illusion of explanatory depth inflate how much we credit ourselves."
+        },
+        {
+          "topic": "Forgiveness & exit",
+          "tags": [
+            "Victim-indexed restitution",
+            "Retributive proportionality"
+          ],
+          "text": "Repair depends on the harmed party's capacity, and willingness, to move past the violation."
         }
-      ],
-      "references": [
+      ]
+    },
+    {
+      "id": "society",
+      "title": "Society, Power & Institutions",
+      "entries": [
         {
-          "author": "David Benatar",
-          "work": "Better Never to Have Been: The Harm of Coming into Existence",
-          "year": "2006"
+          "topic": "Incentives over sermons",
+          "tags": [],
+          "open": true
         },
         {
-          "author": "David Benatar",
-          "work": "The Human Predicament",
-          "year": "2017"
+          "topic": "Legitimacy",
+          "tags": [
+            "Evolutionary contingency",
+            "Institutional genealogism"
+          ],
+          "text": "Today's orders are path-dependent artefacts, not moral necessities."
+        },
+        {
+          "topic": "Free speech & friction",
+          "tags": [
+            "Millian free speech",
+            "Strong non-aggression principle",
+            "Lex talionis"
+          ],
+          "text": "Counter-speech and avoidance over coercion, with an eye for an eye as the frame for retaliation."
+        },
+        {
+          "topic": "Merit & inheritance",
+          "tags": [
+            "Outcome consequentialism",
+            "Product over process"
+          ],
+          "text": "Growing up in Zimbabwe made structural inequality impossible to miss, yet my metric stays the final output, even where the trade-off is uncomfortable."
+        },
+        {
+          "topic": "Capture",
+          "tags": [],
+          "open": true
+        }
+      ]
+    },
+    {
+      "id": "technology",
+      "title": "Technology, Systems & Engineering",
+      "entries": [
+        {
+          "topic": "Abstraction costs",
+          "tags": [
+            "Pipeline hollowing",
+            "Competence debt"
+          ],
+          "text": "AI abstraction compresses entry-level mastery, yet it is necessary once problems outgrow a lifetime of ground-up work. The bound is non-interference: no non-consensual human trials."
+        },
+        {
+          "topic": "Automation trade-offs",
+          "tags": [
+            "Post-labour flourishing",
+            "Dignitarian automation"
+          ],
+          "text": "Mundane labour is a waste of human potential, not a virtue."
+        },
+        {
+          "topic": "Scale limits",
+          "tags": [],
+          "open": true
+        },
+        {
+          "topic": "Failure modes",
+          "tags": [],
+          "open": true
+        },
+        {
+          "topic": "Ownership",
+          "tags": [
+            "Anti-IP",
+            "Copyleft by default"
+          ],
+          "text": "Intellectual property is obsolete in practice."
+        }
+      ]
+    },
+    {
+      "id": "economics",
+      "title": "Economics, Risk & Time",
+      "entries": [
+        {
+          "topic": "Time preference",
+          "tags": [
+            "Deferred consumption",
+            "High-investment time preference"
+          ],
+          "text": "Paying now for later: it is why I am enduring a gruelling engineering degree."
+        },
+        {
+          "topic": "Risk appetite",
+          "tags": [
+            "Convexity",
+            "High-variance asymmetry"
+          ],
+          "text": "High risk, high reward."
+        },
+        {
+          "topic": "Scarcity",
+          "tags": [],
+          "open": true
+        },
+        {
+          "topic": "Work & status",
+          "tags": [
+            "Intrinsic craft"
+          ],
+          "text": "RF engineering is a craft worth doing for its own sake.",
+          "quote": "Genuine magic."
+        },
+        {
+          "topic": "Macro fragility",
+          "tags": [],
+          "open": true
+        }
+      ]
+    },
+    {
+      "id": "attention",
+      "title": "Aesthetics, Attention & Embodiment",
+      "entries": [
+        {
+          "topic": "Authenticity",
+          "tags": [
+            "Unobserved integrity"
+          ],
+          "text": "Consistency when no audience is present."
+        },
+        {
+          "topic": "Media diet",
+          "tags": [
+            "Mediation limit"
+          ],
+          "text": "A four-hour ceiling on phone screen time: a pragmatic limit, not a purity test."
+        },
+        {
+          "topic": "Body as thesis",
+          "tags": [
+            "Costly signalling",
+            "Embodied discipline"
+          ],
+          "text": "Physical conditioning, in the gym and on the bar, is non-verbal proof of fundamentals."
+        },
+        {
+          "topic": "Beauty & utility",
+          "tags": [
+            "Functionalism"
+          ],
+          "text": "Function over performative status signalling. The halo effect is real, but I reject the extremes, which are like supraphysiological doping."
+        },
+        {
+          "topic": "Memory",
+          "tags": [
+            "Signal-gated archiving"
+          ],
+          "text": "I keep only what is extraordinary or structurally instructive."
+        }
+      ]
+    },
+    {
+      "id": "relationships",
+      "title": "Relationships, Solitude & Culture",
+      "entries": [
+        {
+          "topic": "Friction in intimacy",
+          "tags": [
+            "Clean-exit preservation"
+          ],
+          "text": "Ending a misaligned relationship amicably keeps the last memory of it from slowly decaying."
+        },
+        {
+          "topic": "Tribalism",
+          "tags": [
+            "Reductionist debunking"
+          ],
+          "text": "In-group loyalty is a vestigial genetic reflex, not a virtue."
+        },
+        {
+          "topic": "Solitude",
+          "tags": [],
+          "open": true
+        },
+        {
+          "topic": "Advice",
+          "tags": [
+            "Contrarian epistemic hygiene"
+          ],
+          "text": "Advice gets critical, bias-aware filtering before it gets taken."
+        },
+        {
+          "topic": "Mentors",
+          "tags": [],
+          "text": "Thermintrees, Aperture (the early essays), Richard Dawkins and [[benatar|David Benatar]]."
+        }
+      ]
+    },
+    {
+      "id": "veganism",
+      "title": "Veganism & Moral Double Standards",
+      "entries": [
+        {
+          "topic": "Ethical consistency vs. akrasia",
+          "tags": [
+            "Moral nihilism",
+            "Error theory",
+            "Akrasia"
+          ],
+          "text": "At the meta-ethical level, morality has no objective footing. In practice I see no strong counterargument against industrial animal cruelty, and I still eat meat, out of habit and convenience."
         }
       ]
     }
   ],
-  "principles": [
+  "tensions": [
     {
-      "title": "Off social media",
-      "body": "By choice. Attention is finite; spend it on work, people and craft that compound."
+      "title": "Determinism vs. agency",
+      "body": "Luck governs everything, yet I still argue for personal accountability, discipline and clean exits."
     },
     {
-      "title": "Systems thinking",
-      "body": "Treat a life like a system: inputs, feedback loops, failure modes. TODO: POPULATE_USER_DATA — how you apply this."
+      "title": "Nihilism vs. guardrails",
+      "body": "Morality is arbitrary, yet negative rights, no non-consensual trials and an eye for an eye act as hard boundaries."
     },
     {
-      "title": "Physical discipline",
-      "body": "Train consistently. Strength, conditioning, sleep and nutrition are the substrate everything else runs on."
-    },
-    {
-      "title": "Intentionality",
-      "body": "TODO: POPULATE_USER_DATA — decide deliberately what deserves time, and say no to the rest."
+      "title": "Product vs. process",
+      "body": "I judge by outcomes and have no time for intellectual property, yet I treat RF work, the physique and unmediated moments as sacred processes."
     }
   ],
-  "principlesTitle": "Personal Philosophy"
+  "reading": [
+    {
+      "work": "The God Delusion",
+      "author": "Richard Dawkins",
+      "year": "2006"
+    },
+    {
+      "work": "Better Never to Have Been: The Harm of Coming into Existence",
+      "author": "David Benatar",
+      "year": "2006"
+    }
+  ]
 }

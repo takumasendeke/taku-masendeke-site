@@ -67,8 +67,8 @@ const frosted = landing(
 )
 const poster = landing(
   <Photo path="media/poster/poster-still.webp" alt="" className="h-full w-full object-contain object-bottom" />,
-  'Essays',
-  'How I think about belief, existence and how to live.',
+  'First principles',
+  'How I think about truth, ethics, power, technology, risk and how to live, with the tensions left in.',
   'bg-vivid-paper',
 )
 
@@ -86,7 +86,7 @@ const ITEMS: Item[] = [
   seg('sport'),
   seg('story'),
   seg('stream'),
-  { id: 'worldview', mode: 'worldview', title: 'Worldview', kicker: 'Essays', preview: poster },
+  { id: 'worldview', mode: 'worldview', title: 'Worldview', kicker: 'First principles', preview: poster },
 ]
 const GROUP: Record<Mode, string> = { engineer: 'Engineer', life: 'Life', worldview: 'Worldview' }
 

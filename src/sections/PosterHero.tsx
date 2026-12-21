@@ -3,7 +3,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Photo } from '../components/Photo'
 import { RiseLine } from '../components/Reveal'
 import { Roll } from '../components/Roll'
-import { philosophy, profile } from '../data'
+import { profile } from '../data'
 import { DYE, frame, POSTER } from '../poster/frame'
 import { SPECTRUM } from '../poster/palette'
 import { mediaSrc } from '../lib/media'
@@ -16,8 +16,12 @@ import { webgl2 } from '../lib/webgl'
 const STILL = 'media/poster/poster-still.webp'
 const MAPS = { masks: 'media/poster/poster-masks.png', photo: 'media/poster/poster-photo.jpg', word: 'media/poster/poster-word.png' }
 
-/** The parts of the Worldview page: the essays, then the principles, each with its colour. */
-const PARTS = [...philosophy.essays.map((e) => ({ id: e.id, label: e.title })), { id: 'principles', label: philosophy.principlesTitle }]
+/** The parts of the Worldview page, each with its colour. */
+const PARTS = [
+  { id: 'synthesis', label: 'Synthesis' },
+  { id: 'matrix', label: 'The matrix' },
+  { id: 'tensions', label: 'Tensions' },
+]
 
 /**
  * Worldview's landing (the paper side): the owner's side profile as a psychedelic poster on cream paper — copies of
@@ -112,7 +116,7 @@ export function PosterHero({ onNavigate }: { onNavigate: (m: Mode, anchor?: stri
             </RiseLine>
           </h1>
           <motion.p initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={lux(1.2, 0.6)} className="mt-5 max-w-[34ch] text-[16px] leading-relaxed text-muted md:mt-7 md:text-[17px] [@media(max-height:700px)]:hidden">
-            How I think about belief, existence and how to live: written plainly, from first principles, and open to argument.
+            How I think about truth, ethics, power, technology, risk and how to live: mapped, searchable, and open to argument.
           </motion.p>
           <motion.ul initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={lux(1.2, 0.75)} className="pointer-events-auto mt-6 flex flex-wrap gap-2 md:mt-8">
             {PARTS.map((p, i) => (

@@ -5,7 +5,7 @@ import { lux, pad } from '../lib/motion'
 import { Photo } from './Photo'
 import { Txt } from './Txt'
 
-// Number terms in reading order (summary, then chapters, then the essays), so footnotes run 1, 2, 3…
+// Number terms in reading order (summary, then chapters, then the worldview), so footnotes run 1, 2, 3…
 const order: string[] = []
 const scan = (t: string) => {
   for (const m of t.matchAll(/\[\[([a-z0-9-]+)\|/g)) if (!order.includes(m[1])) order.push(m[1])

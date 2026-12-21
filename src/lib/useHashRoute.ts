@@ -11,6 +11,9 @@ export type Mode = (typeof MODES)[number]
  */
 const LIFE = new Set(['life-contents', 'sport', 'archive', 'stream', ...wiki.chapters.map((c) => c.id), ...stream.entries.map((e) => `plate-${e.id}`)])
 
+/** The old Worldview essays (before Dec 2026's matrix) and where their subjects now sit. */
+const ESSAYS: Record<string, string> = { atheism: 'wv-truth', 'anti-natalism': 'wv-ethics', principles: 'synthesis' }
+
 /** "#/life/archive" → mode + in-page anchor. Hash routing works on GitHub Pages as-is. */
 function parse(): { mode: Mode; anchor?: string } {
   const [m, a] = location.hash.replace(/^#\/?/, '').split('/')
@@ -19,6 +22,10 @@ function parse(): { mode: Mode; anchor?: string } {
   if (mode === 'engineer' && anchor && LIFE.has(anchor)) {
     history.replaceState(null, '', `#/life/${anchor}`)
     return { mode: 'life', anchor }
+  }
+  if (mode === 'worldview' && anchor && ESSAYS[anchor]) {
+    history.replaceState(null, '', `#/worldview/${ESSAYS[anchor]}`)
+    return { mode, anchor: ESSAYS[anchor] }
   }
   return { mode, anchor }
 }
