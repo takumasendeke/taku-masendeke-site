@@ -46,14 +46,30 @@ const crests = () => (
   </div>
 )
 
-const poster = () => (
+/** The landings in small: Engineer's point cloud (its night still), Life's frosted portrait, Worldview's poster. */
+const landing = (img: React.ReactNode, label: string, line: string, ground = '') => () => (
   <div className="flex h-full flex-col">
-    <div className="aspect-[16/10] overflow-hidden rounded-[1.5rem] bg-life-paper">
-      <Photo path="media/life/poster-still.webp" alt="" className="h-full w-full object-contain object-bottom" />
-    </div>
-    <p className="label mt-6">Off the clock</p>
-    <p className="mt-2 max-w-md text-[15px] leading-relaxed text-muted">Sport, the story from Harare to Cape Town, and the photographs.</p>
+    <div className={`aspect-[16/10] overflow-hidden rounded-[1.5rem] ${ground}`}>{img}</div>
+    <p className="label mt-6">{label}</p>
+    <p className="mt-2 max-w-md text-[15px] leading-relaxed text-muted">{line}</p>
   </div>
+)
+const lidar = landing(
+  <Photo path="media/lidar/portrait-night.webp" alt="" loading="eager" className="h-full w-full object-cover object-[50%_30%]" />,
+  `${profile.title} — ${profile.location}`,
+  'The antenna, the RF design tools, the record, the schools and the grades.',
+  'bg-ink',
+)
+const frosted = landing(
+  <Photo path="media/portrait.jpg" alt="" className="h-full w-full scale-110 object-cover object-[50%_43%] blur-[6px]" />,
+  'Off the clock',
+  'Sport, the story from Harare to Cape Town, and the photographs.',
+)
+const poster = landing(
+  <Photo path="media/poster/poster-still.webp" alt="" className="h-full w-full object-contain object-bottom" />,
+  'Essays',
+  'How I think about belief, existence and how to live.',
+  'bg-vivid-paper',
 )
 
 const seg = (id: Segment['id']) => {
@@ -63,27 +79,14 @@ const seg = (id: Segment['id']) => {
 
 /** Every part of the site, by page. */
 const ITEMS: Item[] = [
-  {
-    id: 'cover',
-    mode: 'engineer',
-    title: 'Cover',
-    kicker: profile.title,
-    preview: () => (
-      <div className="flex h-full flex-col">
-        <div className="aspect-[16/10] overflow-hidden rounded-[1.5rem]">
-          <Photo path="media/portrait.jpg" alt="" loading="eager" className="h-full w-full object-cover object-[50%_43%] blur-[6px] scale-110" />
-        </div>
-        <p className="label mt-6">{profile.title} — {profile.location}</p>
-      </div>
-    ),
-  },
+  { id: 'cover', mode: 'engineer', title: 'Engineer', kicker: profile.title, preview: lidar },
   seg('career'),
   { id: 'education', mode: 'engineer', anchor: 'education', title: 'Education', kicker: 'Schools & grades', preview: crests },
-  { id: 'life', mode: 'life', title: 'Life', kicker: 'Off the clock', preview: poster },
+  { id: 'life', mode: 'life', title: 'Life', kicker: 'Off the clock', preview: frosted },
   seg('sport'),
   seg('story'),
   seg('stream'),
-  seg('worldview'),
+  { id: 'worldview', mode: 'worldview', title: 'Worldview', kicker: 'Essays', preview: poster },
 ]
 const GROUP: Record<Mode, string> = { engineer: 'Engineer', life: 'Life', worldview: 'Worldview' }
 

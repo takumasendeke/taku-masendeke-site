@@ -8,9 +8,10 @@ import { type Side, setTheme } from './lib/theme'
 import { type Mode, useHashRoute } from './lib/useHashRoute'
 import { useOpened } from './lib/useOpened'
 import { Calibre } from './sections/Calibre'
-import { Cover } from './sections/Cover'
 import { Education } from './sections/Education'
 import { Footer } from './sections/Footer'
+import { Intro } from './sections/Intro'
+import { LidarHero } from './sections/LidarHero'
 
 // Kept out of the first script: the overlays load the first time they open, Life and Worldview on
 // their routes. Once the page has loaded they are all fetched at idle, so a first open rarely waits.
@@ -18,18 +19,18 @@ const chunks = {
   menu: () => import('./components/MenuDrawer'),
   search: () => import('./components/SearchOverlay'),
   gallery: () => import('./components/StreamGallery'),
+  lidar: () => import('./lidar/lidar'), // Engineer's point cloud (three.js is shared with Life's cover)
   life: () => import('./sections/Life'),
-  poster: () => import('./life/poster'), // Life's poster (raw WebGL 2)
   worldview: () => import('./sections/Worldview'),
-  lidar: () => import('./worldview/lidar'), // Worldview's point cloud (three.js is shared with the cover)
+  poster: () => import('./poster/poster'), // Worldview's poster (raw WebGL 2)
 }
 const MenuDrawer = lazy(() => chunks.menu().then((m) => ({ default: m.MenuDrawer })))
 const SearchOverlay = lazy(() => chunks.search().then((m) => ({ default: m.SearchOverlay })))
 const Life = lazy(() => chunks.life().then((m) => ({ default: m.Life })))
 const Worldview = lazy(() => chunks.worldview().then((m) => ({ default: m.Worldview })))
 
-/** Each route's side of the palette (src/lib/theme.ts). */
-const SIDE: Record<Mode, Side> = { engineer: 'light', life: 'life', worldview: 'dark' }
+/** Each route's side of the palette (src/lib/theme.ts), the one its landing was made for. */
+const SIDE: Record<Mode, Side> = { engineer: 'dark', life: 'light', worldview: 'paper' }
 
 function usePrefetch() {
   useEffect(() => {
@@ -120,16 +121,20 @@ function Site() {
           <Suspense fallback={null}>
             {mode === 'engineer' ? (
               <>
-                {/* The cover glass shatters into the intro; the page then runs on as one continuous
-                    ground. Engineering only: what a recruiter came for. */}
-                <Cover />
-                <Calibre anchor={anchor} />
-                <Education />
+                {/* The point cloud, fixed behind the page, falls back as the intro rises over it; the
+                    page then runs on as one continuous dark ground. Engineering only: what a
+                    recruiter came for. */}
+                <LidarHero />
+                <div className="relative z-10">
+                  <Intro />
+                  <Calibre anchor={anchor} />
+                  <Education />
+                </div>
               </>
             ) : mode === 'life' ? (
               <Life anchor={anchor} onNavigate={navigate} />
             ) : (
-              <Worldview />
+              <Worldview onNavigate={navigate} />
             )}
             <Footer mode={mode} onNavigate={navigate} />
           </Suspense>

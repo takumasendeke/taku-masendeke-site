@@ -1,8 +1,8 @@
 /**
- * Life's landing: the owner's side profile as a psychedelic poster, drawn live by one fragment
+ * Worldview's landing: the owner's side profile as a psychedelic poster, drawn live by one fragment
  * shader (raw WebGL 2, no three.js).
  *
- * The composition (baked by scripts/bake-life.py into the maps it samples): the head on cream
+ * The composition (baked by scripts/bake-poster.py into the maps it samples): the head on cream
  * paper with its hair turned into a flat colour, copies of the head nested into the ear, each
  * smaller by K (log-polar bands around the ear: a point's band is log(r / R(θ)) / log K, R being
  * the head's outline around the ear), every copy's face a duotone of the photograph in its own
@@ -36,7 +36,7 @@
  * The poster fades in once the theme flip has landed (`when`), the sway settling from a larger
  * swell as it does. It draws only while the landing is on screen, at 30 fps while nothing but the
  * sway moves. Leaving the route disposes every GL object and drops the context. Under reduced
- * motion, without WebGL 2, or if the maps or the context fail, LifeHero shows the still instead.
+ * motion, without WebGL 2, or if the maps or the context fail, PosterHero shows the still instead.
  */
 import { reportBroken } from '../lib/media'
 import { DYE, frame, POSTER } from './frame'
@@ -44,7 +44,7 @@ import { DYE, frame, POSTER } from './frame'
 export type PosterOptions = {
   /** The landing section: the pointer stirs the poster only over it. */
   hero: HTMLElement
-  /** The baked maps (scripts/bake-life.py), resolved against the base path. */
+  /** The baked maps (scripts/bake-poster.py), resolved against the base path. */
   maps: { masks: string; photo: string; word: string }
   /** Schedules the start (the poster waits for the theme flip to land). Returns a cancel. */
   when: (start: () => void) => () => void
@@ -399,7 +399,7 @@ function image(src: string) {
   return img.decode().then(
     () => img,
     (err) => {
-      reportBroken(img, 'Life poster map')
+      reportBroken(img, 'Worldview poster map')
       throw err
     },
   )

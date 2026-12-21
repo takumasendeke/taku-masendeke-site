@@ -1,5 +1,5 @@
 """
-Bake the Life landing's poster (src/life/poster.ts) from the owner's side profile.
+Bake the Life landing's poster (src/poster/poster.ts) from the owner's side profile.
 
 The poster: the head in profile on cream paper, the hair turned into flat colour, nested copies of
 the head shrinking into the ear (each with its face as a duotone), ENIGMATIC lettered around the
@@ -31,8 +31,8 @@ Requirements (offline, once): python3 with mediapipe, scipy, pillow, fonttools; 
 and a static instance of Fraunces (SIL OFL) at opsz 144, wght 900, SOFT 100, WONK 1, made from
 @fontsource-variable/fraunces's latin "full" file with fontTools' instancer:
   fonttools varLib.instancer fraunces-latin-full-normal.woff2 opsz=144 wght=900 SOFT=100 WONK=1 -o fraunces-soft-black.ttf
-Usage: bake-life.py PHOTO MODELS_DIR FONT_TTF OUT_DIR CONFIG_JSON
-  python3 scripts/bake-life.py scripts/life/profile-side.jpg MODELS fraunces-soft-black.ttf public/media/life src/life/poster.json
+Usage: bake-poster.py PHOTO MODELS_DIR FONT_TTF OUT_DIR CONFIG_JSON
+  python3 scripts/bake-poster.py scripts/poster/profile-side.jpg MODELS fraunces-soft-black.ttf public/media/poster src/poster/poster.json
 """
 import json
 import sys
@@ -191,7 +191,7 @@ for r in rows:
 Image.fromarray(atlas, 'L').save(f'{out}/poster-word.png', optimize=True)
 
 cfg = {
-    '_about': 'Written by scripts/bake-life.py: the Life poster\'s geometry. Pixels of the crop of scripts/life/profile-side.jpg.',
+    '_about': 'Written by scripts/bake-poster.py: the Life poster\'s geometry. Pixels of the crop of scripts/poster/profile-side.jpg.',
     'size': [int(cw), int(ch)],
     'crop': [int(x0), int(y0)],
     'centre': [round(cx, 1), round(cy, 1)],

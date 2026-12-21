@@ -8,16 +8,16 @@ import { mediaSrc } from '../lib/media'
 import { lux } from '../lib/motion'
 import { afterFlip } from '../lib/theme'
 import { webgl2 } from '../lib/webgl'
-import { FACE, frame } from '../worldview/frame'
+import { FACE, frame } from '../lidar/frame'
 
 /** The portrait cut out of its wall and graded for the dark page (scripts/bake-face.py). */
-const STILL = 'media/worldview/portrait-night.webp'
-const MAPS = { geometry: 'media/worldview/face-geometry.png', surface: 'media/worldview/face-surface.png' }
+const STILL = 'media/lidar/portrait-night.webp'
+const MAPS = { geometry: 'media/lidar/face-geometry.png', surface: 'media/lidar/face-surface.png' }
 
 /**
- * Worldview's landing: the owner's portrait as a point cloud lit by the pointer
- * (src/worldview/lidar.ts, loaded on demand), with glyphs falling behind it and a contour terrain
- * below. The canvas is fixed behind the page: scrolling on, the Worldview header comes up over the
+ * The Engineer page's landing (the dark side): the owner's portrait as a point cloud lit by the
+ * pointer (src/lidar/lidar.ts, loaded on demand), with glyphs falling behind it and a contour
+ * terrain below. The canvas is fixed behind the page: scrolling on, the intro comes up over the
  * cloud as it falls back and fades, so there is no gap between the two.
  *
  * The cloud fades in once the theme flip has landed; no photograph shows before it. The still
@@ -25,7 +25,7 @@ const MAPS = { geometry: 'media/worldview/face-geometry.png', surface: 'media/wo
  * only the stand-in: under reduced motion, without WebGL 2, or if the engine fails or loses its
  * context, it shows instead, crisp.
  */
-export function WorldviewHero() {
+export function LidarHero() {
   const reduce = !!useReducedMotion()
   const hero = useRef<HTMLElement>(null)
   const still = useRef<HTMLDivElement>(null)
@@ -62,7 +62,7 @@ export function WorldviewHero() {
     const fail = () => {
       if (!disposed) setFailed(true)
     }
-    import('../worldview/lidar').then((m) => {
+    import('../lidar/lidar').then((m) => {
       if (disposed) return
       stop = m.createLidar(cv, {
         hero: el,
@@ -79,7 +79,7 @@ export function WorldviewHero() {
   }, [scan])
 
   return (
-    <section ref={hero} aria-label="Worldview" className="relative h-[100svh]">
+    <section ref={hero} id="cover" className="relative h-[100svh]">
       {/* The box is always there: it measures the frame for the crosshairs. */}
       <div ref={still} className="absolute inset-x-0 top-0 h-[100lvh] overflow-hidden">
         {!scan && (
@@ -96,17 +96,18 @@ export function WorldviewHero() {
 
       {/* The name, as on the cover: difference blend on the layer itself. */}
       <div className="pointer-events-none absolute inset-x-0 top-0 z-10 h-[100svh] mix-blend-difference">
-        <p aria-hidden className="absolute inset-0 mx-auto max-w-[1600px] px-5 text-[#f4f4f2] md:px-10">
-          <span className="editorial absolute left-5 top-[19%] text-[clamp(3.4rem,12.5vw,13rem)] leading-[0.85] md:left-10 md:top-[16%]">
+        <h1 className="absolute inset-0 mx-auto max-w-[1600px] px-5 text-[#f4f4f2] md:px-10">
+          <span className="sr-only">{profile.name}</span>
+          <span aria-hidden className="editorial absolute left-5 top-[19%] text-[clamp(3.4rem,12.5vw,13rem)] leading-[0.85] md:left-10 md:top-[16%]">
             <RiseLine delay={0.35}>Takudzwa</RiseLine>
           </span>
-          <span className="editorial absolute right-5 bottom-[17%] text-right text-[clamp(3.4rem,12.5vw,13rem)] leading-[0.85] md:right-10 md:bottom-[14%]">
+          <span aria-hidden className="editorial absolute right-5 bottom-[17%] text-right text-[clamp(3.4rem,12.5vw,13rem)] leading-[0.85] md:right-10 md:bottom-[14%]">
             <RiseLine delay={0.55} className="text-[0.22em] italic tracking-[0.02em]">
               Antony
             </RiseLine>
             <RiseLine delay={0.5}>Masendeke</RiseLine>
           </span>
-        </p>
+        </h1>
       </div>
 
       {/* Instrument marks and corner notes */}
@@ -129,7 +130,7 @@ export function WorldviewHero() {
         </motion.div>
 
         <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={lux(1.4, 0.8)} className="label absolute left-5 top-20 text-white md:left-10 md:top-24">
-          <span className="text-white">Worldview</span> — Vol. III
+          <span className="text-white">Monograph</span> — Vol. I
         </motion.p>
         <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={lux(1.4, 0.9)} className="label absolute right-5 top-20 text-right text-white md:right-10 md:top-24">
           {scan ? (

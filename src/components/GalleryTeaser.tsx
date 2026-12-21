@@ -22,14 +22,14 @@ export function GalleryTeaser({ entries, total, onOpen }: { entries: StreamEntry
       <span className="relative z-10 flex flex-col justify-between gap-10 p-8 md:p-14">
         <span className="label !text-white/50">The full stream</span>
         <span>
-          <span className="wide block text-[clamp(2.1rem,3.7vw,3.9rem)] leading-[0.95]">
+          <span className="serif block text-[clamp(2.6rem,5vw,5rem)] leading-[0.95]">
             {total} plates.
             <br />
             <span className="text-white/45">{total - 6} more to see.</span>
           </span>
           <span className="mt-8 inline-flex h-12 items-center gap-3 rounded-full bg-white pl-6 pr-2 text-[12px] font-medium tracking-[0.08em] text-night uppercase">
             View all photographs
-            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-life-amber text-life-ink transition-transform duration-700 ease-lux group-hover:rotate-45">
+            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-accent text-white transition-transform duration-700 ease-lux group-hover:rotate-45">
               <ArrowUpRight className="h-4 w-4" strokeWidth={1.5} />
             </span>
           </span>

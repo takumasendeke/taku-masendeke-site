@@ -8,14 +8,15 @@
     <meta name="theme-color" content="#EDEDEA" />
     <meta name="color-scheme" content="light" />
     <script>
-      // Worldview is the site's dark side and Life its paper side (src/lib/theme.ts): set them
-      // before the first paint, so a direct link never flashes the Engineer page's grey.
-      ;[['worldview', 'dark', '#0d0e11'], ['life', 'life', '#f4f0e7']].forEach(function (s) {
-        if (new RegExp('^#\\/?' + s[0] + '(\\/|$)').test(location.hash)) {
-          document.documentElement.dataset.theme = s[1]
-          document.querySelector('meta[name="theme-color"]').content = s[2]
-        }
-      })
+      // Engineer (the home page, no hash) is the site's dark side and Worldview its paper side
+      // (src/lib/theme.ts): set them before the first paint, so a direct link never flashes the
+      // Life page's grey.
+      ;(function (h) {
+        var s = /^#?\/?(worldview)(\/|$)/.test(h) ? ['paper', '#f4f0e7'] : /^#?\/?(life)(\/|$)/.test(h) ? null : ['dark', '#0d0e11']
+        if (!s) return
+        document.documentElement.dataset.theme = s[0]
+        document.querySelector('meta[name="theme-color"]').content = s[1]
+      })(location.hash)
     </script>
     <!--seo-->
     <style>

@@ -1,43 +1,44 @@
 /**
- * The site has three sides, one per route: light (Engineer), paper (Life) and dark (Worldview).
+ * The site has three sides, one per route: dark (Engineer, under the point cloud), light (Life,
+ * under the frosted cover) and paper (Worldview, under the poster).
  * Three weights, one per side and always summing to 1, move every colour token at once: during a
  * flip each token is a mix of its three values by those weights (`:root[data-flip]` in
  * src/index.css, two nested `color-mix(in oklab, …)`s), and the landings' WebGL reads the same
- * weights each frame (`themeProgress` is the dark side's: the Worldview point cloud's alpha
+ * weights each frame (`themeProgress` is the dark side's: the Engineer point cloud's alpha
  * follows it), so the page and the canvases turn together.
  *
  * At rest there is nothing in between: light is the stylesheet as written, dark is
- * `data-theme="dark"` on <html> and paper is `data-theme="life"`. A flip adds `data-flip` and
+ * `data-theme="dark"` on <html> and paper is `data-theme="paper"`. A flip adds `data-flip` and
  * inline weights for its 1.4 s and removes them when it lands, so nothing of one side lingers on
  * another. A flip that changes course midway (a third route chosen while the colours are still
  * moving) carries on from wherever they are. index.html sets `data-theme` before the first paint
- * for a direct #/worldview or #/life link.
+ * for a direct link (no hash, #/engineer: dark; #/worldview: paper).
  */
 
-export type Side = 'light' | 'life' | 'dark'
+export type Side = 'light' | 'paper' | 'dark'
 
 const root = document.documentElement
 // <meta name="theme-color">: the browser's own bar.
-const CHROME: Record<Side, string> = { light: '#ededea', life: '#f4f0e7', dark: '#0d0e11' }
-const SIDES: Side[] = ['light', 'life', 'dark']
+const CHROME: Record<Side, string> = { light: '#ededea', paper: '#f4f0e7', dark: '#0d0e11' }
+const SIDES: Side[] = ['light', 'paper', 'dark']
 
 /** Full flip from one side to another. Its midpoint falls where the route crossfade swaps pages. */
 const DURATION = 1400
 
-const sideOf = (v?: string): Side => (v === 'dark' || v === 'life' ? v : 'light')
+const sideOf = (v?: string): Side => (v === 'dark' || v === 'paper' ? v : 'light')
 const onehot = (s: Side): number[] => SIDES.map((x) => (x === s ? 1 : 0))
 
-let w = onehot(sideOf(root.dataset.theme)) // light, life, dark
+let w = onehot(sideOf(root.dataset.theme)) // light, paper, dark
 let target: Side = sideOf(root.dataset.theme)
 let raf = 0
 let flips = 0 // counts flips, so a late clean-up never ends a newer one's
 const landed = new Set<() => void>()
 
-/** How dark the page is this frame: 0 … 1 (Worldview). */
+/** How dark the page is this frame: 0 … 1 (Engineer). */
 export const themeProgress = () => w[2]
 
-/** How much of the Life side's paper the page is this frame: 0 … 1. */
-export const lifeProgress = () => w[1]
+/** How much of the paper side the page is this frame: 0 … 1 (Worldview). */
+export const paperProgress = () => w[1]
 
 /** True while the colours are on their way from one side to another. */
 export const flipping = () => raf !== 0

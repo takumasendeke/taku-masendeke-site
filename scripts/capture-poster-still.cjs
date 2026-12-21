@@ -1,36 +1,36 @@
 /**
- * Capture the Life poster's still (public/media/life/poster-still.webp) from the live shader, so
+ * Capture the Worldview poster's still (public/media/poster/poster-still.webp) from the live shader, so
  * the stand-in (reduced motion, no WebGL 2, a failed engine) is the very same picture.
  *
- * It opens the Life landing in Chromium with a fixed frame (window.__LIFE_FRAME__, read by
- * src/life/frame.ts) and a viewport just big enough for the crop widened by the dye's reach (DYE)
+ * It opens the Worldview landing in Chromium with a fixed frame (window.__POSTER_FRAME__, read by
+ * src/poster/frame.ts) and a viewport just big enough for the crop widened by the dye's reach (DYE)
  * at the sides and the top, waits for the poster to fade in and the dye to finish spilling, reads
  * the canvas back inside an animation frame (right after the engine has drawn it), crops it to the
- * box LifeHero places the still in (the --px/--py/--pw/--ph it sets on the landing), and writes a
+ * box PosterHero places the still in (the --px/--py/--pw/--ph it sets on the landing), and writes a
  * WebP with the paper left transparent. Re-run it whenever the bake or the shader changes.
  *
  * Requirements: Playwright with its Chromium (`require('playwright')`), and the site served
  * (`npm run dev` or `npm run preview`).
- * Usage: node scripts/capture-life-still.cjs URL OUT [PX_PER_CROP_PX]
- *   node scripts/capture-life-still.cjs http://localhost:5173/#/life public/media/life/poster-still.webp 1
+ * Usage: node scripts/capture-poster-still.cjs URL OUT [PX_PER_CROP_PX]
+ *   node scripts/capture-poster-still.cjs http://localhost:5173/#/worldview public/media/poster/poster-still.webp 1
  */
 const fs = require('fs')
 const { chromium } = require('playwright')
 
 const [url, out, k = '1'] = process.argv.slice(2)
-const DYE = 560 // = DYE in src/life/frame.ts
-if (!url || !out) throw new Error('usage: capture-life-still.cjs URL OUT [PX_PER_CROP_PX]')
+const DYE = 560 // = DYE in src/poster/frame.ts
+if (!url || !out) throw new Error('usage: capture-poster-still.cjs URL OUT [PX_PER_CROP_PX]')
 
 ;(async () => {
   const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
-  const poster = JSON.parse(fs.readFileSync('src/life/poster.json', 'utf8'))
+  const poster = JSON.parse(fs.readFileSync('src/poster/poster.json', 'utf8'))
   const [cropW, cropH] = poster.size
   const K = Number(k)
   const outW = Math.round((cropW + 2 * DYE) * K), outH = Math.round((cropH + DYE) * K)
   const page = await browser.newPage({ viewport: { width: outW, height: outH }, deviceScaleFactor: 1 })
-  await page.addInitScript((f) => (window.__LIFE_FRAME__ = f), { s: K, x: DYE * K, y: DYE * K })
+  await page.addInitScript((f) => (window.__POSTER_FRAME__ = f), { s: K, x: DYE * K, y: DYE * K })
   await page.goto(url, { waitUntil: 'load' })
-  await page.waitForSelector('section[aria-labelledby="life-title"] canvas')
+  await page.waitForSelector('section[aria-labelledby="worldview-title"] canvas')
   await page.waitForTimeout(11000) // the fade-in, the dye's spill and the sway's settling
   // A pointer on the page (far from the poster, and still) keeps the engine drawing every frame.
   await page.mouse.move(2, outH - 2)
@@ -38,7 +38,7 @@ if (!url || !out) throw new Error('usage: capture-life-still.cjs URL OUT [PX_PER
   const data = await page.evaluate(
     () =>
       new Promise((resolve, reject) => {
-        const hero = document.querySelector('section[aria-labelledby="life-title"]')
+        const hero = document.querySelector('section[aria-labelledby="worldview-title"]')
         const canvas = hero.querySelector('canvas')
         const css = getComputedStyle(hero)
         const [x, y, w, h] = ['--px', '--py', '--pw', '--ph'].map((v) => parseFloat(css.getPropertyValue(v)))

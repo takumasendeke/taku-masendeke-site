@@ -82,7 +82,7 @@ const TONE: Record<string, number> = { '01': 0, '02': 0.45, '03': 0.7, '04': 0.9
 
 /**
  * Section header: `01 / Label` over a crosshair hairline, oversized title, optional lede, and the part's photograph beside it.
- * On Life the title takes the wide black face (`wide`) and the loop is a band of colours (`bands`, see `Loops`).
+ * On a vivid page the title takes the wide black face (`wide`) and the loop is a band of colours (`bands`, see `Loops`).
  */
 export function SectionHead({ index, label, title, lede, id, segment: seg, aside, bands, wide = false }: { index: string; label: string; title: ReactNode; lede?: string; id?: string; segment?: SegmentId; aside?: ReactNode; bands?: readonly string[]; wide?: boolean }) {
   const s = seg && segment(seg)
@@ -102,7 +102,7 @@ export function SectionHead({ index, label, title, lede, id, segment: seg, aside
           </MaskText>
           {lede && (
             <Fade delay={0.15}>
-              {/* On Life the lede is ink: the colour bands of the loop pass behind it. */}
+              {/* Wide (vivid) heads keep the lede in ink: the colour bands of the loop pass behind it. */}
               <p className={`mt-8 max-w-2xl text-[17px] leading-[1.75] ${wide ? 'text-fg' : 'text-muted'}`}>{lede}</p>
             </Fade>
           )}

@@ -6,7 +6,7 @@ import { useEffect, useRef, type RefObject } from 'react'
  * It starts blank, enters from the left edge, sweeps behind the title and throws one big
  * loop that crosses over itself (the shape the owner chose), then runs out at the bottom.
  * Each section gets a slightly different shade of the accent, light near the top of the
- * page and deeper further down (`tone`). On Life the tube is a band of colours instead
+ * page and deeper further down (`tone`). On Worldview the tube is a band of colours instead
  * (`bands`, outer → inner: stroke classes): one stroke per colour on the same route, each
  * narrower than the last, so the tube shows concentric stripes like the poster's rings.
  *

@@ -5,7 +5,7 @@
 @import '@fontsource-variable/dm-sans';
 @import '@fontsource-variable/inter-tight';
 @import '@fontsource/anton/latin-400.css';
-/* Life's display face: Archivo with its width axis, set wide and black (only fetched where used). */
+/* Worldview's display face: Archivo with its width axis, set wide and black (only fetched where used). */
 @import '@fontsource-variable/archivo/wdth.css';
 @import 'tailwindcss';
 
@@ -17,8 +17,8 @@
   /* Numbers, indices and specs: Apple's system face (SF Pro) where available. */
   --font-mono: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', 'Helvetica Neue', system-ui, sans-serif;
 
-  /* Light studio canvas, near-black ink, one electric accent (Engineer); Life turns the same
-     names to warm paper and ink, Worldview to their night side. The values of all three sides
+  /* Light studio canvas, near-black ink, one electric accent (Life); Worldview turns the same
+     names to warm paper and ink, Engineer to their night side. The values of all three sides
      are in :root below, and these names are what the utilities use. Never `@theme inline`: the
      flip relies on utilities reading these variables. */
   --color-canvas: var(--light-canvas);
@@ -35,15 +35,15 @@
   /* Constants that never flip: the cursor disc stays a light disc with dark type, scrims stay dark. */
   --color-paper: #ededea;
   --color-ink: #0e0f12;
-  /* Life's colours, constants too: fills, bands and tubes on the paper (text stays ink). */
-  --color-life-red: #ff4d2e;
-  --color-life-amber: #ffb800;
-  --color-life-mint: #22d398;
-  --color-life-blue: #3d6bff;
-  --color-life-pink: #ff5fa2;
-  --color-life-violet: #7b4dff;
-  --color-life-ink: #101114;
-  --color-life-paper: #f4f0e7;
+  /* Worldview's bright colours, constants too: fills, bands and tubes on the paper (text stays ink). */
+  --color-vivid-red: #ff4d2e;
+  --color-vivid-amber: #ffb800;
+  --color-vivid-mint: #22d398;
+  --color-vivid-blue: #3d6bff;
+  --color-vivid-pink: #ff5fa2;
+  --color-vivid-violet: #7b4dff;
+  --color-vivid-ink: #101114;
+  --color-vivid-paper: #f4f0e7;
 
   --ease-lux: cubic-bezier(0.16, 1, 0.3, 1);
 
@@ -53,8 +53,8 @@
 }
 
 @layer base {
-  /* The three sides of the palette. Light is the page as written (Engineer); paper is
-     <html data-theme="life">, dark is <html data-theme="dark"> (Worldview). During a flip
+  /* The three sides of the palette. Light is the page as written (Life); paper is
+     <html data-theme="paper"> (Worldview), dark is <html data-theme="dark"> (Engineer). During a flip
      (src/lib/theme.ts) <html data-flip> makes every token a mix of its three values by the
      weights the flip sets (--mix-d: dark against light, --mix-f: paper against both), so one
      tween moves the whole page. */
@@ -86,31 +86,31 @@
     --dark-night: #18191e;
 
     /* Warm paper and ink. The accent is a deep vermilion, dark enough for small type on the
-       paper; the bright colours are the life-* constants. */
-    --life-canvas: #f4f0e7;
-    --life-surface: #eae5d9;
-    --life-surface-2: #dfd9cb;
-    --life-fg: #101114;
-    --life-fg-soft: #2b2c31;
-    --life-muted: #5b5c62;
-    --life-faint: #8c8b8d;
-    --life-accent: #c93117;
-    --life-line: rgba(16, 17, 20, 0.12);
-    --life-line-2: rgba(16, 17, 20, 0.2);
-    --life-night: #101114;
+       paper; the bright colours are the vivid-* constants. */
+    --paper-canvas: #f4f0e7;
+    --paper-surface: #eae5d9;
+    --paper-surface-2: #dfd9cb;
+    --paper-fg: #101114;
+    --paper-fg-soft: #2b2c31;
+    --paper-muted: #5b5c62;
+    --paper-faint: #8c8b8d;
+    --paper-accent: #c93117;
+    --paper-line: rgba(16, 17, 20, 0.12);
+    --paper-line-2: rgba(16, 17, 20, 0.2);
+    --paper-night: #101114;
   }
-  :root[data-theme='life'] {
-    --color-canvas: var(--life-canvas);
-    --color-surface: var(--life-surface);
-    --color-surface-2: var(--life-surface-2);
-    --color-fg: var(--life-fg);
-    --color-fg-soft: var(--life-fg-soft);
-    --color-muted: var(--life-muted);
-    --color-faint: var(--life-faint);
-    --color-accent: var(--life-accent);
-    --color-line: var(--life-line);
-    --color-line-2: var(--life-line-2);
-    --color-night: var(--life-night);
+  :root[data-theme='paper'] {
+    --color-canvas: var(--paper-canvas);
+    --color-surface: var(--paper-surface);
+    --color-surface-2: var(--paper-surface-2);
+    --color-fg: var(--paper-fg);
+    --color-fg-soft: var(--paper-fg-soft);
+    --color-muted: var(--paper-muted);
+    --color-faint: var(--paper-faint);
+    --color-accent: var(--paper-accent);
+    --color-line: var(--paper-line);
+    --color-line-2: var(--paper-line-2);
+    --color-night: var(--paper-night);
   }
   :root[data-theme='dark'] {
     color-scheme: dark;
@@ -128,17 +128,17 @@
   }
   /* After [data-theme]: while both are set, the flip wins. */
   :root[data-flip] {
-    --color-canvas: color-mix(in oklab, color-mix(in oklab, var(--light-canvas), var(--dark-canvas) var(--mix-d, 0%)), var(--life-canvas) var(--mix-f, 0%));
-    --color-surface: color-mix(in oklab, color-mix(in oklab, var(--light-surface), var(--dark-surface) var(--mix-d, 0%)), var(--life-surface) var(--mix-f, 0%));
-    --color-surface-2: color-mix(in oklab, color-mix(in oklab, var(--light-surface-2), var(--dark-surface-2) var(--mix-d, 0%)), var(--life-surface-2) var(--mix-f, 0%));
-    --color-fg: color-mix(in oklab, color-mix(in oklab, var(--light-fg), var(--dark-fg) var(--mix-d, 0%)), var(--life-fg) var(--mix-f, 0%));
-    --color-fg-soft: color-mix(in oklab, color-mix(in oklab, var(--light-fg-soft), var(--dark-fg-soft) var(--mix-d, 0%)), var(--life-fg-soft) var(--mix-f, 0%));
-    --color-muted: color-mix(in oklab, color-mix(in oklab, var(--light-muted), var(--dark-muted) var(--mix-d, 0%)), var(--life-muted) var(--mix-f, 0%));
-    --color-faint: color-mix(in oklab, color-mix(in oklab, var(--light-faint), var(--dark-faint) var(--mix-d, 0%)), var(--life-faint) var(--mix-f, 0%));
-    --color-accent: color-mix(in oklab, color-mix(in oklab, var(--light-accent), var(--dark-accent) var(--mix-d, 0%)), var(--life-accent) var(--mix-f, 0%));
-    --color-line: color-mix(in oklab, color-mix(in oklab, var(--light-line), var(--dark-line) var(--mix-d, 0%)), var(--life-line) var(--mix-f, 0%));
-    --color-line-2: color-mix(in oklab, color-mix(in oklab, var(--light-line-2), var(--dark-line-2) var(--mix-d, 0%)), var(--life-line-2) var(--mix-f, 0%));
-    --color-night: color-mix(in oklab, color-mix(in oklab, var(--light-night), var(--dark-night) var(--mix-d, 0%)), var(--life-night) var(--mix-f, 0%));
+    --color-canvas: color-mix(in oklab, color-mix(in oklab, var(--light-canvas), var(--dark-canvas) var(--mix-d, 0%)), var(--paper-canvas) var(--mix-f, 0%));
+    --color-surface: color-mix(in oklab, color-mix(in oklab, var(--light-surface), var(--dark-surface) var(--mix-d, 0%)), var(--paper-surface) var(--mix-f, 0%));
+    --color-surface-2: color-mix(in oklab, color-mix(in oklab, var(--light-surface-2), var(--dark-surface-2) var(--mix-d, 0%)), var(--paper-surface-2) var(--mix-f, 0%));
+    --color-fg: color-mix(in oklab, color-mix(in oklab, var(--light-fg), var(--dark-fg) var(--mix-d, 0%)), var(--paper-fg) var(--mix-f, 0%));
+    --color-fg-soft: color-mix(in oklab, color-mix(in oklab, var(--light-fg-soft), var(--dark-fg-soft) var(--mix-d, 0%)), var(--paper-fg-soft) var(--mix-f, 0%));
+    --color-muted: color-mix(in oklab, color-mix(in oklab, var(--light-muted), var(--dark-muted) var(--mix-d, 0%)), var(--paper-muted) var(--mix-f, 0%));
+    --color-faint: color-mix(in oklab, color-mix(in oklab, var(--light-faint), var(--dark-faint) var(--mix-d, 0%)), var(--paper-faint) var(--mix-f, 0%));
+    --color-accent: color-mix(in oklab, color-mix(in oklab, var(--light-accent), var(--dark-accent) var(--mix-d, 0%)), var(--paper-accent) var(--mix-f, 0%));
+    --color-line: color-mix(in oklab, color-mix(in oklab, var(--light-line), var(--dark-line) var(--mix-d, 0%)), var(--paper-line) var(--mix-f, 0%));
+    --color-line-2: color-mix(in oklab, color-mix(in oklab, var(--light-line-2), var(--dark-line-2) var(--mix-d, 0%)), var(--paper-line-2) var(--mix-f, 0%));
+    --color-night: color-mix(in oklab, color-mix(in oklab, var(--light-night), var(--dark-night) var(--mix-d, 0%)), var(--paper-night) var(--mix-f, 0%));
   }
   /* Colour transitions would chase the moving tokens and lag behind the page: during the flip
      (and two frames after it lands, data-flipping) only motion keeps its transitions. */
@@ -206,7 +206,7 @@
     letter-spacing: -0.02em;
     line-height: 1;
   }
-  /* Life's display: Archivo at its widest and heaviest, set tight. */
+  /* Worldview's display: Archivo at its widest and heaviest, set tight. */
   .wide {
     font-family: var(--font-wide);
     font-stretch: 125%;

@@ -21,13 +21,13 @@ function Row({ items, dir, tilt }: { items: string[]; dir: 'left' | 'right'; til
       {run.map((t, i) => (
         <Fragment key={i}>
           <span className="whitespace-nowrap px-[0.45em] pt-[0.06em]">{t}</span>
-          <span className="h-[0.16em] w-[0.16em] shrink-0 rounded-full bg-white" />
+          <span className="h-[0.16em] w-[0.16em] shrink-0 rounded-full bg-canvas" />
         </Fragment>
       ))}
     </div>
   )
   return (
-    <div className="relative left-1/2 w-[130vw] -translate-x-1/2 bg-night py-[0.14em] text-white" style={{ rotate: `${tilt}deg` }}>
+    <div className="relative left-1/2 w-[130vw] -translate-x-1/2 bg-fg py-[0.14em] text-canvas" style={{ rotate: `${tilt}deg` }}>
       <div className="ticker-track flex w-max" data-dir={dir} style={{ ['--ticker-s' as string]: `${70 + items.join('').length * 0.4}s` }}>
         {half()}
         {half()}
@@ -36,7 +36,7 @@ function Row({ items, dir, tilt }: { items: string[]; dir: 'left' | 'right'; til
   )
 }
 
-/** Three black strips, gently tilted against each other, with white phrases drifting left, right, left. */
+/** Three strips in the page's ink (off-white on the dark Engineer page), gently tilted against each other, with phrases in the ground's colour drifting left, right, left. */
 export function Ticker({ rows }: { rows: string[][] }) {
   const [t] = useState(() => tilts(rows.length))
   return (

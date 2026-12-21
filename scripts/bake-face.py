@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Bake the relief of the Worldview landing (src/worldview/lidar.ts) from the owner's 3/4 portrait.
+Bake the relief of the Worldview landing (src/lidar/lidar.ts) from the owner's 3/4 portrait.
 
 The landing draws the portrait as a point cloud lit by the pointer, so it needs a height and a
 surface normal for every point. Both come from one photograph:
@@ -17,19 +17,19 @@ surface normal for every point. Both come from one photograph:
     or the jaw. The lenses are smoothed and set a little proud of the eyes, so they catch a glint;
     the hair gets a fine relief from the photograph's own texture.
 
-Writes, into MAPS_DIR (public/media/worldview/):
+Writes, into MAPS_DIR (public/media/lidar/):
   face-geometry.png   half size, R height (1..255 inside the subject, 0 outside), G normal x,
                       B normal y (world axes: x right, y up, z toward the viewer; z = sqrt(1 - x^2 - y^2))
   face-surface.png    half size, R albedo, G gloss, B ambient occlusion
   portrait-night.webp the photograph cut out of its wall and graded cool for the dark page: the
                       landing's poster, and its still under reduced motion or without WebGL 2
-and the anchors that frame the face (src/worldview/face.json) into ANCHORS_JSON.
+and the anchors that frame the face (src/lidar/face.json) into ANCHORS_JSON.
 
 Requirements (offline, once): python3 with mediapipe, scipy, pillow; libEGL; the models
   https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/latest/face_landmarker.task
   https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_multiclass_256x256/float32/latest/selfie_multiclass_256x256.tflite
 Usage: bake-face.py PHOTO MODELS_DIR MAPS_DIR ANCHORS_JSON
-  python3 scripts/bake-face.py scripts/face/portrait-angle.jpg MODELS public/media/worldview src/worldview/face.json
+  python3 scripts/bake-face.py scripts/face/portrait-angle.jpg MODELS public/media/lidar src/lidar/face.json
 """
 import sys, json
 import numpy as np

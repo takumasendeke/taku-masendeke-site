@@ -5,7 +5,6 @@ import { Photo } from '../components/Photo'
 import { Fade, Rule, SectionHead } from '../components/Reveal'
 import { Txt } from '../components/Txt'
 import { profile, wiki } from '../data'
-import { BANDS, fill } from '../life/palette'
 import { scrollToId, useLenis } from '../lib/lenis'
 import { lux, roman } from '../lib/motion'
 import { renderWikiText } from '../lib/wikiText'
@@ -38,11 +37,11 @@ function ChapterIndex() {
     <nav aria-label="Chapters" className="sticky top-24 hidden self-start lg:block">
       <p className="label mb-4">Chapter index</p>
       <ol className="border-t border-line">
-        {INDEX.map((c, k) => {
+        {INDEX.map((c) => {
           const on = active === c.id
           return (
             <li key={c.id} className="relative border-b border-line">
-              {on && <motion.span layoutId="chapter-mark" transition={lux(0.8)} className={`absolute inset-y-1 -left-[2px] w-[3px] rounded-full ${fill(k)}`} />}
+              {on && <motion.span layoutId="chapter-mark" transition={lux(0.8)} className="absolute inset-y-0 -left-px w-px bg-accent" />}
               <button type="button" onClick={() => scrollToId(lenis, c.id)} className="grid w-full grid-cols-[2.5rem_1fr] py-3 pl-4 text-left">
                 <span className={`mono text-[11px] ${on ? 'text-accent' : 'text-faint'}`}>{c.n}</span>
                 <span className={`text-[13px] transition-colors duration-500 ${on ? 'text-fg' : 'text-muted'}`}>{c.title}</span>
@@ -82,10 +81,10 @@ function Chapter({ c, i, open, onToggle }: { c: (typeof wiki.chapters)[number]; 
   return (
     <section id={c.id} className="scroll-mt-24 border-b border-line">
       <button type="button" onClick={onToggle} aria-expanded={open} className="group grid w-full grid-cols-[3.5rem_1fr_auto] items-baseline gap-4 py-8 text-left md:grid-cols-[5rem_1fr_auto_2rem]">
-        <span className={`wide flex h-11 w-11 items-center justify-center self-center rounded-full text-[14px] tracking-normal text-life-ink md:h-14 md:w-14 md:text-[16px] ${fill(i)}`}>{roman(i + 1)}</span>
+        <span className="serif text-[28px] text-accent">{roman(i + 1)}.</span>
         <span className="flex items-center gap-4 md:gap-6">
           {c.logo && <Photo path={c.logo} alt="" width={64} height={64} className="h-12 w-12 shrink-0 rounded-xl bg-white object-contain p-1 md:h-16 md:w-16 md:rounded-2xl md:p-1.5" />}
-          <span className="wide text-[clamp(1.45rem,2.9vw,2.75rem)] transition-colors duration-500 group-hover:text-fg-soft">{c.title}</span>
+          <span className="serif text-[clamp(2rem,3.6vw,3.25rem)] transition-colors duration-500 group-hover:text-fg-soft">{c.title}</span>
         </span>
         <span className="mono hidden text-[11px] text-muted md:block">
           <Txt>{c.period}</Txt>
@@ -145,7 +144,7 @@ export function Archive({ anchor }: { anchor?: string }) {
   return (
     <section className="pb-rhythm-2">
       <div className="mx-auto max-w-[1600px] px-5 md:px-10">
-        <SectionHead id="archive" index="02" label="Life story" title="The Archive" segment="story" bands={BANDS.story} wide />
+        <SectionHead id="archive" index="02" label="Life story" title="The Archive" segment="story" />
 
         <div className="mt-rhythm-2 grid grid-cols-[minmax(0,1fr)] gap-12 lg:grid-cols-[minmax(0,7fr)_minmax(0,4fr)] lg:gap-20">
           <Fade>

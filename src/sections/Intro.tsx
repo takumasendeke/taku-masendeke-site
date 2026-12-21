@@ -2,14 +2,14 @@ import { Ticker } from '../components/Ticker'
 import { profile } from '../data'
 
 /**
- * The first page, set behind the cover glass (see Cover.tsx): one short statement centred in the
- * screen, and the three drifting strips along the bottom. It fills exactly one screen, so the
- * page carries straight on into the contents when the cover lets go.
+ * The Engineer page's first screen after the point cloud (LidarHero.tsx): one short statement
+ * centred in the screen, and the three drifting strips along the bottom. It rises over the cloud
+ * as the cloud falls back and fades.
  */
 export function Intro() {
   const statement = profile.headline ?? profile.bio.split(/\s*TODO/)[0]
   return (
-    <div id="intro" className="flex h-full flex-col">
+    <section id="intro" className="flex min-h-[100svh] flex-col">
       <div className="flex min-h-0 flex-1 items-center pt-16 md:pt-20">
         <div className="mx-auto w-full max-w-[1600px] px-5 md:px-10">
           <p className="label flex items-center gap-3">
@@ -19,6 +19,6 @@ export function Intro() {
         </div>
       </div>
       {profile.marquee && <Ticker rows={profile.marquee} />}
-    </div>
+    </section>
   )
 }

@@ -1,5 +1,5 @@
 import { motion, useMotionValueEvent, useReducedMotion, useScroll } from 'motion/react'
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { type ReactNode, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { FrostedPortrait } from '../components/FrostedPortrait'
 import { RiseLine } from '../components/Reveal'
 import { createGlassState } from '../cover/glass'
@@ -8,7 +8,6 @@ import { useLenis } from '../lib/lenis'
 import { afterFlip, flipping } from '../lib/theme'
 import { lux } from '../lib/motion'
 import { webgl2 } from '../lib/webgl'
-import { Intro } from './Intro'
 
 type Engine = typeof import('../cover/engine')
 type Shatter = InstanceType<Engine['CoverShatter']>
@@ -25,9 +24,10 @@ const smooth = (x: number) => x * x * (3 - 2 * x)
 const easeOut = (x: number) => 1 - (1 - x) ** 3
 
 /**
- * The cover, and the way off it. A tall stage holds a sticky viewport with four layers:
+ * Life's landing (the light side), and the way off it. A tall stage holds a sticky viewport with
+ * four layers:
  *
- *   intro        (bottom) the first page: eyebrow, statement, drifting strips
+ *   intro        (bottom) the first page, `children` (Life's title, line and parts)
  *   portrait     the fluted-glass portrait (FrostedPortrait, raw WebGL)
  *   shards       the same glass as Three.js shards (src/cover), lazily loaded
  *   name + notes (top) set in difference blend
@@ -42,7 +42,7 @@ const easeOut = (x: number) => 1 - (1 - x) ** 3
  * stage crossfades instead (portrait out, intro in). The engine takes over only from the top of
  * the stage or while the stage is off screen, so the switch is never seen mid-transition.
  */
-export function Cover() {
+export function Cover({ children, label, note }: { children: ReactNode; label: ReactNode; note: ReactNode }) {
   const reduce = !!useReducedMotion()
   const lenis = useLenis()
   const stage = useRef<HTMLElement>(null)
@@ -55,7 +55,7 @@ export function Cover() {
   const shattering = useRef(false)
   const handover = useRef<((raw: number) => void) | null>(null)
 
-  // Coming back from Life or Worldview, the page mounts while the colours are still turning: the
+  // Coming back from Engineer or Worldview, the page mounts while the colours are still turning: the
   // portrait waits for them to land, so it wipes in over the ground it was made for rather than
   // rising as a pale panel over a passing tint.
   const [wipe, setWipe] = useState(() => !flipping())
@@ -211,12 +211,10 @@ export function Cover() {
         {/* Corner notes */}
         <div ref={notes} className="pointer-events-none absolute inset-0 z-40 mx-auto max-w-[1600px] px-5 mix-blend-difference md:px-10">
           <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={lux(1.4, 1)} className="label absolute left-5 top-20 text-white md:left-10 md:top-24">
-            <span className="text-white">Monograph</span> — Vol. I
+            {label}
           </motion.p>
           <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={lux(1.4, 1.1)} className="label absolute right-5 top-20 text-right text-white md:right-10 md:top-24">
-            {profile.title}
-            <br />
-            <span className="text-white">Cape Town</span>
+            {note}
           </motion.p>
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={lux(1.4, 1.4)} className="absolute inset-x-5 bottom-0 flex items-end justify-between py-5 sm:grid sm:grid-cols-[1fr_auto_1fr] md:inset-x-10">
             <span className="mono hidden text-[10px] tracking-[0.12em] text-white sm:inline">33.9249° S · 18.4241° E</span>
@@ -243,7 +241,7 @@ export function Cover() {
 
         {/* Behind the glass: the first page */}
         <div ref={introLayer} className="absolute inset-0 z-0 origin-center will-change-transform" style={{ visibility: 'hidden' }}>
-          <Intro />
+          {children}
         </div>
       </div>
     </section>

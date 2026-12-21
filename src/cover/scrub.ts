@@ -1,4 +1,5 @@
 import { gsap } from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import type Lenis from 'lenis'
 import { syncLenis, watchLayout } from '../lib/scrollSync'
 
@@ -20,10 +21,21 @@ export function createCoverScrub(stage: HTMLElement, lenis: Lenis | null, onProg
     onUpdate: () => onProgress(proxy.p),
     scrollTrigger: { trigger: stage, start: 'top top', end: 'bottom bottom', scrub: 0.6, invalidateOnRefresh: true },
   })
-  // Start where the page already is, rather than catching up from 0.
-  tween.scrollTrigger?.getTween()?.progress(1)
-  onProgress(proxy.p)
+  // Jump to where the page is (no catch-up): at the start, and after every re-measure. A refresh
+  // measures with the page briefly at the top, and the scrub tween can keep that 0 as its target
+  // while the stage is off screen (no scroll update follows to correct it), so the glass would be
+  // whole again when the reader scrolls back.
+  const settle = () => {
+    const st = tween.scrollTrigger
+    if (!st) return
+    st.getTween()?.progress(1)
+    tween.progress(st.progress)
+    onProgress(proxy.p)
+  }
+  settle()
+  ScrollTrigger.addEventListener('refresh', settle)
   return () => {
+    ScrollTrigger.removeEventListener('refresh', settle)
     tween.scrollTrigger?.kill()
     tween.kill()
     unwatch()

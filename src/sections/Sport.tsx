@@ -1,21 +1,16 @@
 import { Heatmap } from '../components/Heatmap'
-import { Cross } from '../components/Marks'
+import { BleedRule, Cross } from '../components/Marks'
 import { Fade, SectionHead } from '../components/Reveal'
 import { profile } from '../data'
-import { BANDS, fill } from '../life/palette'
 import { pad } from '../lib/motion'
 
-/** One number: records large in the wide face with a colour dot, the body's numbers compact. */
-function Stat({ label, value, unit, big = false, dot }: { label: string; value: string; unit?: string; big?: boolean; dot?: string }) {
+function Stat({ label, value, unit, big = false }: { label: string; value: string; unit?: string; big?: boolean }) {
   return (
     <div className="flex items-baseline justify-between border-b border-line py-4">
-      <dt className="text-[13px] text-muted">
-        {dot && <span aria-hidden className={`mr-2.5 inline-block h-2 w-2 rounded-full ${dot}`} />}
-        {label}
-      </dt>
-      <dd className={`text-fg ${big ? 'wide text-[clamp(1.6rem,2.4vw,2.1rem)]' : 'mono text-[20px]'}`}>
+      <dt className="text-[13px] text-muted">{label}</dt>
+      <dd className={`mono text-fg ${big ? 'text-[clamp(1.6rem,2.4vw,2.1rem)]' : 'text-[20px]'}`}>
         {value}
-        {unit && <span className="ml-1.5 font-sans text-[11px] font-medium tracking-normal text-faint [font-stretch:100%]">{unit}</span>}
+        {unit && <span className="ml-1.5 text-[11px] text-faint">{unit}</span>}
       </dd>
     </div>
   )
@@ -31,8 +26,8 @@ function Numbers() {
         <dl className="relative grid border-t border-line-2 sm:grid-cols-2 sm:gap-x-10">
           <Cross className="left-0 top-0" />
           <Cross className="left-full top-0" />
-          {t.benchmarks.map((b, i) => (
-            <Stat key={b.label} {...b} big dot={fill(i)} />
+          {t.benchmarks.map((b) => (
+            <Stat key={b.label} {...b} big />
           ))}
         </dl>
       </Fade>
@@ -61,21 +56,25 @@ function Numbers() {
   )
 }
 
-/** The sports that came before the barbell, by stage of life: a row of colour cards, ink on colour. */
+/** The sports that came before the barbell, by stage of life: a full-bleed strip of columns. */
 function Journey() {
   const j = profile.training.journey ?? []
   if (!j.length) return null
+  const cols = j.length === 4 ? 4 : 3
   return (
-    <div className="mx-auto mt-rhythm-2 max-w-[1600px] px-5 md:px-10">
-      <h3 className="wide text-[clamp(1.9rem,3.4vw,3.25rem)]">The sporting thread</h3>
-      <ol className={`mt-rhythm grid gap-3 sm:grid-cols-2 ${j.length === 4 ? 'lg:grid-cols-4' : 'lg:grid-cols-3'}`}>
+    <div className="mt-rhythm-2">
+      <div className="mx-auto max-w-[1600px] px-5 md:px-10">
+        <h3 className="serif text-[clamp(2rem,3.6vw,3.25rem)]">The sporting thread</h3>
+      </div>
+      <BleedRule cols={cols} className="mt-rhythm" />
+      <ol className={`mx-auto grid max-w-[1600px] px-5 sm:grid-cols-2 md:px-10 ${cols === 4 ? 'lg:grid-cols-4' : 'lg:grid-cols-3'}`}>
         {j.map((s, i) => (
-          <li key={s.stage}>
-            <Fade delay={i * 0.06} className={`flex h-full flex-col rounded-[1.75rem] p-7 text-life-ink md:rounded-[2rem] md:p-8 ${fill(i)}`}>
-              <span className="mono self-start rounded-full bg-life-ink px-2.5 py-1 text-[10px] text-life-paper">{pad(i + 1)}</span>
-              <p className="wide mt-10 text-[clamp(1.6rem,2.1vw,2rem)]">{s.stage}</p>
-              <p className="mt-2 text-[12px] font-medium tracking-[0.14em] uppercase">{s.place}</p>
-              <ul className="mt-6 space-y-2 border-t border-life-ink/25 pt-5 text-[14px]">
+          <li key={s.stage} className="border-b border-line py-8 sm:pr-6 last:border-b-0 lg:border-b-0 lg:border-r lg:px-6 lg:first:pl-0 lg:last:border-r-0">
+            <Fade delay={i * 0.06}>
+              <span className="mono text-[11px] text-accent">{pad(i + 1)}</span>
+              <p className="serif mt-3 text-[26px]">{s.stage}</p>
+              <p className="label mt-1 !normal-case !tracking-normal !text-[12px]">{s.place}</p>
+              <ul className="mt-5 space-y-2 text-[14px] text-fg-soft">
                 {s.items.map((it) => (
                   <li key={it}>{it}</li>
                 ))}
@@ -84,6 +83,7 @@ function Journey() {
           </li>
         ))}
       </ol>
+      <BleedRule cols={cols} />
     </div>
   )
 }
@@ -92,7 +92,7 @@ export function Sport() {
   return (
     <section className="pb-rhythm-2">
       <div className="mx-auto max-w-[1600px] px-5 md:px-10">
-        <SectionHead id="sport" index="01" label="Training & athletics" title="Sport" lede="Weightlifting and running now; tennis and table tennis before that." segment="sport" bands={BANDS.sport} wide />
+        <SectionHead id="sport" index="01" label="Training & athletics" title="Sport" lede="Weightlifting and running now; tennis and table tennis before that." segment="sport" />
         <Numbers />
       </div>
       <Journey />

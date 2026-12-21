@@ -1,6 +1,6 @@
 /**
- * Where the Worldview portrait sits on the screen. Shared by the point cloud (lidar.ts) and the
- * still that stands in for it when the cloud cannot run (WorldviewHero.tsx), so both frame the
+ * Where the Engineer landing's portrait sits on the screen. Shared by the point cloud (lidar.ts) and the
+ * still that stands in for it when the cloud cannot run (LidarHero.tsx), so both frame the
  * face the same way.
  *
  * face.json holds the anchors that scripts/bake-face.py measured on the photograph (normalised

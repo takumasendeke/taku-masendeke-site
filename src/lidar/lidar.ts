@@ -1,8 +1,8 @@
 /**
- * Worldview's landing: the owner's portrait as a point cloud, lit by the pointer.
+ * The Engineer landing: the owner's portrait as a point cloud, lit by the pointer.
  *
  * Relief: scripts/bake-face.py turned the photograph (scripts/face/portrait-angle.jpg) into two
- * maps (public/media/worldview/): face-geometry.png (height and surface normal) and
+ * maps (public/media/lidar/): face-geometry.png (height and surface normal) and
  * face-surface.png (albedo, gloss, ambient occlusion), with the anchors in face.json. A hexagonal
  * grid in screen space, laid over the portrait by frame.ts, samples them: every cell on the
  * subject becomes a point at its height, with x and y scaled by (D − z)/D, so from the resting
@@ -36,7 +36,7 @@
  *
  * Scroll: progress comes from the landing's own position each frame (no ScrollTrigger to keep in
  * step or clean up). The camera moves in, the cloud drifts up more slowly than the page and fades
- * as the Worldview header comes up over it. Past the landing the canvas hides and the loop stops;
+ * as the intro comes up over it. Past the landing the canvas hides and the loop stops;
  * an IntersectionObserver restarts it.
  *
  * Theme: the whole scene's alpha follows the theme progress (uAlpha × themeProgress()), so it is
@@ -52,7 +52,7 @@ export type LidarOptions = {
   hero: HTMLElement
   /** The baked maps (scripts/bake-face.py), resolved against the base path. */
   maps: { geometry: string; surface: string }
-  /** Schedules the start (Worldview waits for the theme flip to land). Returns a cancel. */
+  /** Schedules the start (the landing waits for the theme flip to land). Returns a cancel. */
   when: (start: () => void) => () => void
   /** The number of points on the portrait, each time the cloud is laid out. */
   onCount?: (n: number) => void
@@ -131,7 +131,7 @@ async function pixels(src: string) {
   try {
     await img.decode()
   } catch (err) {
-    reportBroken(img, 'Worldview relief map')
+    reportBroken(img, 'point-cloud relief map')
     throw err
   }
   const w = img.naturalWidth, h = img.naturalHeight
