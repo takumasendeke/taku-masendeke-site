@@ -1,4 +1,5 @@
-import { readFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
 import type { Plugin } from 'vite'
 
 /**
@@ -10,9 +11,21 @@ import type { Plugin } from 'vite'
  *  - a plain copy of the essentials inside #root, for crawlers and readers without JavaScript;
  *    React replaces it on its first render, and it only fades in if that render is slow
  *  - robots.txt and sitemap.xml
+ *  - once the site is served from the root of its host, a forwarder for its old address (OLD)
  *
  * `site` is the public address with a trailing slash (SITE_URL in the deploy workflow).
  */
+
+/**
+ * The path the site had while the repository was a project site (https://takumasendeke.github.io/
+ * taku-masendeke-site/), before it became the user site, served from the root (Dec 2026). Links
+ * to it are out in the world, so a build for the root forwards any path under it to the same path
+ * at the root, hash and all: a script at the top of index.html (and of 404.html, the deploy's copy
+ * of it, which GitHub Pages serves for every other old path: the CV, the preview image) and a copy
+ * of the page at the old address itself, so link previews and search engines still find the page
+ * there (with the canonical address pointing at the root).
+ */
+const OLD = 'taku-masendeke-site'
 
 interface Profile {
   name: string
@@ -127,10 +140,22 @@ export function seo(site: string, base: string, verification?: string): Plugin {
         </ul>
       </main>`
 
+  const root = base === '/'
+  const forward = `<script>
+      // The site's old address (OLD in vite.seo.ts): on to the same place at the root.
+      if (/^\\/${OLD}(\\/|$)/.test(location.pathname)) location.replace((location.pathname.slice(${OLD.length + 1}) || '/') + location.search + location.hash)
+    </script>`
+
   return {
     name: 'site-seo',
     transformIndexHtml(html) {
-      return html.replace('<!--seo-->', meta).replace('<!--shell-->', shell)
+      const page = html.replace('<!--seo-->', meta).replace('<!--shell-->', shell)
+      return root ? page.replace(/<meta charset[^>]*>/, (m) => `${m}\n    ${forward}`) : page
+    },
+    writeBundle(options) {
+      if (!root || !options.dir) return
+      mkdirSync(join(options.dir, OLD), { recursive: true })
+      writeFileSync(join(options.dir, OLD, 'index.html'), readFileSync(join(options.dir, 'index.html')))
     },
     generateBundle() {
       this.emitFile({ type: 'asset', fileName: 'robots.txt', source: `User-agent: *\nAllow: /\n\nSitemap: ${site}sitemap.xml\n` })
