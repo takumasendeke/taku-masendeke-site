@@ -20,10 +20,10 @@ const MAPS = { geometry: 'media/worldview/face-geometry.png', surface: 'media/wo
  * below. The canvas is fixed behind the page: scrolling on, the Worldview header comes up over the
  * cloud as it falls back and fades, so there is no gap between the two.
  *
- * The still underneath (the same photograph, cut out and graded for the dark) sits exactly where
- * the cloud will be (frame.ts): dimmed while the engine loads, wiped away by the first sweep,
- * which waits for the theme flip to land. Under reduced motion, without WebGL 2, or if the engine
- * fails or loses its context, the still simply stays, crisp.
+ * The cloud fades in once the theme flip has landed; no photograph shows before it. The still
+ * (the same photograph, cut out and graded for the dark, framed as the cloud is by frame.ts) is
+ * only the stand-in: under reduced motion, without WebGL 2, or if the engine fails or loses its
+ * context, it shows instead, crisp.
  */
 export function WorldviewHero() {
   const reduce = !!useReducedMotion()
@@ -34,7 +34,7 @@ export function WorldviewHero() {
   const [count, setCount] = useState(0)
   const scan = !reduce && !failed && webgl2()
 
-  // The still, the crosshairs at eye level and the ruler over the crown, placed as the cloud is.
+  // The still and the crosshairs at eye level, placed as the cloud is.
   useLayoutEffect(() => {
     const el = hero.current, box = still.current
     if (!el || !box) return
@@ -47,7 +47,6 @@ export function WorldviewHero() {
       el.style.setProperty('--sw', px(pw * f.s))
       el.style.setProperty('--sh', px(ph * f.s))
       el.style.setProperty('--eye', px(f.eye))
-      el.style.setProperty('--crown', px(f.y + FACE.head[1] * ph * f.s))
     }
     fit()
     const ro = new ResizeObserver(fit)
@@ -56,8 +55,8 @@ export function WorldviewHero() {
   }, [])
 
   useEffect(() => {
-    const cv = canvas.current, el = hero.current, ph = still.current
-    if (!scan || !cv || !el || !ph) return
+    const cv = canvas.current, el = hero.current
+    if (!scan || !cv || !el) return
     let disposed = false
     let stop = () => {}
     const fail = () => {
@@ -69,10 +68,6 @@ export function WorldviewHero() {
         hero: el,
         maps: { geometry: mediaSrc(MAPS.geometry), surface: mediaSrc(MAPS.surface) },
         when: afterFlip,
-        onReveal: (f) => {
-          ph.style.clipPath = `inset(${(f * 100).toFixed(2)}% 0 0 0)`
-          if (f >= 1) ph.style.visibility = 'hidden'
-        },
         onCount: setCount,
         onFail: fail,
       })
@@ -80,20 +75,21 @@ export function WorldviewHero() {
     return () => {
       disposed = true
       stop() // frees the GPU, drops the context, removes every listener and observer
-      ph.style.clipPath = ''
-      ph.style.visibility = ''
     }
   }, [scan])
 
   return (
     <section ref={hero} aria-label="Worldview" className="relative h-[100svh]">
-      <div ref={still} className={`absolute inset-x-0 top-0 h-[100lvh] overflow-hidden ${scan ? 'opacity-40' : ''}`}>
-        <div className="absolute" style={{ left: 'var(--sx)', top: 'var(--sy)', width: 'var(--sw)', height: 'var(--sh)' }}>
-          <Photo path={STILL} alt={`Portrait of ${profile.name}`} loading="eager" fetchPriority="high" className="h-full w-full" />
-        </div>
+      {/* The box is always there: it measures the frame for the crosshairs. */}
+      <div ref={still} className="absolute inset-x-0 top-0 h-[100lvh] overflow-hidden">
+        {!scan && (
+          <div className="absolute" style={{ left: 'var(--sx)', top: 'var(--sy)', width: 'var(--sw)', height: 'var(--sh)' }}>
+            <Photo path={STILL} alt={`Portrait of ${profile.name}`} loading="eager" fetchPriority="high" className="h-full w-full" />
+          </div>
+        )}
       </div>
       {scan && (
-        <div aria-hidden className="pointer-events-none fixed inset-x-0 top-0 z-0 h-[100lvh]">
+        <div role="img" aria-label={`Portrait of ${profile.name} as a point cloud`} className="pointer-events-none fixed inset-x-0 top-0 z-0 h-[100lvh]">
           <canvas ref={canvas} className="block h-full w-full" />
         </div>
       )}
@@ -121,7 +117,7 @@ export function WorldviewHero() {
           <Cross left="75%" className="hidden md:block [&>span]:bg-white/45" />
           <Cross left="100%" className="[&>span]:bg-white/45" />
         </motion.div>
-        <motion.div aria-hidden initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={lux(1.4, 1.3)} className="absolute left-1/2 hidden h-3 w-[124px] -translate-x-1/2 items-end justify-between md:flex" style={{ top: 'calc(var(--crown, 15%) - 2.5rem)' }}>
+        <motion.div aria-hidden initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={lux(1.4, 1.3)} className="absolute left-1/2 top-24 hidden h-3 w-[124px] -translate-x-1/2 items-end justify-between md:flex">
           {Array.from({ length: 11 }, (_, i) => (
             <span key={i} className={`w-px ${i % 5 === 0 ? 'h-3 bg-white/75' : 'h-1.5 bg-white/35'}`} />
           ))}

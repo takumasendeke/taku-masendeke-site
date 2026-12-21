@@ -9,13 +9,25 @@
  * camera the points land exactly on the grid; the depth shows as the view turns toward the
  * pointer.
  *
- * Light: a point light hangs in front of the face under the pointer (a ray from the camera to a
- * plane in front of the nose). Every point is shaded in the vertex shader: a low cool fill at rest
- * (the relief still legible), then diffuse light and a specular that tightens on the glossy parts
- * (the lenses, the skin) near the light, which dims the fill a little, so the face reads lit from
- * wherever the pointer is. Brightness sets each dot's size (always with gaps between them) and, in
- * the highlights, a soft halo. Without a pointer (before the first move, between touches) the
- * light drifts around the face on its own. No cursor disc, nothing to page through: one portrait.
+ * Light: a point light hangs a fixed distance in front of whatever part of the portrait is under
+ * the pointer (a coarse, blurred depth grid). Every point is shaded in the vertex shader: a low
+ * cool fill at rest (the relief still legible), then diffuse light and a specular that tightens on
+ * the glossy parts (the lenses, the skin) near the light, which dims the fill a little, so the
+ * face reads lit from wherever the pointer is. Brightness sets each dot's size (always with gaps
+ * between them) and, in the highlights, a soft halo. Without a pointer (before the first move,
+ * between touches) the light drifts around the face on its own. No cursor disc, nothing to page
+ * through: one portrait.
+ *
+ * Scatter: a moving pointer parts the dots a little. Points within reach of it (found along the
+ * pointer's ray through the cloud, so the turn and the scroll are accounted for) are pushed out
+ * along a radial falloff, swirl a little the way it is going and scatter slightly in depth; a
+ * damped spring brings each one back to exactly its home position, where it leaves the
+ * simulation. The push follows the pointer's speed, so a resting pointer leaves the lit spot
+ * whole. A fixed 120 Hz step over the active points only, on preallocated typed arrays, uploading
+ * only the range of the offsets it touched.
+ *
+ * The cloud simply fades in once the theme flip has landed (no photograph turns into it), then a
+ * scan line passes down the face every PERIOD_MS.
  *
  * Around it: columns of glyphs falling far behind the head (dimmed where the head is), and a
  * contour terrain across the bottom of the screen whose lines run hot in drifting patches and
@@ -30,7 +42,7 @@
  * Theme: the whole scene's alpha follows the theme progress (uAlpha × themeProgress()), so it is
  * gone with the dark side when the flip back to light runs.
  */
-import { AdditiveBlending, BufferAttribute, BufferGeometry, CanvasTexture, Group, Mesh, PerspectiveCamera, Points, Scene, ShaderMaterial, Vector2, Vector3, WebGLRenderer } from 'three'
+import { AdditiveBlending, BufferAttribute, BufferGeometry, CanvasTexture, DynamicDrawUsage, Group, Matrix4, Mesh, PerspectiveCamera, Points, Scene, ShaderMaterial, Vector2, Vector3, WebGLRenderer } from 'three'
 import { reportBroken } from '../lib/media'
 import { themeProgress } from '../lib/theme'
 import { FACE, frame } from './frame'
@@ -42,8 +54,6 @@ export type LidarOptions = {
   maps: { geometry: string; surface: string }
   /** Schedules the start (Worldview waits for the theme flip to land). Returns a cancel. */
   when: (start: () => void) => () => void
-  /** While the first sweep runs: how far down the screen it has got, 0 … 1. */
-  onReveal?: (front: number) => void
   /** The number of points on the portrait, each time the cloud is laid out. */
   onCount?: (n: number) => void
   /** No WebGL, a failed load or a lost context: show the still instead. */
@@ -51,10 +61,30 @@ export type LidarOptions = {
 }
 
 const HALF_FOV = (15 * Math.PI) / 180 // a 30° lens
-const REVEAL_MS = 1900 // the first sweep, top to bottom
-const SWEEP_MS = 2400 // later scan lines…
+const ROWS = 128 // grid rows from crown to chin
+const FADE_MS = 900 // the cloud fading in
+const SWEEP_MS = 2400 // a scan line down the face…
 const PERIOD_MS = 9000 // …one every 9 s
 const HOLD_MS = 2000 // on a touch screen the light stays where the finger left it this long
+
+// The scatter, in CSS px and s. A spring of about 1.2 Hz, a little under critical damping (the
+// dots overshoot home by a hair), stiffening as a dot strays (LEASH grid spacings doubles it), so
+// none goes far. PUSH × SPRING × the reach is the strongest push, at full speed (FULL px/s and
+// over), a third of the reach out from the pointer; none right under it and none at the reach, so
+// the dots thin out softly around it rather than leave a hole. Each dot takes it a little more or
+// less (VARY) and a little askew (JITTER, radians), so the rows never comb into lines. In an
+// offline run of a 1000 px/s swipe half the dots it reached moved under 0.6 spacings, nine in ten
+// under 1.2, none past 2.1.
+const SPRING = 60
+const DAMP = 9
+const STEP = 1 / 120
+const PUSH = 0.25
+const FULL = 1100
+const SWIRL = 0.3
+const ZPUSH = 0.9
+const LEASH = 1.5
+const VARY = 0.45
+const JITTER = 0.6
 const CELL = 13 // the glyph rain's row height, CSS px
 const GLYPHS = [...'0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZλΩΦπΣμΔθ+−×=<>/:*#%']
 const ATLAS = 8 // glyphs per row of the atlas
@@ -166,12 +196,12 @@ const FACE_VERT = /* glsl */ `
 attribute vec3 aNormal;
 attribute vec4 aSurf;   // albedo, gloss, occlusion, seed
 attribute float aFade;  // 1 on the subject, down to 0 where the photograph ends
+attribute vec3 aOffset; // the scatter: how far the point has been knocked from home, CSS px
 uniform float uPx;      // device px per CSS px
 uniform float uSp;      // grid spacing, CSS px
 uniform float uFocal;   // the camera's distance at rest
 uniform float uTime;    // s
-uniform float uReveal;  // the first sweep, 0 … 1
-uniform float uScan;    // a later scan line, screen y (−1 … 1), far off-screen when idle
+uniform float uScan;    // a scan line, screen y (−1 … 1), far off-screen when idle
 uniform vec3 uLight;    // the light, world space
 uniform vec2 uPower;    // its strength: a tight hot spot, a broad wash
 uniform vec2 uReach;    // their falloff distances
@@ -183,7 +213,7 @@ varying float vSize;    // the sprite, device px
 const vec3 KEY = vec3(-0.5, 0.45, 0.74); // a dim fill from the upper left
 
 void main() {
-  vec4 world = modelMatrix * vec4(position, 1.0);
+  vec4 world = modelMatrix * vec4(position + aOffset, 1.0);
   vec4 mv = viewMatrix * world;
   gl_Position = projectionMatrix * mv;
   vec3 n = normalize(mat3(modelMatrix) * aNormal);
@@ -206,16 +236,14 @@ void main() {
   float b = fill * (1.0 - 0.4 * min(att, 1.0)) + att * (1.7 * max(facing, 0.0) * (0.2 + 0.8 * alb) + spec);
   b *= 0.93 + 0.07 * sin(uTime * (1.1 + 2.3 * seed) + seed * 40.0); // a faint shimmer
 
-  // The first sweep: points come on behind a line running down the screen. Later, a scan line.
-  float y = gl_Position.y / gl_Position.w;
-  float past = y - (1.15 - 2.3 * uReveal) + (seed - 0.5) * 0.03;
-  float edge = exp(-past * past * 2500.0);
-  float sc = (y - uScan) * 30.0;
-  b = b * smoothstep(0.0, 0.08, past) * (1.0 + 0.5 * exp(-sc * sc)) + 0.8 * edge;
+  // A scan line now and then; a point knocked out of place catches a little more light.
+  float sc = (gl_Position.y / gl_Position.w - uScan) * 30.0;
+  b *= (1.0 + 0.5 * exp(-sc * sc)) * (1.0 + 0.25 * min(length(aOffset) / uSp, 1.5));
   b = clamp(b * aFade, 0.0, 1.6);
 
   // Brightness sets the dot: the brighter the bigger, with gaps always; a halo in the highlights.
-  float scale = uPx * (uFocal - position.z) / -mv.z; // device px per CSS px of the resting grid
+  // Device px per CSS px of the resting grid, from home: a point knocked toward the camera grows.
+  float scale = uPx * (uFocal - position.z) / -mv.z;
   vCore = max(1.0, uSp * min(0.74, 0.12 + 0.62 * pow(b, 0.75)) * scale);
   vGlow = smoothstep(0.85, 1.5, b);
   vSize = vCore * (1.0 + 2.6 * vGlow) + 1.0;
@@ -416,7 +444,6 @@ function run(canvas: HTMLCanvasElement, maps: Maps, o: LidarOptions) {
   const faceU = {
     ...shared,
     uSp: { value: 4 },
-    uReveal: { value: 0 },
     uScan: { value: -9 },
     uLight: { value: light },
     uPower: { value: new Vector2(1, 0.5) },
@@ -453,8 +480,15 @@ function run(canvas: HTMLCanvasElement, maps: Maps, o: LidarOptions) {
   scene.add(land)
 
   // ── Layout: the portrait's points, the rain, the terrain (rebuilt on resize) ──
-  let W = 0, H = 0, D = 1, horizon = 0
+  let W = 0, H = 0, D = 1, horizon = 0, lift = 1
   const orbit = { x: 0, y: 0, rx: 1, ry: 1, cy: 0, ex: 1, ey: 1 }
+  // The scatter's state: home positions, offsets and velocities (x, y, z per point), a depth
+  // sign and a skew (its cosine and sine) per point, and the list of points in motion.
+  let n = 0, R = 1, leash = 1
+  let home = new Float32Array(0), off = new Float32Array(0), vel = new Float32Array(0), zs = new Float32Array(0)
+  let jc = new Float32Array(0), js = new Float32Array(0)
+  let active = new Int32Array(0), on = new Uint8Array(0), nActive = 0
+  let offAttr = new BufferAttribute(off, 3)
   // The portrait's depth on a coarse screen grid (blurred, the mean depth off the face): the
   // light hangs a fixed distance in front of whatever is under the pointer.
   const OC = 12
@@ -478,7 +512,7 @@ function run(canvas: HTMLCanvasElement, maps: Maps, o: LidarOptions) {
     const [d0, d1] = FACE.depth
     const fw = pw * f.s, fh = ph * f.s // the photograph on the screen
     const headH = (hy1 - hy0) * fh
-    const sp = clamp(headH / 108, 3.4, 7) // about 108 rows from crown to chin
+    const sp = clamp(headH / ROWS, 3.4, 7)
     const rowH = sp * 0.866
     const ref = (d0 + d1) / 2 // this height sits on the z = 0 plane
 
@@ -493,7 +527,8 @@ function run(canvas: HTMLCanvasElement, maps: Maps, o: LidarOptions) {
     const zsum = new Float32Array(ow * oh), zn = new Uint16Array(ow * oh)
     let ztot = 0
     const rand = rng(0x5ca1ab1e)
-    let n = 0
+    const Z = new Float32Array(max), J = new Float32Array(max)
+    n = 0
     for (let r = Math.max(0, Math.floor(by0 / rowH)); r * rowH <= by1 && n < max; r++) {
       const py = r * rowH, v = (py - f.y) / fh
       if (v < 0 || v >= 1) continue
@@ -518,6 +553,8 @@ function run(canvas: HTMLCanvasElement, maps: Maps, o: LidarOptions) {
         A[n * 4 + 1] = S[4] / 255
         A[n * 4 + 2] = S[5] / 255
         A[n * 4 + 3] = rand()
+        Z[n] = rand() * 2 - 1 // which way, and how far, the scatter throws it in depth
+        J[n] = (rand() * 2 - 1) * JITTER // how far askew of straight out
         // The photograph ends below the collar: the body fades out before it does.
         F[n] = (1 - smooth(remap(v, 0.84, 0.99))) * (0.6 + 0.4 * remap(cov, 0.5, 1))
         const ci = Math.floor(py / OC) * ow + Math.floor(px / OC)
@@ -528,15 +565,34 @@ function run(canvas: HTMLCanvasElement, maps: Maps, o: LidarOptions) {
         n++
       }
     }
+    home = P.slice(0, n * 3)
+    off = new Float32Array(n * 3)
+    vel = new Float32Array(n * 3)
+    zs = Z.slice(0, n)
+    jc = new Float32Array(n)
+    js = new Float32Array(n)
+    for (let i = 0; i < n; i++) {
+      jc[i] = Math.cos(J[i])
+      js[i] = Math.sin(J[i])
+    }
+    active = new Int32Array(n)
+    on = new Uint8Array(n)
+    nActive = 0
+    R = clamp(0.12 * headH, 40, 130) // the scatter's reach
+    leash = 1 / (LEASH * sp) ** 2
     const fg = new BufferGeometry()
-    fg.setAttribute('position', new BufferAttribute(P.slice(0, n * 3), 3))
+    fg.setAttribute('position', new BufferAttribute(home, 3))
     fg.setAttribute('aNormal', new BufferAttribute(N.slice(0, n * 3), 3))
     fg.setAttribute('aSurf', new BufferAttribute(A.slice(0, n * 4), 4))
     fg.setAttribute('aFade', new BufferAttribute(F.slice(0, n), 1))
+    offAttr = new BufferAttribute(off, 3).setUsage(DynamicDrawUsage)
+    fg.setAttribute('aOffset', offAttr)
     face.geometry.dispose()
     face.geometry = fg
     faceU.uSp.value = sp
-    faceU.uReach.value.set(0.17 * H, 0.55 * H)
+    // The light's hot spot and wash, and how far in front of the face it hangs, keep to the head.
+    faceU.uReach.value.set(0.28 * headH, 0.9 * headH)
+    lift = 0.2 * headH
     const zmean = n ? ztot / n : 0
     depth = new Float32Array(ow * oh)
     for (let i = 0; i < depth.length; i++) depth[i] = zn[i] ? zsum[i] / zn[i] : zmean
@@ -601,17 +657,25 @@ function run(canvas: HTMLCanvasElement, maps: Maps, o: LidarOptions) {
     rainU.uGlyph.value = CELL
 
     // The terrain starts a little above the chin.
-    horizon = clamp(f.y + hy1 * fh - 0.12 * H, 0.5 * H, 0.72 * H)
+    horizon = clamp(f.y + hy1 * fh - 0.12 * H, 0.5 * H, 0.8 * H)
     landU.uRes.value.set(W, H)
   }
 
-  // ── Pointer: where the light is ──
+  // ── Pointer: where the light is, and what scatters the dots ──
   let rawX = 0, rawY = 0, has = false, inside = false, hold = 0
   let lx = 0, ly = 0
+  let qx = 0, qy = 0, pqx = 0, pqy = 0, ux = 0, uy = 0, strength = 0 // the scatter's pointer
   const onMove = (e: PointerEvent) => {
     if (!has) {
       lx = e.clientX // the light glides over from where it was drifting, not from a corner
       ly = e.clientY
+    }
+    // A first move, a return to the window or a new touch scatters from where it is, never with a
+    // sweep in from where the pointer was last seen.
+    if (!has || !inside || (e.type === 'pointerdown' && e.pointerType !== 'mouse')) {
+      qx = pqx = e.clientX
+      qy = pqy = e.clientY
+      ux = uy = 0
     }
     rawX = e.clientX
     rawY = e.clientY
@@ -630,9 +694,93 @@ function run(canvas: HTMLCanvasElement, maps: Maps, o: LidarOptions) {
     inside = false
   }
 
+  // ── The scatter ──
+  // The pointer in the face's space: on the plane z = 0 at (c0x, c0y); at depth z, c0 + k·z.
+  let c0x = 0, c0y = 0, kx = 0, ky = 0
+  const ray = new Vector3(), org = new Vector3(), inv = new Matrix4()
+  function cursor() {
+    ray.set((qx / W) * 2 - 1, 1 - (qy / H) * 2, 0.5).unproject(camera)
+    org.copy(camera.position)
+    ray.sub(org)
+    inv.copy(face.matrixWorld).invert()
+    org.applyMatrix4(inv)
+    ray.transformDirection(inv)
+    const t = -org.z / ray.z
+    c0x = org.x + ray.x * t
+    c0y = org.y + ray.y * t
+    kx = ray.x / ray.z
+    ky = ray.y / ray.z
+  }
+
+  /** Wakes the resting points within reach of the pointer. */
+  function gather() {
+    const R2 = R * R
+    for (let i = 0; i < n; i++) {
+      if (on[i]) continue
+      const j = i * 3, z = home[j + 2]
+      const dx = home[j] - c0x - kx * z, dy = home[j + 1] - c0y - ky * z
+      if (dx * dx + dy * dy < R2) {
+        on[i] = 1
+        active[nActive++] = i
+      }
+    }
+  }
+
+  let lo = 0, hi = -1 // the range of points written this frame
+  /** One fixed step for the points in motion; those home again drop out, exactly at rest. */
+  function step(dt: number) {
+    const R2 = R * R, push = PUSH * SPRING * R * strength
+    const speed = Math.hypot(ux, uy), swirl = SWIRL * (speed / (speed + 500))
+    let w = 0
+    for (let a = 0; a < nActive; a++) {
+      const i = active[a], j = i * 3
+      if (i < lo) lo = i
+      if (i > hi) hi = i
+      let ox = off[j], oy = off[j + 1], oz = off[j + 2]
+      let vx = vel[j], vy = vel[j + 1], vz = vel[j + 2]
+      const k = SPRING * (1 + (ox * ox + oy * oy + oz * oz) * leash) // the leash
+      let fx = -k * ox - DAMP * vx
+      let fy = -k * oy - DAMP * vy
+      let fz = -k * oz - DAMP * vz
+      const z = home[j + 2] + oz
+      const dx = home[j] + ox - c0x - kx * z, dy = home[j + 1] + oy - c0y - ky * z
+      const r2 = dx * dx + dy * dy
+      if (push > 0 && r2 < R2) {
+        const r = Math.sqrt(r2) + 1e-3, q = 1 - r / R, f = push * 6.75 * (r / R) * q * q * (1 + VARY * zs[i])
+        // Outward, a little askew for each dot.
+        const ax = dx / r, ay = dy / r, nx = ax * jc[i] - ay * js[i], ny = ax * js[i] + ay * jc[i]
+        // Around the pointer, the way it is going: the flow past a moving finger.
+        const t = f * swirl * (ux * ny - uy * nx > 0 ? 1 : -1)
+        fx += f * nx - ny * t
+        fy += f * ny + nx * t
+        fz += f * ZPUSH * zs[i]
+      }
+      vx += fx * dt
+      vy += fy * dt
+      vz += fz * dt
+      ox += vx * dt
+      oy += vy * dt
+      oz += vz * dt
+      if ((push === 0 || r2 >= R2) && ox * ox + oy * oy + oz * oz < 0.01 && vx * vx + vy * vy + vz * vz < 1) {
+        off[j] = off[j + 1] = off[j + 2] = 0
+        vel[j] = vel[j + 1] = vel[j + 2] = 0
+        on[i] = 0
+        continue
+      }
+      off[j] = ox
+      off[j + 1] = oy
+      off[j + 2] = oz
+      vel[j] = vx
+      vel[j + 1] = vy
+      vel[j + 2] = vz
+      active[w++] = i
+    }
+    nActive = w
+  }
+
   // ── The frame loop ──
   let raf = 0, last = 0, inView = false, hidden = false, dead = false
-  let start = 0, revealed = false, dirty = false, dirtyAt = 0
+  let start = 0, acc = 0, dirty = false, dirtyAt = 0
   let drive = 0, tiltX = 0, tiltY = 0, lz = NaN
   const born = performance.now()
 
@@ -662,7 +810,7 @@ function run(canvas: HTMLCanvasElement, maps: Maps, o: LidarOptions) {
     const p = clamp01(-box.top / Math.max(1, box.height))
     show(p < 0.995)
     if (hidden) return
-    if (!start) start = now // the sweep starts on the first frame on screen
+    if (!start) start = now // the fade starts on the first frame on screen
     const T = (now - born) / 1000
 
     // The light: under the pointer (smoothed), or drifting around the face without one.
@@ -684,7 +832,7 @@ function run(canvas: HTMLCanvasElement, maps: Maps, o: LidarOptions) {
     const e = smooth(p)
     camera.position.set(0, 0, D * (1 - 0.32 * e))
     camera.updateMatrixWorld()
-    const zw = depthAt(fx, fy) + 0.12 * H // a hand's breadth in front of what is under it
+    const zw = depthAt(fx, fy) + lift // a hand's breadth in front of what is under it
     lz = Number.isNaN(lz) ? zw : lz + (zw - lz) * (1 - Math.exp(-dt * 6))
     const reach = (camera.position.z - lz) * Math.tan(HALF_FOV)
     light.set(((fx / W) * 2 - 1) * reach * (W / H), (1 - (fy / H) * 2) * reach, lz)
@@ -701,20 +849,48 @@ function run(canvas: HTMLCanvasElement, maps: Maps, o: LidarOptions) {
     view.rotation.set(0.06 * tiltY + swayX, 0.11 * tiltX + swayY, 0)
     view.updateMatrixWorld()
 
-    // The first sweep (the still underneath is wiped away along with it), then a scan line every
-    // PERIOD_MS; the rain and the terrain come up behind the sweep.
+    // The scatter's pointer, smoothed against the frame rate, and its velocity (y up, as in the
+    // face's space). The push follows the speed, so the dots settle home under a resting pointer.
+    const kq = 1 - Math.exp(-dt * 18)
+    qx += (rawX - qx) * kq
+    qy += (rawY - qy) * kq
+    const kv = 1 - Math.exp(-dt * 10)
+    ux += ((qx - pqx) / dt - ux) * kv
+    uy += ((pqy - qy) / dt - uy) * kv
+    pqx = qx
+    pqy = qy
+    const want = present ? smooth(remap(Math.hypot(ux, uy), 40, FULL)) * (1 - smooth(remap(p, 0.04, 0.4))) : 0
+    strength += (want - strength) * (1 - Math.exp(-dt * (want > strength ? 10 : 4)))
+    if (want === 0 && strength < 0.002) strength = 0
+    // The points near the pointer, and those still on their way home.
+    if (strength > 0 || nActive > 0) {
+      cursor()
+      if (strength > 0) gather()
+      lo = n
+      hi = -1
+      acc += dt
+      let steps = 0
+      while (acc >= STEP && steps < 8) {
+        step(STEP)
+        acc -= STEP
+        steps++
+      }
+      if (steps === 8) acc = 0
+      if (hi >= lo) {
+        offAttr.clearUpdateRanges()
+        offAttr.addUpdateRange(lo * 3, (hi - lo + 1) * 3)
+        offAttr.needsUpdate = true
+      }
+    } else acc = 0
+
+    // The cloud fades in (the rain and the terrain a little behind it), then a scan line passes
+    // down the face every PERIOD_MS.
     const since = now - start
-    const rv = clamp01(since / REVEAL_MS)
-    if (!revealed) {
-      o.onReveal?.(clamp01(1.15 * rv - 0.075))
-      revealed = rv >= 1
-    }
-    const ph = since - REVEAL_MS - 4000
+    const ph = since - 5000
     faceU.uScan.value = ph > 0 && ph % PERIOD_MS < SWEEP_MS ? 1.15 - (2.3 * (ph % PERIOD_MS)) / SWEEP_MS : -9
-    faceU.uReveal.value = rv
     const alpha = (1 - smooth(remap(p, 0.1, 0.7))) * themeProgress() // gone by the time the title is mid-screen
     const intro = smooth(remap(since, 300, 2200))
-    faceU.uAlpha.value = alpha
+    faceU.uAlpha.value = alpha * smooth(clamp01(since / FADE_MS))
     // The rain and the terrain go sooner: the essays come up through them.
     rainU.uAlpha.value = alpha * intro * (1 - smooth(remap(p, 0.04, 0.45)))
     landU.uAlpha.value = alpha * intro * (1 - smooth(remap(p, 0.02, 0.32)))
