@@ -1,35 +1,31 @@
 import { profile } from '../data'
 import { mediaSrc } from '../lib/media'
 
-type Logo = { id: string; label: string; href?: string }
+type Logo = { id: string; label: string; href?: string; file?: string }
 
-/** The tools and skills as icon tiles (skillicons.dev style; tiles with no icon there are drawn to match), then where to find me. */
+/** The software I use, as logo tiles (skillicons.dev's where it has them, the projects' own logos on matching tiles otherwise), then where to find me. */
 const LOGOS: Logo[] = [
   { id: 'feko', label: 'Altair Feko' },
-  { id: 'antennas', label: 'Antenna design' },
-  { id: 'smith', label: 'Impedance matching' },
-  { id: 'tline', label: 'Transmission lines' },
   { id: 'matlab', label: 'MATLAB' },
-  { id: 'simulink', label: 'Simulink' },
+  { id: 'simulink', label: 'Simulink', file: 'simulink.png' },
   { id: 'python', label: 'Python' },
   { id: 'numpy', label: 'NumPy' },
   { id: 'matplotlib', label: 'Matplotlib' },
   { id: 'c', label: 'C' },
   { id: 'cpp', label: 'C++' },
-  { id: 'kicad', label: 'KiCad' },
+  { id: 'kicad', label: 'KiCad', file: 'kicad.png' },
   { id: 'git', label: 'Git' },
   { id: 'linux', label: 'Linux' },
   { id: 'github', label: 'GitHub', href: profile.contact.github },
   { id: 'linkedin', label: 'LinkedIn', href: profile.contact.linkedin },
   ...(profile.contact.email ? [{ id: 'email', label: 'Email', href: `mailto:${profile.contact.email}` }] : []),
-  ...(profile.cvUrl ? [{ id: 'cv', label: 'CV', href: mediaSrc(profile.cvUrl) }] : []),
 ]
 
 function Tile({ l, copy }: { l: Logo; copy: boolean }) {
   const body = (
     <>
       <img
-        src={mediaSrc(`media/skills/${l.id}.svg`)}
+        src={mediaSrc(`media/skills/${l.file ?? `${l.id}.svg`}`)}
         alt=""
         width={256}
         height={256}
@@ -49,7 +45,6 @@ function Tile({ l, copy }: { l: Logo; copy: boolean }) {
       href={l.href}
       target={ext ? '_blank' : undefined}
       rel={ext ? 'noreferrer' : undefined}
-      download={l.id === 'cv' ? '' : undefined}
       aria-label={l.label}
       aria-hidden={copy || undefined}
       tabIndex={copy ? -1 : undefined}
@@ -64,7 +59,7 @@ function Tile({ l, copy }: { l: Logo; copy: boolean }) {
 
 /** A full-bleed band of tool and skill logos drifting across the screen; it pauses under the pointer or keyboard focus, and stands still (wrapped, once) under reduced motion. */
 export function LogoBand() {
-  // One pass is about 18 tiles; three passes per half overfill even an ultra-wide screen, two halves loop seamlessly.
+  // One pass is about 15 tiles; three passes per half overfill even an ultra-wide screen, two halves loop seamlessly.
   const half = (h: number) =>
     [0, 1, 2].flatMap((r) => LOGOS.map((l) => <Tile key={`${h}-${r}-${l.id}`} l={l} copy={h > 0 || r > 0} />))
   return (
@@ -74,8 +69,8 @@ export function LogoBand() {
         {half(1)}
       </div>
       {/* Fade the ends into the ground. */}
-      <div aria-hidden className="pointer-events-none absolute inset-y-0 left-0 w-[8vw] bg-gradient-to-r from-canvas to-transparent" />
-      <div aria-hidden className="pointer-events-none absolute inset-y-0 right-0 w-[8vw] bg-gradient-to-l from-canvas to-transparent" />
+      <div aria-hidden className="logo-fade pointer-events-none absolute inset-y-0 left-0 w-[8vw] bg-gradient-to-r from-canvas to-transparent" />
+      <div aria-hidden className="logo-fade pointer-events-none absolute inset-y-0 right-0 w-[8vw] bg-gradient-to-l from-canvas to-transparent" />
     </div>
   )
 }
