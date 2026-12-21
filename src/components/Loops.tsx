@@ -6,7 +6,9 @@ import { useEffect, useRef, type RefObject } from 'react'
  * It starts blank, enters from the left edge, sweeps behind the title and throws one big
  * loop that crosses over itself (the shape the owner chose), then runs out at the bottom.
  * Each section gets a slightly different shade of the accent, light near the top of the
- * page and deeper further down (`tone`).
+ * page and deeper further down (`tone`). On Life the tube is a band of colours instead
+ * (`bands`, outer → inner: stroke classes): one stroke per colour on the same route, each
+ * narrower than the last, so the tube shows concentric stripes like the poster's rings.
  *
  * It never touches a photograph: the route is fitted into the free part of the header,
  * which is the area to the left of the photo on wide screens and the area above it on
@@ -44,7 +46,10 @@ function spline(p: Pt[]): string {
   return d
 }
 
-export function Loops({ seed = 0, variant = 'head', tone = 0.5, target }: { seed?: number; variant?: LoopVariant; tone?: number; target: RefObject<HTMLElement | null> }) {
+// Width of each band's stroke as a fraction of the whole tube, outer → inner (up to four).
+const BAND_W = [1, 0.7, 0.4, 0.12]
+
+export function Loops({ seed = 0, variant = 'head', tone = 0.5, bands, target }: { seed?: number; variant?: LoopVariant; tone?: number; bands?: readonly string[]; target: RefObject<HTMLElement | null> }) {
   const box = useRef<HTMLDivElement>(null)
   const last = useRef(-1) // last painted progress
   const reduce = useReducedMotion()
@@ -52,13 +57,15 @@ export function Loops({ seed = 0, variant = 'head', tone = 0.5, target }: { seed
   const { scrollYProgress } = useScroll({ target, offset: ['start 0.9', 'end 0.55'] })
 
   const paint = (p: number) => {
-    const path = box.current?.querySelector('path')
-    if (!path) return
+    const paths = box.current?.querySelectorAll('path')
+    if (!paths?.length) return
     const t = reduce ? 1 : Math.min(1, Math.max(0, p))
     if (t === last.current) return
     last.current = t
-    path.style.visibility = t >= 0.002 ? 'visible' : 'hidden'
-    path.style.strokeDashoffset = String(1 - t)
+    paths.forEach((path) => {
+      path.style.visibility = t >= 0.002 ? 'visible' : 'hidden'
+      path.style.strokeDashoffset = String(1 - t)
+    })
   }
 
   useEffect(() => {
@@ -68,7 +75,8 @@ export function Loops({ seed = 0, variant = 'head', tone = 0.5, target }: { seed
     const measure = () => {
       const w = el.clientWidth, h = el.clientHeight
       const b = el.getBoundingClientRect()
-      const sw = Math.max(14, Math.min(34, w * 0.022))
+      // A banded tube is thicker, so each of its stripes still reads.
+      const sw = bands ? Math.max(26, Math.min(56, w * 0.036)) : Math.max(14, Math.min(34, w * 0.022))
       const pad = sw / 2 + 18 // keep the tube's edge this far from a photo
       // What the tube keeps clear of: photos (`SettlePlate`) and dense copy (`data-loop-avoid`).
       // The plate's own box is used (its image scales inside it, clipped), so a settling
@@ -92,9 +100,11 @@ export function Loops({ seed = 0, variant = 'head', tone = 0.5, target }: { seed
       const odd = !above && seed % 2 === 1 // odd sections take the mirror image top-to-bottom
       const pts = route.map(([x, y]) => [(above ? x : Math.min(x, 1)) * fx1, (odd ? 1 - y : y) * fy1] as Pt)
       el.querySelector('svg')?.setAttribute('viewBox', `0 0 ${w} ${h}`)
-      const path = el.querySelector('path')
-      path?.setAttribute('d', spline(pts))
-      path?.setAttribute('stroke-width', String(sw))
+      const d = spline(pts)
+      el.querySelectorAll('path').forEach((path, i) => {
+        path.setAttribute('d', d)
+        path.setAttribute('stroke-width', String(sw * (bands ? BAND_W[i] : 1)))
+      })
       last.current = -1
       paint(scrollYProgress.get())
     }
@@ -103,14 +113,16 @@ export function Loops({ seed = 0, variant = 'head', tone = 0.5, target }: { seed
     document.fonts?.ready.then(measure)
     return () => ro.disconnect()
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [seed, variant, reduce])
+  }, [seed, variant, reduce, bands])
 
   useMotionValueEvent(scrollYProgress, 'change', paint)
 
   return (
     <div ref={box} aria-hidden className="pointer-events-none absolute inset-x-0 -inset-y-10 md:-inset-y-16">
       <svg className="pointer-events-none absolute inset-0 z-0 h-full w-full overflow-visible">
-        <path pathLength={1} fill="none" stroke={shade(tone)} strokeLinecap="round" strokeLinejoin="round" strokeDasharray="1 1" style={{ strokeDashoffset: 1, visibility: 'hidden' }} />
+        {(bands?.slice(0, BAND_W.length) ?? [null]).map((c, i) => (
+          <path key={i} pathLength={1} fill="none" className={c ?? undefined} stroke={c ? undefined : shade(tone)} strokeLinecap="round" strokeLinejoin="round" strokeDasharray="1 1" style={{ strokeDashoffset: 1, visibility: 'hidden' }} />
+        ))}
       </svg>
     </div>
   )

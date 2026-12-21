@@ -171,6 +171,32 @@
       "name": "Student Mentor"
     }
   ],
+  "education": [
+    {
+      "id": "gateway",
+      "school": "Gateway Primary School",
+      "place": "",
+      "years": "2011–2017",
+      "note": "Attended from Grade 1 to Grade 7.",
+      "logo": "media/logos/gateway.png"
+    },
+    {
+      "id": "st-georges",
+      "school": "St George's College",
+      "place": "Harare",
+      "years": "2018–2023",
+      "note": "Attended from Form 1 to Upper Sixth: Cambridge IGCSE, AS and A Level.",
+      "logo": "media/logos/st-georges.png"
+    },
+    {
+      "id": "uct",
+      "school": "University of Cape Town",
+      "place": "Cape Town",
+      "years": "2024 – present",
+      "note": "BSc (Eng) Electrical & Computer Engineering. Dean's Merit List 2024, 2025 and 2026.",
+      "logo": "media/logos/uct.png"
+    }
+  ],
   "infobox": [
     {
       "label": "Full name",

@@ -19,7 +19,7 @@
       "summary": "Personal records, and the sports that came before the barbell.",
       "image": "media/sections/sport.jpg",
       "imageAlt": "A sled track on black turf running down a dark gym, with racks of kettlebells and weights",
-      "mode": "engineer",
+      "mode": "life",
       "anchor": "sport",
       "imagePosition": "50% 60%"
     },
@@ -30,7 +30,7 @@
       "summary": "Harare to Cape Town: pre-school, Gateway, St George's and UCT.",
       "image": "media/sections/story.jpg",
       "imageAlt": "Taku as a toddler, from an old print photograph",
-      "mode": "engineer",
+      "mode": "life",
       "anchor": "archive"
     },
     {
@@ -40,7 +40,7 @@
       "summary": "Places, people and bench work: Table Mountain, Boulders Beach, Camps Bay and friends.",
       "image": "media/sections/stream.jpg",
       "imageAlt": "Taku on a lawn below a mountain under low cloud",
-      "mode": "engineer",
+      "mode": "life",
       "anchor": "stream",
       "imagePosition": "68% 50%"
     },

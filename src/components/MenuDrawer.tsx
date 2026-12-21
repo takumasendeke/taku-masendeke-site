@@ -1,7 +1,7 @@
 import { X } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
 import { useState } from 'react'
-import { profile, segment, segments, type Segment } from '../data'
+import { profile, segment, type Segment } from '../data'
 import { lux, roman } from '../lib/motion'
 import type { Mode } from '../lib/useHashRoute'
 import { Overlay } from './Overlay'
@@ -32,6 +32,36 @@ const segPreview = (id: Segment['id']) => () => {
   )
 }
 
+const crests = () => (
+  <div className="flex h-full flex-col">
+    <div className="grid aspect-[16/10] grid-cols-3 gap-3">
+      {(profile.education ?? []).map((e) => (
+        <div key={e.id} className="grid place-items-center rounded-[1.25rem] bg-white p-[14%]">
+          <Photo path={e.logo} alt="" className="h-full w-full object-contain" />
+        </div>
+      ))}
+    </div>
+    <p className="label mt-6">Schools & grades</p>
+    <p className="mt-2 max-w-md text-[15px] leading-relaxed text-muted">Gateway, St George's and UCT, with the results from IGCSE to the latest year.</p>
+  </div>
+)
+
+const poster = () => (
+  <div className="flex h-full flex-col">
+    <div className="aspect-[16/10] overflow-hidden rounded-[1.5rem] bg-life-paper">
+      <Photo path="media/life/poster-still.webp" alt="" className="h-full w-full object-contain object-bottom" />
+    </div>
+    <p className="label mt-6">Off the clock</p>
+    <p className="mt-2 max-w-md text-[15px] leading-relaxed text-muted">Sport, the story from Harare to Cape Town, and the photographs.</p>
+  </div>
+)
+
+const seg = (id: Segment['id']) => {
+  const s = segment(id)
+  return { id: s.id, mode: s.mode, anchor: s.anchor, title: s.title, kicker: s.kicker, preview: segPreview(s.id) }
+}
+
+/** Every part of the site, by page. */
 const ITEMS: Item[] = [
   {
     id: 'cover',
@@ -47,8 +77,15 @@ const ITEMS: Item[] = [
       </div>
     ),
   },
-  ...segments.map((s) => ({ id: s.id, mode: s.mode, anchor: s.anchor, title: s.title, kicker: s.kicker, preview: segPreview(s.id) })),
+  seg('career'),
+  { id: 'education', mode: 'engineer', anchor: 'education', title: 'Education', kicker: 'Schools & grades', preview: crests },
+  { id: 'life', mode: 'life', title: 'Life', kicker: 'Off the clock', preview: poster },
+  seg('sport'),
+  seg('story'),
+  seg('stream'),
+  seg('worldview'),
 ]
+const GROUP: Record<Mode, string> = { engineer: 'Engineer', life: 'Life', worldview: 'Worldview' }
 
 /** Full-screen two-column navigation: large serif index left, live preview right. */
 export function MenuDrawer({ open, onClose, mode, onNavigate }: { open: boolean; onClose: () => void; mode: Mode; onNavigate: (m: Mode, anchor?: string) => void }) {
@@ -74,12 +111,14 @@ export function MenuDrawer({ open, onClose, mode, onNavigate }: { open: boolean;
             <ol>
               {ITEMS.map((item, i) => (
                 <li key={item.id} className="border-b border-line first:border-t">
+                  {/* Each page's first item carries the page's name. */}
+                  {ITEMS[i - 1]?.mode !== item.mode && <p className="label pt-5 !text-[10px] md:pt-6">{GROUP[item.mode]}</p>}
                   <button
                     type="button"
                     onMouseEnter={() => setHover(item.id)}
                     onFocus={() => setHover(item.id)}
                     onClick={() => pick(item)}
-                    className="group flex w-full items-baseline gap-6 py-5 text-left md:py-6"
+                    className="group flex w-full items-baseline gap-6 py-4 text-left md:py-5"
                   >
                     <motion.span initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={lux(1, 0.3 + i * 0.06)} className="mono w-10 shrink-0 text-[12px] text-accent">
                       {roman(i + 1)}
@@ -89,7 +128,7 @@ export function MenuDrawer({ open, onClose, mode, onNavigate }: { open: boolean;
                         initial={{ y: '105%' }}
                         animate={{ y: 0 }}
                         transition={lux(1.1, 0.25 + i * 0.07)}
-                        className={`serif block text-[clamp(2.75rem,5.4vw,5rem)] transition-colors duration-500 ${hover === item.id ? 'text-fg' : 'text-faint/70 group-hover:text-fg'}`}
+                        className={`serif block text-[clamp(2.25rem,4.4vw,4.25rem)] transition-colors duration-500 ${hover === item.id ? 'text-fg' : 'text-faint/70 group-hover:text-fg'}`}
                       >
                         {item.title}
                       </motion.span>

@@ -56,6 +56,8 @@ export interface Profile {
   experience?: { period: string; role: string; org: string; place: string; points: string[] }[]
   certifications?: { name: string; issuer: string; year: string; detail?: string; modules?: InfoboxRow[] }[]
   awards?: { year: string; name: string; detail?: string }[]
+  /** The schools, oldest first (Engineer → Education): crest, years and one short line each. */
+  education?: { id: string; school: string; place: string; years: string; note: string; logo: string }[]
   infobox: InfoboxRow[]
   skills: SkillGroup[]
   training: {
@@ -193,7 +195,7 @@ export interface Segment {
   imageAlt: string
   /** CSS object-position for the crop, e.g. "68% 50%". */
   imagePosition?: string
-  mode: 'engineer' | 'worldview'
+  mode: 'engineer' | 'life' | 'worldview'
   anchor?: string
 }
 export interface Segments {

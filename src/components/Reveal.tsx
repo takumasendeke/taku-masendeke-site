@@ -80,8 +80,11 @@ export function SettlePlate({ children, className = '' }: { children: ReactNode;
 // Loop shade per section: light at the top of the page, deeper further down.
 const TONE: Record<string, number> = { '01': 0, '02': 0.45, '03': 0.7, '04': 0.95 }
 
-/** Section header: `01 / Label` over a crosshair hairline, oversized title, optional lede, and the part's photograph beside it. */
-export function SectionHead({ index, label, title, lede, id, segment: seg, aside }: { index: string; label: string; title: ReactNode; lede?: string; id?: string; segment?: SegmentId; aside?: ReactNode }) {
+/**
+ * Section header: `01 / Label` over a crosshair hairline, oversized title, optional lede, and the part's photograph beside it.
+ * On Life the title takes the wide black face (`wide`) and the loop is a band of colours (`bands`, see `Loops`).
+ */
+export function SectionHead({ index, label, title, lede, id, segment: seg, aside, bands, wide = false }: { index: string; label: string; title: ReactNode; lede?: string; id?: string; segment?: SegmentId; aside?: ReactNode; bands?: readonly string[]; wide?: boolean }) {
   const s = seg && segment(seg)
   const ref = useRef<HTMLDivElement>(null)
   return (
@@ -92,14 +95,15 @@ export function SectionHead({ index, label, title, lede, id, segment: seg, aside
       </div>
       <PlusRule className="mt-4" />
       <div ref={ref} className={`relative isolate ${s ? 'mt-rhythm grid grid-cols-[minmax(0,1fr)] items-end gap-10 md:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] lg:gap-16' : ''}`}>
-        {s && <Loops target={ref} seed={Number(index) || 0} tone={TONE[index] ?? 0.5} />}
+        {s && <Loops target={ref} seed={Number(index) || 0} tone={TONE[index] ?? 0.5} bands={bands} />}
         <div className="relative z-10">
-          <MaskText as="h2" className={`serif text-[clamp(3rem,8vw,7.5rem)] ${s ? '' : 'mt-rhythm'}`}>
+          <MaskText as="h2" className={`${wide ? 'wide text-[clamp(2.75rem,7vw,7rem)]' : 'serif text-[clamp(3rem,8vw,7.5rem)]'} ${s ? '' : 'mt-rhythm'}`}>
             {title}
           </MaskText>
           {lede && (
             <Fade delay={0.15}>
-              <p className="mt-8 max-w-2xl text-[17px] leading-[1.75] text-muted">{lede}</p>
+              {/* On Life the lede is ink: the colour bands of the loop pass behind it. */}
+              <p className={`mt-8 max-w-2xl text-[17px] leading-[1.75] ${wide ? 'text-fg' : 'text-muted'}`}>{lede}</p>
             </Fade>
           )}
         </div>

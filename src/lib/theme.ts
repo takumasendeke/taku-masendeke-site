@@ -1,39 +1,52 @@
 /**
- * Worldview is the night side of the site. One number, the theme progress t (0 = light, the
- * Engineer page; 1 = dark, Worldview), moves every colour token at once: during a flip each
- * token is `color-mix(in oklab, light, dark t)` (`:root[data-flip]` in src/index.css), and the
- * Worldview point cloud reads the same t each frame (`themeProgress`), so the page and the
- * WebGL turn together.
+ * The site has three sides, one per route: light (Engineer), paper (Life) and dark (Worldview).
+ * Three weights, one per side and always summing to 1, move every colour token at once: during a
+ * flip each token is a mix of its three values by those weights (`:root[data-flip]` in
+ * src/index.css, two nested `color-mix(in oklab, …)`s), and the landings' WebGL reads the same
+ * weights each frame (`themeProgress` is the dark side's: the Worldview point cloud's alpha
+ * follows it), so the page and the canvases turn together.
  *
  * At rest there is nothing in between: light is the stylesheet as written, dark is
- * `data-theme="dark"` on <html>. A flip adds `data-flip` and an inline `--theme-t` for its
- * 1.4 s and removes both when it lands, so nothing of one side lingers on the other.
- * index.html sets `data-theme` before the first paint for a direct #/worldview link.
+ * `data-theme="dark"` on <html> and paper is `data-theme="life"`. A flip adds `data-flip` and
+ * inline weights for its 1.4 s and removes them when it lands, so nothing of one side lingers on
+ * another. A flip that changes course midway (a third route chosen while the colours are still
+ * moving) carries on from wherever they are. index.html sets `data-theme` before the first paint
+ * for a direct #/worldview or #/life link.
  */
 
-const root = document.documentElement
-const CHROME = { light: '#ededea', dark: '#0d0e11' } // <meta name="theme-color">: the browser's own bar
+export type Side = 'light' | 'life' | 'dark'
 
-/** Full flip, light to dark or back. Its midpoint falls where the route crossfade swaps pages. */
+const root = document.documentElement
+// <meta name="theme-color">: the browser's own bar.
+const CHROME: Record<Side, string> = { light: '#ededea', life: '#f4f0e7', dark: '#0d0e11' }
+const SIDES: Side[] = ['light', 'life', 'dark']
+
+/** Full flip from one side to another. Its midpoint falls where the route crossfade swaps pages. */
 const DURATION = 1400
 
-let t = root.dataset.theme === 'dark' ? 1 : 0
-let target = t
+const sideOf = (v?: string): Side => (v === 'dark' || v === 'life' ? v : 'light')
+const onehot = (s: Side): number[] => SIDES.map((x) => (x === s ? 1 : 0))
+
+let w = onehot(sideOf(root.dataset.theme)) // light, life, dark
+let target: Side = sideOf(root.dataset.theme)
 let raf = 0
 let flips = 0 // counts flips, so a late clean-up never ends a newer one's
 const landed = new Set<() => void>()
 
-/** 0 (light) … 1 (dark), this frame. */
-export const themeProgress = () => t
+/** How dark the page is this frame: 0 … 1 (Worldview). */
+export const themeProgress = () => w[2]
 
-/** True while the colours are on their way from one side to the other. */
+/** How much of the Life side's paper the page is this frame: 0 … 1. */
+export const lifeProgress = () => w[1]
+
+/** True while the colours are on their way from one side to another. */
 export const flipping = () => raf !== 0
 
 const inOut = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2)
 
-function chrome(dark: boolean) {
+function chrome(side: Side) {
   const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')
-  if (meta) meta.content = dark ? CHROME.dark : CHROME.light
+  if (meta) meta.content = CHROME[side]
 }
 
 /** Call `fn` once no flip is running (now, if none is). Returns a cancel function. */
@@ -46,15 +59,22 @@ export function afterFlip(fn: () => void) {
   return () => void landed.delete(fn)
 }
 
+/** The weights as the stylesheet reads them (see `:root[data-flip]`). */
+function paint() {
+  const [l, f, d] = w
+  root.style.setProperty('--mix-f', `${(f * 100).toFixed(3)}%`)
+  root.style.setProperty('--mix-d', `${(l + d > 1e-6 ? (d / (l + d)) * 100 : 0).toFixed(3)}%`)
+  root.style.setProperty('--theme-t', d.toFixed(4)) // photographs dim a touch on the dark side
+}
+
 /** Land on one side: plain tokens again, no flip state left behind. */
-function land(dark: boolean) {
-  t = dark ? 1 : 0
+function land(side: Side) {
+  w = onehot(side)
   root.removeAttribute('data-flip')
-  root.style.removeProperty('--theme-t')
-  root.style.removeProperty('color-scheme')
-  if (dark) root.dataset.theme = 'dark'
-  else root.removeAttribute('data-theme')
-  chrome(dark)
+  for (const p of ['--mix-f', '--mix-d', '--theme-t', 'color-scheme']) root.style.removeProperty(p)
+  if (side === 'light') root.removeAttribute('data-theme')
+  else root.dataset.theme = side
+  chrome(side)
   // Colour transitions come back only once the plain tokens have been styled (two frames), or
   // every pill would replay a fade over a difference nobody can see.
   const n = flips
@@ -65,39 +85,43 @@ function land(dark: boolean) {
 }
 
 /**
- * Turn the page dark (Worldview) or light (Engineer). Animated unless `animate` is false
- * (reduced motion, or the first render, which the head script has already set). Reversing
- * mid-flip carries on from wherever the colours are.
+ * Turn the page to one side. Animated unless `animate` is false (reduced motion, or the first
+ * render, which the head script has already set). Changing course mid-flip carries on from
+ * wherever the colours are.
  */
-export function setTheme(dark: boolean, animate = true) {
-  const to = dark ? 1 : 0
-  if (to === target && (raf || t === to)) return
-  target = to
+export function setTheme(side: Side, animate = true) {
+  const to = onehot(side)
+  const there = w.every((v, i) => v === to[i])
+  if (side === target && (raf || there)) return
+  target = side
   cancelAnimationFrame(raf)
   raf = 0
-  if (!animate || t === to) return land(dark)
+  if (!animate || there) return land(side)
 
-  const from = t
-  const dur = DURATION * Math.abs(to - from)
+  const from = [...w]
+  const dur = DURATION * (1 - from[SIDES.indexOf(side)]) // the share of the way still to go
   const t0 = performance.now()
   flips++
-  root.style.setProperty('--theme-t', from.toFixed(4))
+  paint()
   root.dataset.flip = ''
   root.dataset.flipping = ''
+  let shown: Side | null = null
   const step = (now: number) => {
     const k = Math.min(1, (now - t0) / dur)
-    t = from + (to - from) * inOut(k)
-    root.style.setProperty('--theme-t', t.toFixed(4))
-    // Scrollbars and form controls follow at the midpoint, with the browser bar.
-    const half = t > 0.5
-    if (root.style.getPropertyValue('color-scheme') !== (half ? 'dark' : 'light')) {
-      root.style.setProperty('color-scheme', half ? 'dark' : 'light')
-      chrome(half)
+    const e = inOut(k)
+    w = from.map((v, i) => v + (to[i] - v) * e)
+    paint()
+    // Scrollbars, form controls and the browser bar follow whichever side leads.
+    const lead = SIDES[w.indexOf(Math.max(...w))]
+    if (lead !== shown) {
+      shown = lead
+      root.style.setProperty('color-scheme', lead === 'dark' ? 'dark' : 'light')
+      chrome(lead)
     }
     if (k < 1) raf = requestAnimationFrame(step)
     else {
       raf = 0
-      land(dark)
+      land(side)
     }
   }
   raf = requestAnimationFrame(step)

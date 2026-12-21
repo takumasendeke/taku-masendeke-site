@@ -1,32 +1,35 @@
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
-import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { Cursor } from './components/Cursor'
 import { TopBar } from './components/TopBar'
 import { LenisProvider, scrollToId, useLenis } from './lib/lenis'
 import { lux } from './lib/motion'
-import { setTheme } from './lib/theme'
+import { type Side, setTheme } from './lib/theme'
 import { type Mode, useHashRoute } from './lib/useHashRoute'
 import { useOpened } from './lib/useOpened'
-import { Archive } from './sections/Archive'
 import { Calibre } from './sections/Calibre'
 import { Cover } from './sections/Cover'
+import { Education } from './sections/Education'
 import { Footer } from './sections/Footer'
-import { Segments } from './sections/Segments'
-import { Sport } from './sections/Sport'
-import { Stream } from './sections/Stream'
 
-// Kept out of the first script: the overlays load the first time they open, Worldview on its
-// route. Once the page has loaded they are all fetched at idle, so a first open rarely waits.
+// Kept out of the first script: the overlays load the first time they open, Life and Worldview on
+// their routes. Once the page has loaded they are all fetched at idle, so a first open rarely waits.
 const chunks = {
   menu: () => import('./components/MenuDrawer'),
   search: () => import('./components/SearchOverlay'),
   gallery: () => import('./components/StreamGallery'),
+  life: () => import('./sections/Life'),
+  poster: () => import('./life/poster'), // Life's poster (raw WebGL 2)
   worldview: () => import('./sections/Worldview'),
   lidar: () => import('./worldview/lidar'), // Worldview's point cloud (three.js is shared with the cover)
 }
 const MenuDrawer = lazy(() => chunks.menu().then((m) => ({ default: m.MenuDrawer })))
 const SearchOverlay = lazy(() => chunks.search().then((m) => ({ default: m.SearchOverlay })))
+const Life = lazy(() => chunks.life().then((m) => ({ default: m.Life })))
 const Worldview = lazy(() => chunks.worldview().then((m) => ({ default: m.Worldview })))
+
+/** Each route's side of the palette (src/lib/theme.ts). */
+const SIDE: Record<Mode, Side> = { engineer: 'light', life: 'life', worldview: 'dark' }
 
 function usePrefetch() {
   useEffect(() => {
@@ -54,8 +57,13 @@ function Site() {
   const reduce = useReducedMotion()
   usePrefetch()
 
-  // Worldview is the dark side: the colours flip with the route (instantly under reduced motion).
-  useEffect(() => setTheme(mode === 'worldview', !reduce), [mode, reduce])
+  // Each route has its side of the palette: the colours flip with it (instantly under reduced
+  // motion, and on the first render, which the head script in index.html has already painted).
+  const first = useRef(true)
+  useEffect(() => {
+    setTheme(SIDE[mode], !reduce && !first.current)
+    first.current = false
+  }, [mode, reduce])
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -108,22 +116,22 @@ function Site() {
 
       <AnimatePresence mode="wait" onExitComplete={toTop}>
         <motion.main key={mode} id="main" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={lux(0.7)}>
-          {/* One boundary for the page and its footer, so the footer never shows alone while Worldview loads. */}
+          {/* One boundary for the page and its footer, so the footer never shows alone while a page loads. */}
           <Suspense fallback={null}>
             {mode === 'engineer' ? (
               <>
-                {/* The cover glass shatters into the intro; the page then runs on as one continuous ground. */}
+                {/* The cover glass shatters into the intro; the page then runs on as one continuous
+                    ground. Engineering only: what a recruiter came for. */}
                 <Cover />
-                <Segments onNavigate={navigate} />
                 <Calibre anchor={anchor} />
-                <Sport />
-                <Archive anchor={anchor} />
-                <Stream anchor={anchor} />
+                <Education />
               </>
+            ) : mode === 'life' ? (
+              <Life anchor={anchor} onNavigate={navigate} />
             ) : (
               <Worldview />
             )}
-            <Footer onNavigate={navigate} />
+            <Footer mode={mode} onNavigate={navigate} />
           </Suspense>
         </motion.main>
       </AnimatePresence>

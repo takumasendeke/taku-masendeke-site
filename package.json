@@ -10,6 +10,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@fontsource-variable/archivo": "^5.3.1",
     "@fontsource-variable/dm-sans": "^5.3.1",
     "@fontsource-variable/inter-tight": "^5.3.1",
     "@fontsource/anton": "^5.3.1",

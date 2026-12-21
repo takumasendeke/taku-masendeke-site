@@ -129,7 +129,7 @@ export function WorldviewHero() {
         </motion.div>
 
         <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={lux(1.4, 0.8)} className="label absolute left-5 top-20 text-white md:left-10 md:top-24">
-          <span className="text-white">Worldview</span> — Vol. II
+          <span className="text-white">Worldview</span> — Vol. III
         </motion.p>
         <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={lux(1.4, 0.9)} className="label absolute right-5 top-20 text-right text-white md:right-10 md:top-24">
           {scan ? (

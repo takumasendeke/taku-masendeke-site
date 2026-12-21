@@ -55,9 +55,9 @@ export function Cover() {
   const shattering = useRef(false)
   const handover = useRef<((raw: number) => void) | null>(null)
 
-  // Coming back from Worldview, the page mounts while the colours are still turning light: the
+  // Coming back from Life or Worldview, the page mounts while the colours are still turning: the
   // portrait waits for them to land, so it wipes in over the ground it was made for rather than
-  // rising as a pale panel over a passing grey.
+  // rising as a pale panel over a passing tint.
   const [wipe, setWipe] = useState(() => !flipping())
   useEffect(() => (wipe ? undefined : afterFlip(() => setWipe(true))), [wipe])
 

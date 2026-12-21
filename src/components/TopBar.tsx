@@ -2,7 +2,7 @@ import { Search } from 'lucide-react'
 import { motion, useMotionValueEvent, useScroll } from 'motion/react'
 import { useState } from 'react'
 import { lux } from '../lib/motion'
-import type { Mode } from '../lib/useHashRoute'
+import { MODES, type Mode } from '../lib/useHashRoute'
 import { Roll } from './Roll'
 
 interface Props {
@@ -12,11 +12,11 @@ interface Props {
   onSearch: () => void
 }
 
-/** Segmented pill: ENGINEER | WORLDVIEW. */
+/** Segmented pill: ENGINEER | LIFE | WORLDVIEW. */
 export function ModeSwitch({ mode, onMode, className = '' }: { mode: Mode; onMode: (m: Mode) => void; className?: string }) {
   return (
     <div className={`relative flex items-center rounded-full border border-line-2 bg-canvas p-1 ${className}`} role="group" aria-label="Mode">
-      {(['engineer', 'worldview'] as const).map((m) => (
+      {MODES.map((m) => (
         <button
           key={m}
           type="button"

@@ -8,6 +8,7 @@ import { Fade, SectionHead, SettlePlate } from '../components/Reveal'
 import { GalleryTeaser, type Origin } from '../components/GalleryTeaser'
 import { Txt } from '../components/Txt'
 import { stream, type StreamCategory, type StreamEntry } from '../data'
+import { BANDS } from '../life/palette'
 import { lux } from '../lib/motion'
 import { useOpened } from '../lib/useOpened'
 
@@ -17,6 +18,8 @@ const TABS: { id: 'all' | StreamCategory; label: string }[] = [
   { id: 'Photography', label: 'Photography' },
   { id: 'RF & Lab', label: 'RF & Lab' },
 ]
+// Each series has its colour (ink text on it): the selected tab's pill and the plates' number chips.
+const HUE: Record<StreamCategory, string> = { Life: 'bg-life-red', Photography: 'bg-life-amber', 'RF & Lab': 'bg-life-mint' }
 // The full wall loads the first time it is opened (and at idle, with the other overlays: App.tsx).
 const StreamGallery = lazy(() => import('../components/StreamGallery').then((m) => ({ default: m.StreamGallery })))
 
@@ -45,9 +48,9 @@ function Lightbox({ entry, onClose }: { entry: StreamEntry | null; onClose: () =
               Close <X className="h-4 w-4" strokeWidth={1.25} />
             </button>
             <p className="mono mt-10 text-[11px] text-accent">PLATE {String(plateNo.get(e.id)).padStart(3, '0')}</p>
-            <h3 className="serif mt-4 text-[clamp(2.5rem,4vw,3.5rem)]">{e.title}</h3>
-            <div className="mt-4 flex items-center gap-3">
-              <span className="label">{e.category}</span>
+            <h3 className="wide mt-4 text-[clamp(2rem,3.2vw,2.9rem)]">{e.title}</h3>
+            <div className="mt-5 flex items-center gap-3">
+              <span className={`rounded-full px-3 py-1 text-[11px] font-medium tracking-[0.14em] text-life-ink uppercase ${HUE[e.category] ?? 'bg-surface'}`}>{e.category}</span>
             </div>
             <dl className="mt-10 border-t border-line text-[13px]">
               {[
@@ -100,13 +103,13 @@ export function Stream({ anchor }: { anchor?: string }) {
   return (
     <section className="pb-rhythm">
       <div className="mx-auto max-w-[1600px] px-5 md:px-10">
-        <SectionHead id="stream" index="04" label="Photographs & life" title="The Stream" lede="Places, people and bench work. Nothing here is counted, liked or ranked." segment="stream" />
+        <SectionHead id="stream" index="03" label="Photographs & life" title="The Stream" lede="Places, people and bench work. Nothing here is counted, liked or ranked." segment="stream" bands={BANDS.stream} wide />
 
         <div className="mt-rhythm-2 flex gap-2 overflow-x-auto no-scrollbar" role="tablist">
           {TABS.filter((t) => t.id === 'all' || stream.entries.some((e) => e.category === t.id)).map((t) => (
-            <button key={t.id} type="button" role="tab" aria-selected={tab === t.id} onClick={() => setTab(t.id)} className={`relative isolate shrink-0 rounded-full border px-4 py-2 text-[11px] font-medium tracking-[0.08em] uppercase transition-colors duration-500 ${tab === t.id ? 'border-fg text-canvas' : 'border-line-2 text-muted hover:text-fg'}`}>
+            <button key={t.id} type="button" role="tab" aria-selected={tab === t.id} onClick={() => setTab(t.id)} className={`relative isolate shrink-0 rounded-full border px-4 py-2 text-[11px] font-medium tracking-[0.08em] uppercase transition-colors duration-500 ${tab === t.id ? (t.id === 'all' ? 'border-fg text-canvas' : 'border-transparent text-life-ink') : 'border-line-2 text-muted hover:text-fg'}`}>
               {t.label}
-              {tab === t.id && <motion.span layoutId="stream-tab" transition={lux(0.8)} className="absolute inset-0 -z-10 rounded-full bg-fg" />}
+              {tab === t.id && <motion.span layoutId="stream-tab" transition={lux(0.8)} className={`absolute inset-0 -z-10 rounded-full ${t.id === 'all' ? 'bg-fg' : HUE[t.id]}`} />}
             </button>
           ))}
         </div>
@@ -130,12 +133,12 @@ export function Stream({ anchor }: { anchor?: string }) {
                       <Plate entry={e} index={plateNo.get(e.id) ?? 0} />
                     </div>
                   </SettlePlate>
-                  <div className="mt-4 flex items-baseline justify-between gap-4 border-t border-line pt-3">
-                    <span className="mono text-[10px] text-accent">{String(plateNo.get(e.id)).padStart(3, '0')}</span>
+                  <div className="mt-4 flex items-center justify-between gap-4 border-t border-line pt-3">
+                    <span className={`mono rounded-full px-2 py-0.5 text-[10px] text-life-ink ${HUE[e.category] ?? 'bg-surface'}`}>{String(plateNo.get(e.id)).padStart(3, '0')}</span>
                     <span className="mono text-[10px] text-faint">{date(e.date)}</span>
                   </div>
-                  <p className="serif mt-2 text-[26px] transition-colors duration-500 group-hover:text-fg-soft">{e.title}</p>
-                  <p className="label mt-1 !text-[10px]">{e.category}</p>
+                  <p className="wide mt-3 text-[clamp(1.3rem,1.7vw,1.55rem)] leading-[1.02] transition-colors duration-500 group-hover:text-fg-soft">{e.title}</p>
+                  <p className="label mt-2 !text-[10px]">{e.category}</p>
                 </button>
               </motion.li>
             ))}
