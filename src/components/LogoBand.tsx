@@ -5,7 +5,7 @@ type Logo = { id: string; label: string; href?: string; file?: string }
 
 /** The software I use, as logo tiles (skillicons.dev's where it has them, the projects' own logos on matching tiles otherwise), then where to find me. */
 const LOGOS: Logo[] = [
-  { id: 'feko', label: 'Altair Feko' },
+  { id: 'feko', label: 'Altair Feko', file: 'feko.png' },
   { id: 'matlab', label: 'MATLAB' },
   { id: 'simulink', label: 'Simulink', file: 'simulink.png' },
   { id: 'python', label: 'Python' },
