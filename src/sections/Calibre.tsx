@@ -2,6 +2,7 @@ import { ArrowUpRight, Download, ImageIcon, X } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
 import { Loops } from '../components/Loops'
+import { LogoBand } from '../components/LogoBand'
 import { BleedRule } from '../components/Marks'
 import { Overlay } from '../components/Overlay'
 import { Photo } from '../components/Photo'
@@ -365,6 +366,8 @@ function Disciplines() {
       </div>
       {/* Open strip on the page's own ground: the loop threads through it, left of the items (`data-loop-avoid`). */}
       <div className="relative z-10 mt-rhythm">
+        <BleedRule />
+        <LogoBand />
         <BleedRule />
         {profile.skills.map((g, i) => (
           <div key={g.id}>
