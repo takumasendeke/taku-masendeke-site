@@ -18,7 +18,7 @@ const base = process.env.BASE_PATH ?? (process.env.SITE_URL ? new URL(site).path
 
 export default defineConfig({
   base,
-  plugins: [react(), tailwindcss(), seo(site, base, process.env.GOOGLE_SITE_VERIFICATION)],
+  plugins: [react(), tailwindcss(), seo(site, base)],
   build: {
     // The only chunk over 500 kB is three.js (about 540 kB), shared by the cover's shard engine and
     // the Worldview point cloud, both lazy and fetched at idle; everything else on the first load

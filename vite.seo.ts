@@ -8,6 +8,7 @@ import type { Plugin } from 'vite'
  *
  *  - title, description, canonical, Open Graph and Twitter card tags, with absolute URLs
  *  - JSON-LD: WebSite, ProfilePage and Person (alternate names, links, school, skills)
+ *  - Search Console's verification tag (profile.json, seo.googleSiteVerification)
  *  - a plain copy of the essentials inside #root, for crawlers and readers without JavaScript;
  *    React replaces it on its first render, and it only fades in if that render is slow
  *  - robots.txt and sitemap.xml
@@ -40,6 +41,7 @@ interface Profile {
     knowsAbout: string[]
     affiliation: { name: string; url?: string }
     alumniOf: { name: string; locality: string; country: string }[]
+    googleSiteVerification?: string
   }
 }
 interface Projects { projects: { title: string; summary: string }[] }
@@ -49,7 +51,7 @@ const read = <T,>(path: string): T => JSON.parse(readFileSync(new URL(path, impo
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 const real = (s?: string) => !!s && !s.includes('TODO')
 
-export function seo(site: string, base: string, verification?: string): Plugin {
+export function seo(site: string, base: string): Plugin {
   const profile = read<Profile>('./src/data/profile.json')
   const { projects } = read<Projects>('./src/data/projects.json')
   const { seo: s } = profile
@@ -98,7 +100,7 @@ export function seo(site: string, base: string, verification?: string): Plugin {
     `<meta name="description" content="${esc(s.description)}" />`,
     `<meta name="author" content="${esc(profile.name)}" />`,
     `<meta name="robots" content="index, follow, max-image-preview:large" />`,
-    verification ? `<meta name="google-site-verification" content="${esc(verification)}" />` : '',
+    s.googleSiteVerification ? `<meta name="google-site-verification" content="${esc(s.googleSiteVerification)}" />` : '',
     `<link rel="canonical" href="${site}" />`,
     `<meta property="og:type" content="website" />`,
     `<meta property="og:site_name" content="${esc(profile.name)}" />`,

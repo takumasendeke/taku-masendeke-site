@@ -49,6 +49,8 @@ export interface Profile {
     knowsAbout: string[]
     affiliation: { name: string; url?: string }
     alumniOf: { name: string; locality: string; country: string }[]
+    /** Search Console's HTML-tag verification code: public (it is printed in the page) and kept, as Google re-checks it. */
+    googleSiteVerification?: string
   }
   /** Roles, newest first (Career → Record). */
   experience?: { period: string; role: string; org: string; place: string; points: string[] }[]
