@@ -9,7 +9,7 @@ import { seo } from './vite.seo.ts'
 // unless the SITE_URL repository variable overrides it. The base path follows from it.
 // BASE_PATH still sets the base directly (local checks); plain `npm run dev` serves from "/".
 const site = (() => {
-  const url = new URL(process.env.SITE_URL || 'https://takumasendeke.github.io/taku-masendeke-site/')
+  const url = new URL(process.env.SITE_URL || 'https://takumasendeke.github.io/')
   if (url.hostname !== 'localhost' && url.hostname !== '127.0.0.1') url.protocol = 'https:'
   if (!url.pathname.endsWith('/')) url.pathname += '/'
   return url.href

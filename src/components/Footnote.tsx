@@ -55,7 +55,10 @@ export function Footnote({ id, label }: { id: string; label?: string }) {
         className="inline border-b border-dotted border-accent/60 text-inherit transition-colors hover:border-accent hover:text-fg"
       >
         <Txt>{label ?? term.title}</Txt>
-        <sup className="mono ml-0.5 text-[0.6em] text-accent">{term.n}</sup>
+        {/* `data-nosnippet`: keeps the footnote number out of search snippets ("Harare 1"). */}
+        <span data-nosnippet>
+          <sup className="mono ml-0.5 text-[0.6em] text-accent">{term.n}</sup>
+        </span>
       </button>
       <AnimatePresence>
         {open && (

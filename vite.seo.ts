@@ -99,7 +99,8 @@ export function seo(site: string, base: string): Plugin {
     `<title>${esc(title)}</title>`,
     `<meta name="description" content="${esc(s.description)}" />`,
     `<meta name="author" content="${esc(profile.name)}" />`,
-    `<meta name="robots" content="index, follow, max-image-preview:large" />`,
+    // No thumbnail beside the result in Google (the owner's call); og:image still gives chats a preview.
+    `<meta name="robots" content="index, follow, max-image-preview:none" />`,
     s.googleSiteVerification ? `<meta name="google-site-verification" content="${esc(s.googleSiteVerification)}" />` : '',
     `<link rel="canonical" href="${site}" />`,
     `<meta property="og:type" content="website" />`,
