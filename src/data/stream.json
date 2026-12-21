@@ -107,6 +107,41 @@
       "caption": "The harbour wall and the last of the light, through a rain-spotted window."
     },
     {
+      "id": "s15",
+      "title": "Out of the surf at sunset",
+      "category": "Photography",
+      "image": "media/stream/beach-sunset.jpg",
+      "aspect": "4:3",
+      "caption": "Walking out of the water as the sun goes down over the sea."
+    },
+    {
+      "id": "s16",
+      "title": "Sunset from the Castle",
+      "category": "Photography",
+      "location": "St George's College, Harare",
+      "image": "media/stream/st-georges-castle-sunset.jpg",
+      "aspect": "3:4",
+      "caption": "The sky over the gardens and the drive, seen from the Castle at St George's."
+    },
+    {
+      "id": "s17",
+      "title": "Academy and Prizegiving, 2023",
+      "category": "Life",
+      "location": "St George's College, Harare",
+      "image": "media/stream/prizegiving-2023.jpg",
+      "aspect": "3:4",
+      "caption": "After the 2023 Academy and Prizegiving, certificates in hand."
+    },
+    {
+      "id": "s18",
+      "title": "Academy and Prizegiving, 2022",
+      "category": "Life",
+      "location": "St George's College, Harare",
+      "image": "media/stream/prizegiving-2022.jpg",
+      "aspect": "3:4",
+      "caption": "The 2022 Academy and Prizegiving: a Major L6 Commendation."
+    },
+    {
       "id": "s05",
       "title": "VNA sweep, rev B antenna",
       "category": "RF & Lab",
