@@ -58,7 +58,7 @@ export function seo(site: string, base: string): Plugin {
   const city = profile.location.split(',')[0].trim()
   const title = `${profile.name} — ${profile.title}, ${city}`
   const image = `${site}og.jpg`
-  const imageAlt = `Portrait of ${profile.name} behind fluted frosted glass, his name set across it`
+  const imageAlt = `Portrait of ${profile.name} as a lit point cloud, his name set across it`
   const sameAs = [profile.contact.linkedin, profile.contact.github].filter(real) as string[]
   const today = new Date().toISOString().slice(0, 10)
 
