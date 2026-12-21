@@ -10,10 +10,13 @@
  * in wavy stripes, and two rings of colour round the silhouette. The paper itself is left
  * transparent: the page's own canvas colour shows through it.
  *
- * Dye: round the figure, the colours run out of the head like tie-dye — marbled noise folded
- * through itself, in the page's colours with pale iridescent veins along the folds, saturated
- * against the head and paler out to the paper (gone by DYE crop px), twisted round the head more
- * the further out it is and turning slowly, and moved more by the pointer further out. On arrival
+ * Dye: round the figure, the colours flow straight out of the head in bands, like smoke in water:
+ * turquoise against the head (the colour of its outer ring), then blue, violet, pink, red, amber,
+ * each band one colour all the way round, widening as it goes and creeping slowly outward. The
+ * band edges billow and curl (broad billows and fine curls, more the further out), the hues
+ * shimmer a little toward their neighbours with a thin sheen along each band's edge (iridescent,
+ * like a film of oil), saturated against the head and paler out to the paper (gone by DYE crop
+ * px), twisted round the head more the further out, and moved more by the pointer further out. On arrival
  * it spills out from behind the head (the face side last) like dye soaking into cloth: a ragged,
  * fibrous front with a deeper tide line, fast at first and then slowing (SPILL_MS).
  *
@@ -225,41 +228,52 @@ float fbm(vec2 p) {
   return v / 0.9375;
 }
 
-// ── The dye round the head: tie-dye in the page's colours, marbled and swirling ──
+// ── The dye round the head: bands of colour flowing straight out of it, like smoke in water ──
+// The bands from the head outward: turquoise first (the colour of the head's outer ring), then on
+// round the page's colours.
 vec3 pal(int i) {
   i = i % 6;
-  if (i == 0) return RED;
-  if (i == 1) return PINK;
+  if (i == 0) return MINT;
+  if (i == 1) return BLUE;
   if (i == 2) return VIOLET;
-  if (i == 3) return BLUE;
-  if (i == 4) return MINT;
+  if (i == 3) return PINK;
+  if (i == 4) return RED;
   return AMBER;
 }
-vec3 spectrum(float h) {
-  h = fract(h) * 6.0;
-  float f = fract(h);
-  return mix(pal(int(h)), pal(int(h) + 1), f * f * (3.0 - 2.0 * f));
+// The colour at band coordinate b: each band holds its colour, blending into the next over its
+// last quarter.
+vec3 bands(float b) {
+  float i = floor(b), f = smoothstep(0.74, 1.0, fract(b));
+  return mix(pal(int(i)), pal(int(i) + 1), f);
 }
 // p: crop px; dist: crop px beyond the head's outline; th: angle round the ear. Premultiplied.
 vec4 dye(vec2 p, float dist, float th) {
   float x = clamp(dist / uDye, 0.0, 1.5); // 0 at the head, 1 where the dye runs out
+  float T = uTime * 0.06;
+  // The flow: the bands run out radially; their edges curl like smoke, more the further out,
+  // and creep slowly outward. Two scales: broad billows and fine curls.
   vec2 dd = p - uCentre;
-  // Twisted round the head, more the further out, and turning slowly: the swirl grows with distance.
-  float a = th + x * x * (2.4 + 0.5 * sin(uTime * 0.13)) + uTime * 0.04 * x;
-  vec2 pp = vec2(cos(a), sin(a)) * length(dd) / 150.0;
-  float T = uTime * 0.05;
-  // Marbling: the pattern folded through itself twice, harder further out.
-  vec2 g1 = vec2(fbm(pp + vec2(0.0, T)), fbm(pp + vec2(5.2, 1.3 - T)));
-  vec2 pw = pp + (0.6 + 2.4 * x) * (g1 - 0.5) * 2.0;
-  vec2 g2 = vec2(fbm(pw + vec2(1.7, 9.2) + 0.7 * T), fbm(pw + vec2(8.3, 2.8) - 0.7 * T));
-  float f = fbm(pw + (1.0 + 2.0 * x) * (g2 - 0.5) * 2.0);
-  vec3 c = spectrum(f * 1.8 + x * 0.9 + 0.015 * uTime);
-  // The iridescent sheen: thin pale veins along the folds.
-  float vein = pow(1.0 - abs(2.0 * fract(g2.x * 3.0 + f * 2.0) - 1.0), 12.0);
-  c = mix(c, vec3(1.0), vein * (0.35 + 0.3 * x));
+  float a = th + x * x * (0.9 + 0.25 * sin(uTime * 0.11));
+  vec2 pp = vec2(cos(a), sin(a)) * length(dd);
+  vec2 w1 = vec2(fbm(pp / 170.0 + vec2(0.0, T)), fbm(pp / 170.0 + vec2(4.1, 7.3) - T)) - 0.5;
+  vec2 pw = pp / 60.0 + w1 * 2.6;
+  float curl = fbm(pw + vec2(T * 1.6, -T)) - 0.5;
+  float amp = 8.0 + 90.0 * x + 110.0 * x * x;
+  float fine = fbm(pw * 2.7 + curl * 3.0 - vec2(0.0, T * 2.0)) - 0.5; // the small curls, like smoke
+  float r = dist + amp * (w1.x * 1.4 + curl * 1.1 + fine * 0.45) - uTime * 9.0 * x;
+  float b = max(r, 0.0) / (46.0 + 44.0 * x); // the bands widen as they go
+  // Iridescence, like a film of oil: each band's hue shimmers a little toward its neighbours,
+  // drifting round the head, and a thin bright sheen runs along each band's outer edge (none right
+  // against the head, which stays turquoise).
+  float near = smoothstep(0.0, 0.08, x);
+  float sh = ((fbm(pw * 1.3 + vec2(2.0, T)) - 0.5) * 0.36 + 0.08 * sin(th * 3.0 + uTime * 0.3)) * near;
+  vec3 c = bands(b + sh);
+  float fb = fract(b + sh);
+  float sheen = smoothstep(0.84, 0.92, fb) * (1.0 - smoothstep(0.92, 0.99, fb)) * near;
+  c = mix(c, vec3(1.0), sheen * 0.45);
   // Saturated against the head, paler and paler out to the paper.
-  c = mix(c, vec3(1.0), 0.05 + 0.78 * smoothstep(0.0, 0.85, x));
-  float alpha = 1.0 - smoothstep(0.5, 1.0, x + 0.16 * (f - 0.5));
+  c = mix(c, vec3(1.0), 0.03 + 0.8 * smoothstep(0.0, 0.85, x));
+  float alpha = 1.0 - smoothstep(0.5, 1.0, x + 0.18 * curl);
   // The spill: from behind the head first (the face last), with a ragged, fibrous front and a
   // deeper tide line where it is still soaking in.
   float lag = dist + 110.0 * (1.0 + cos(th)) + 100.0 * (fbm(p / 34.0) - 0.5);
