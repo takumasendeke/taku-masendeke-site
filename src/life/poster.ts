@@ -10,6 +10,13 @@
  * in wavy stripes, and two rings of colour round the silhouette. The paper itself is left
  * transparent: the page's own canvas colour shows through it.
  *
+ * Dye: round the figure, the colours run out of the head like tie-dye — marbled noise folded
+ * through itself, in the page's colours with pale iridescent veins along the folds, saturated
+ * against the head and paler out to the paper (gone by DYE crop px), twisted round the head more
+ * the further out it is and turning slowly, and moved more by the pointer further out. On arrival
+ * it spills out from behind the head (the face side last) like dye soaking into cloth: a ragged,
+ * fibrous front with a deeper tide line, fast at first and then slowing (SPILL_MS).
+ *
  * Goo: everything but the face itself moves (the face stays a crisp photograph; the hair, the
  * bands and the copies in them, the lettering, the stripes and the rings take the motion, fading
  * out over the last few pixels before the skin). The motion is a displacement field on a coarse
@@ -29,7 +36,7 @@
  * motion, without WebGL 2, or if the maps or the context fail, LifeHero shows the still instead.
  */
 import { reportBroken } from '../lib/media'
-import { frame, POSTER } from './frame'
+import { DYE, frame, POSTER } from './frame'
 
 export type PosterOptions = {
   /** The landing section: the pointer stirs the poster only over it. */
@@ -62,6 +69,9 @@ const SETTLE_MS = 2600 // the sway starts SWELL times larger and settles to SWAY
 const SWELL = 2.6
 const FADE_MS = 1100
 const IDLE_MS = 1200 // after this long with nothing but the sway moving, draw at 30 fps
+// The dye's spill on arrival: it soaks out from behind the head, fast at first, then slowing.
+const SPILL_DELAY = 250
+const SPILL_MS = 7000
 
 const clamp = (x: number, a: number, b: number) => (x < a ? a : x > b ? b : x)
 const smooth = (x: number) => {
@@ -142,6 +152,9 @@ uniform vec3 uRange;    // field ranges, px: silhouette, skin and shirt, words
 uniform vec2 uFlowGrid; // nodes across, down
 uniform float uCell;    // CSS px between nodes
 uniform float uAlpha;
+uniform float uTime;    // s
+uniform float uDye;     // the dye's reach beyond the head, crop px
+uniform float uSpill;   // how far the spill has soaked so far, crop px
 
 out vec4 frag;
 
@@ -197,6 +210,65 @@ float hash(vec2 p) {
   p3 += dot(p3, p3.yzx + 33.33);
   return fract((p3.x + p3.y) * p3.z);
 }
+float vnoise(vec2 p) {
+  vec2 i = floor(p), f = fract(p);
+  vec2 u = f * f * (3.0 - 2.0 * f);
+  return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x), u.y);
+}
+float fbm(vec2 p) {
+  float a = 0.5, v = 0.0;
+  for (int i = 0; i < 4; i++) {
+    v += a * vnoise(p);
+    p = mat2(1.6, 1.2, -1.2, 1.6) * p + 3.7;
+    a *= 0.5;
+  }
+  return v / 0.9375;
+}
+
+// ── The dye round the head: tie-dye in the page's colours, marbled and swirling ──
+vec3 pal(int i) {
+  i = i % 6;
+  if (i == 0) return RED;
+  if (i == 1) return PINK;
+  if (i == 2) return VIOLET;
+  if (i == 3) return BLUE;
+  if (i == 4) return MINT;
+  return AMBER;
+}
+vec3 spectrum(float h) {
+  h = fract(h) * 6.0;
+  float f = fract(h);
+  return mix(pal(int(h)), pal(int(h) + 1), f * f * (3.0 - 2.0 * f));
+}
+// p: crop px; dist: crop px beyond the head's outline; th: angle round the ear. Premultiplied.
+vec4 dye(vec2 p, float dist, float th) {
+  float x = clamp(dist / uDye, 0.0, 1.5); // 0 at the head, 1 where the dye runs out
+  vec2 dd = p - uCentre;
+  // Twisted round the head, more the further out, and turning slowly: the swirl grows with distance.
+  float a = th + x * x * (2.4 + 0.5 * sin(uTime * 0.13)) + uTime * 0.04 * x;
+  vec2 pp = vec2(cos(a), sin(a)) * length(dd) / 150.0;
+  float T = uTime * 0.05;
+  // Marbling: the pattern folded through itself twice, harder further out.
+  vec2 g1 = vec2(fbm(pp + vec2(0.0, T)), fbm(pp + vec2(5.2, 1.3 - T)));
+  vec2 pw = pp + (0.6 + 2.4 * x) * (g1 - 0.5) * 2.0;
+  vec2 g2 = vec2(fbm(pw + vec2(1.7, 9.2) + 0.7 * T), fbm(pw + vec2(8.3, 2.8) - 0.7 * T));
+  float f = fbm(pw + (1.0 + 2.0 * x) * (g2 - 0.5) * 2.0);
+  vec3 c = spectrum(f * 1.8 + x * 0.9 + 0.015 * uTime);
+  // The iridescent sheen: thin pale veins along the folds.
+  float vein = pow(1.0 - abs(2.0 * fract(g2.x * 3.0 + f * 2.0) - 1.0), 12.0);
+  c = mix(c, vec3(1.0), vein * (0.35 + 0.3 * x));
+  // Saturated against the head, paler and paler out to the paper.
+  c = mix(c, vec3(1.0), 0.05 + 0.78 * smoothstep(0.0, 0.85, x));
+  float alpha = 1.0 - smoothstep(0.5, 1.0, x + 0.16 * (f - 0.5));
+  // The spill: from behind the head first (the face last), with a ragged, fibrous front and a
+  // deeper tide line where it is still soaking in.
+  float lag = dist + 110.0 * (1.0 + cos(th)) + 100.0 * (fbm(p / 34.0) - 0.5);
+  float wet = smoothstep(uSpill, uSpill - 30.0, lag);
+  float rim = smoothstep(uSpill - 170.0, uSpill - 12.0, lag) * wet;
+  c = mix(c, c * c * 0.9, rim * 0.6);
+  alpha *= wet;
+  return vec4(c * alpha, alpha);
+}
 
 void main() {
   vec2 css = vec2(gl_FragCoord.x, uViewH - gl_FragCoord.y) / uDpr;
@@ -241,9 +313,11 @@ void main() {
 
   // The head itself at this point: hair, skin, shirt, rings.
   vec4 m = texture(uMasks, w / uSize);
-  float dP = (m.r - 0.5) * 2.0 * uRange.x;
-  float dS = (m.g - 0.5) * 2.0 * uRange.y;
-  float dSh = (m.b - 0.5) * 2.0 * uRange.y;
+  // Off the crop's sides and top there is no figure (the maps' edge texels would smear out).
+  float box = max(max(-w.x, w.x - uSize.x), -w.y);
+  float dP = max((m.r - 0.5) * 2.0 * uRange.x, box);
+  float dS = max((m.g - 0.5) * 2.0 * uRange.y, box);
+  float dSh = max((m.b - 0.5) * 2.0 * uRange.y, box);
   float fs = (1.0 - m.a) * 255.0 / STRIPE + 0.5; // the field clamps to 0 near the edge: that is mid-stripe
   float fws = max(fwidth(fs), 1e-4);
   float L0 = texture(uPhoto, w / uSize).r;
@@ -281,9 +355,23 @@ void main() {
     col += c * share;
   }
 
-  // A little grain, as if printed.
+  col *= uAlpha;
+  // The dye, under the figure and its rings. The goo moves it more the further out it is.
+  if (col.a < 0.999) {
+    vec2 qd = q - uCentre;
+    float thd = atan(qd.y, qd.x);
+    thd = thd < 0.0 ? thd + TAU : thd;
+    float xq = clamp((length(qd) - outline(thd)) / uDye, 0.0, 1.0);
+    vec2 wd = q - flow * (1.0 + 1.5 * xq) / uScale;
+    vec2 e = wd - uCentre;
+    float the = atan(e.y, e.x);
+    the = the < 0.0 ? the + TAU : the;
+    float dist = max(length(e) - outline(the), 0.0);
+    if (dist < uDye * 1.2) col += dye(wd, dist, the) * (1.0 - col.a);
+  }
+  // A little grain, as if printed (or dyed into cloth).
   col.rgb += (hash(gl_FragCoord.xy) - 0.5) * 0.055 * col.a;
-  frag = clamp(col, 0.0, 1.0) * uAlpha;
+  frag = clamp(col, 0.0, 1.0);
 }`
 
 // ── Loading ───────────────────────────────────────────────────────────────────────────────
@@ -413,6 +501,8 @@ function run(canvas: HTMLCanvasElement, maps: Maps, o: PosterOptions) {
   gl.uniform2f(U('uAtlas'), POSTER.words.size[0], POSTER.words.size[1])
   gl.uniform3f(U('uRange'), POSTER.range.person, POSTER.range.skin, POSTER.range.word)
   gl.uniform1f(U('uCell'), CELL)
+  gl.uniform1f(U('uDye'), DYE)
+  const uTime = U('uTime'), uSpill = U('uSpill')
   const uQuad = U('uQuad'), uView = U('uView'), uDpr = U('uDpr'), uViewH = U('uViewH'), uOrigin = U('uOrigin'), uScale = U('uScale'), uFlowGrid = U('uFlowGrid'), uAlpha = U('uAlpha')
 
   gl.disable(gl.DEPTH_TEST)
@@ -438,10 +528,8 @@ function run(canvas: HTMLCanvasElement, maps: Maps, o: PosterOptions) {
     s = f.s
     ox = f.x
     oy = f.y
-    // The quad: the crop with room for the rings and the goo, down to the canvas's bottom edge.
-    const m = 80 * s
-    const qx = Math.max(0, ox - m), qy = Math.max(0, oy - m)
-    gl!.uniform4f(uQuad, qx, qy, Math.min(W, ox + cw * s + m) - qx, H - qy)
+    // The quad: the whole canvas (the dye spreads across it).
+    gl!.uniform4f(uQuad, 0, 0, W, H)
     gl!.uniform2f(uView, W, H)
     gl!.uniform1f(uDpr, dpr)
     gl!.uniform1f(uViewH, canvas.height)
@@ -606,6 +694,9 @@ function run(canvas: HTMLCanvasElement, maps: Maps, o: PosterOptions) {
     const since = now - start
     compose(now / 1000, 1 + (SWELL - 1) * (1 - smooth(since / SETTLE_MS)))
     gl!.uniform1f(uAlpha, smooth(since / FADE_MS))
+    gl!.uniform1f(uTime, (now / 1000) % 1000)
+    const k = clamp((since - SPILL_DELAY) / SPILL_MS, 0, 1)
+    gl!.uniform1f(uSpill, -40 + (DYE + 420) * (1 - Math.pow(1 - k, 1.7)))
     gl!.clear(gl!.COLOR_BUFFER_BIT)
     gl!.drawArrays(gl!.TRIANGLE_STRIP, 0, 4)
   }

@@ -4,7 +4,7 @@ import { Photo } from '../components/Photo'
 import { RiseLine } from '../components/Reveal'
 import { Roll } from '../components/Roll'
 import { profile } from '../data'
-import { frame, POSTER } from '../life/frame'
+import { DYE, frame, POSTER } from '../life/frame'
 import { mediaSrc } from '../lib/media'
 import { lux } from '../lib/motion'
 import { afterFlip } from '../lib/theme'
@@ -45,13 +45,14 @@ export function LifeHero({ onNavigate }: { onNavigate: (m: Mode, anchor?: string
     const el = hero.current, b = box.current
     if (!el || !b) return
     const fit = () => {
+      // The still is the crop widened by the dye's reach at the sides and the top.
       const f = frame(b.clientWidth, b.clientHeight)
       const [pw, ph] = POSTER.size
       const px = (v: number) => `${v.toFixed(1)}px`
-      el.style.setProperty('--px', px(f.x))
-      el.style.setProperty('--py', px(f.y))
-      el.style.setProperty('--pw', px(pw * f.s))
-      el.style.setProperty('--ph', px(ph * f.s))
+      el.style.setProperty('--px', px(f.x - DYE * f.s))
+      el.style.setProperty('--py', px(f.y - DYE * f.s))
+      el.style.setProperty('--pw', px((pw + 2 * DYE) * f.s))
+      el.style.setProperty('--ph', px((ph + DYE) * f.s))
     }
     fit()
     const ro = new ResizeObserver(fit)

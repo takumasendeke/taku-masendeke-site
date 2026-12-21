@@ -10,6 +10,17 @@ const ART_H = CH - TOP
 // The silhouette's middle across, in crop pixels (the crop keeps more paper behind the head).
 const MID_X = POSTER.size[0] / 2
 
+/** How far the dye runs out beyond the head, crop px. The still covers the crop widened by this
+ *  much at the sides and the top (scripts/capture-life-still.cjs must use the same number). */
+export const DYE = 560
+
+/** Set only by scripts/capture-life-still.cjs: a fixed frame, so the whole dye fits the capture. */
+declare global {
+  interface Window {
+    __LIFE_FRAME__?: { s: number; x: number; y: number }
+  }
+}
+
 /**
  * Where the poster sits on a W × H screen (CSS px): screen = (x, y) + crop px × s. Shared by the
  * engine (src/life/poster.ts) and the still, so both land in the same place.
@@ -19,6 +30,7 @@ const MID_X = POSTER.size[0] / 2
  * notes have the left. Tall screens: held to the width, standing on the bottom edge, the copy above.
  */
 export function frame(W: number, H: number) {
+  if (typeof window !== 'undefined' && window.__LIFE_FRAME__) return window.__LIFE_FRAME__
   const wide = W > H
   const s = wide ? Math.min((0.92 * H) / ART_H, (0.56 * W) / POSTER.size[0]) : Math.min((1.12 * W) / POSTER.size[0], (0.6 * H) / ART_H)
   const x = (wide ? 0.6 : 0.5) * W - MID_X * s

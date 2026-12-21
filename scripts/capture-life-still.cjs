@@ -2,31 +2,38 @@
  * Capture the Life poster's still (public/media/life/poster-still.webp) from the live shader, so
  * the stand-in (reduced motion, no WebGL 2, a failed engine) is the very same picture.
  *
- * It opens the Life landing in Chromium, waits for the poster to fade in and settle, reads the
- * canvas back inside an animation frame (right after the engine has drawn it), crops it to the
- * photograph's crop as LifeHero places it (the --px/--py/--pw/--ph it sets on the landing), and
- * writes a WebP with the paper left transparent. Re-run it whenever the bake or the shader changes.
+ * It opens the Life landing in Chromium with a fixed frame (window.__LIFE_FRAME__, read by
+ * src/life/frame.ts) and a viewport just big enough for the crop widened by the dye's reach (DYE)
+ * at the sides and the top, waits for the poster to fade in and the dye to finish spilling, reads
+ * the canvas back inside an animation frame (right after the engine has drawn it), crops it to the
+ * box LifeHero places the still in (the --px/--py/--pw/--ph it sets on the landing), and writes a
+ * WebP with the paper left transparent. Re-run it whenever the bake or the shader changes.
  *
  * Requirements: Playwright with its Chromium (`require('playwright')`), and the site served
  * (`npm run dev` or `npm run preview`).
  * Usage: node scripts/capture-life-still.cjs URL OUT [PX_PER_CROP_PX]
- *   node scripts/capture-life-still.cjs http://localhost:5173/#/life public/media/life/poster-still.webp 1.5
+ *   node scripts/capture-life-still.cjs http://localhost:5173/#/life public/media/life/poster-still.webp 1
  */
 const fs = require('fs')
 const { chromium } = require('playwright')
 
-const [url, out, k = '1.5'] = process.argv.slice(2)
+const [url, out, k = '1'] = process.argv.slice(2)
+const DYE = 560 // = DYE in src/life/frame.ts
 if (!url || !out) throw new Error('usage: capture-life-still.cjs URL OUT [PX_PER_CROP_PX]')
 
 ;(async () => {
   const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
-  // A big viewport, so the poster is drawn larger than the still needs.
-  const page = await browser.newPage({ viewport: { width: 2000, height: 1250 }, deviceScaleFactor: 1 })
+  const poster = JSON.parse(fs.readFileSync('src/life/poster.json', 'utf8'))
+  const [cropW, cropH] = poster.size
+  const K = Number(k)
+  const outW = Math.round((cropW + 2 * DYE) * K), outH = Math.round((cropH + DYE) * K)
+  const page = await browser.newPage({ viewport: { width: outW, height: outH }, deviceScaleFactor: 1 })
+  await page.addInitScript((f) => (window.__LIFE_FRAME__ = f), { s: K, x: DYE * K, y: DYE * K })
   await page.goto(url, { waitUntil: 'load' })
   await page.waitForSelector('section[aria-labelledby="life-title"] canvas')
-  await page.waitForTimeout(7000) // the fade-in and the sway's settling
+  await page.waitForTimeout(11000) // the fade-in, the dye's spill and the sway's settling
   // A pointer on the page (far from the poster, and still) keeps the engine drawing every frame.
-  await page.mouse.move(4, 1240)
+  await page.mouse.move(2, outH - 2)
   await page.waitForTimeout(500)
   const data = await page.evaluate(
     () =>
@@ -71,9 +78,7 @@ if (!url || !out) throw new Error('usage: capture-life-still.cjs URL OUT [PX_PER
         requestAnimationFrame(grab)
       }),
   )
-  // Scale to K pixels per pixel of the photograph's crop and encode, in the page.
-  const poster = JSON.parse(fs.readFileSync('src/life/poster.json', 'utf8'))
-  const [cropW, cropH] = poster.size
+  // Encode, in the page (at K pixels per pixel of the photograph's crop, as drawn).
   const webp = await page.evaluate(
     async ({ src, w, h }) => {
       const img = new Image()
@@ -85,12 +90,12 @@ if (!url || !out) throw new Error('usage: capture-life-still.cjs URL OUT [PX_PER
       const g = c.getContext('2d')
       g.imageSmoothingQuality = 'high'
       g.drawImage(img, 0, 0, w, h)
-      return c.toDataURL('image/webp', 0.86)
+      return c.toDataURL('image/webp', 0.72)
     },
-    { src: data.full, w: Math.round(cropW * Number(k)), h: Math.round(cropH * Number(k)) },
+    { src: data.full, w: outW, h: outH },
   )
   fs.writeFileSync(out, Buffer.from(webp.split(',')[1], 'base64'))
-  console.log('wrote', out, Math.round(cropW * Number(k)), '×', Math.round(cropH * Number(k)), 'from', data.cw, '×', data.ch)
+  console.log('wrote', out, outW, '×', outH, 'from', data.cw, '×', data.ch)
   await browser.close()
 })().catch((err) => {
   console.error(err)
