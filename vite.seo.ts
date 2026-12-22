@@ -161,7 +161,12 @@ export function seo(site: string, base: string): Plugin {
       writeFileSync(join(options.dir, OLD, 'index.html'), readFileSync(join(options.dir, 'index.html')))
     },
     generateBundle() {
-      this.emitFile({ type: 'asset', fileName: 'robots.txt', source: `User-agent: *\nAllow: /\n\nSitemap: ${site}sitemap.xml\n` })
+      // Google Images stays off the plain portrait behind Life's frosted cover (the owner's call); the page still uses it.
+      this.emitFile({
+        type: 'asset',
+        fileName: 'robots.txt',
+        source: `User-agent: *\nAllow: /\n\nUser-agent: Googlebot-Image\nDisallow: ${base}media/portrait.jpg\nAllow: /\n\nSitemap: ${site}sitemap.xml\n`,
+      })
       this.emitFile({
         type: 'asset',
         fileName: 'sitemap.xml',
