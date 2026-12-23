@@ -1,18 +1,22 @@
 /**
  * The cover's fluted frosted glass, shared by both renderers that draw it:
  *  - `FrostedPortrait` (raw WebGL1, the cover at rest), and
- *  - the shatter (`src/cover/scene.ts`, Three.js), whose shards paint the glass as it looked
- *    where they sat at rest.
+ *  - the shatter (`src/cover/scene.ts`, Three.js), which draws the pane this way for as long as it
+ *    is whole, and breaks it along these very ribs.
  * Both call `glassColor(px)` with the same uniforms for the same device pixel, so the swap from
  * one canvas to the other on the first scroll frame is pixel-identical (only the grain, which
  * changes every frame anyway, differs).
  *
  * `GlassState` is the hand-off: FrostedPortrait writes its per-frame values into it (pointer
- * circle, sizes); the shatter reads them; the cover stage writes `frost` (closes the circle as
- * the visitor scrolls) and `hold` (the shards are showing, so the portrait canvas need not draw).
+ * circle, sizes); the shatter reads them (its lights lean toward the pointer too); the cover stage
+ * writes `frost` (closes the circle as the visitor scrolls) and `hold` (the breaking glass is on its
+ * own canvas, so the portrait's need not draw).
  */
 
 export const GLASS_GLSL = /* glsl */ `
+#ifndef FROST
+#define FROST 7.0        // the frosting's blur, device px
+#endif
 uniform sampler2D uTex;
 uniform vec2  uRes;      // canvas size, device px
 uniform vec2  uImg;      // image size, px
@@ -52,7 +56,7 @@ vec3 glassColor(vec2 px) {
   vec2 disp = vec2(shift, 0.0) * glass;
 
   // Frost: small blur along the flute, wider vertically (sandblasted look).
-  float blur = 7.0 * glass;
+  float blur = FROST * glass;
   vec2 uv0 = coverUv((px + disp) / uRes);
   vec2 k = blur / (uImg * max(uRes.x / uImg.x, uRes.y / uImg.y));
   vec3 c = vec3(0.0);
@@ -108,7 +112,7 @@ export type GlassState = {
   anchor: [number, number]
   /** Written by the stage: 0 → 1 closes the circle as the visitor scrolls into the transition. */
   frost: number
-  /** Written by the stage: true while the shards show the glass, so the portrait canvas may skip drawing. */
+  /** Written by the stage: true while the other canvas shows the glass, so the portrait's may skip drawing. */
   hold: boolean
 }
 

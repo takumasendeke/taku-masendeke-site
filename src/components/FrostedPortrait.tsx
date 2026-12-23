@@ -11,7 +11,7 @@ import { Photo } from './Photo'
  *
  * `state` (a ref) is shared with the cover's shatter (src/cover/glass.ts): this component writes the
  * values it draws with into it every frame, and reads `frost` (0–1: the stage closing the circle
- * as the visitor scrolls) and `hold` (the shards are showing the glass, so skip drawing).
+ * as the visitor scrolls) and `hold` (the breaking glass is on its own canvas, so skip drawing).
  *
  * Falls back to a plain <img> when WebGL is unavailable, and renders a single still frame
  * when the user prefers reduced motion.
@@ -142,6 +142,7 @@ export function FrostedPortrait({ src, alt, state: shared, className = '' }: { s
 
     let openness = 0
     let ready = false
+    let gone = false
 
     /** Advance the pointer circle and publish this frame's uniforms to the shared state. */
     function step(now: number) {
@@ -191,7 +192,7 @@ export function FrostedPortrait({ src, alt, state: shared, className = '' }: { s
     let visible = true
     const loop = (now: number) => {
       step(now)
-      // Fully frosted (the stage has closed the circle), or the shards are showing the glass:
+      // Fully frosted (the stage has closed the circle), or the other canvas is showing the glass:
       // nothing here needs drawing.
       if (ready && S.frost < 1 && !S.hold) render(now)
       if (visible && !still) raf = requestAnimationFrame(loop)
@@ -206,6 +207,7 @@ export function FrostedPortrait({ src, alt, state: shared, className = '' }: { s
     const img = new Image()
     img.decoding = 'async'
     img.onload = () => {
+      if (gone) return
       S.imgW = img.naturalWidth
       S.imgH = img.naturalHeight
       gl.bindTexture(gl.TEXTURE_2D, tex)
@@ -221,6 +223,7 @@ export function FrostedPortrait({ src, alt, state: shared, className = '' }: { s
     img.src = src
 
     return () => {
+      gone = true
       cancelAnimationFrame(raf)
       io.disconnect()
       ro.disconnect()

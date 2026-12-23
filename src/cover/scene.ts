@@ -1,347 +1,95 @@
 import {
-  BackSide,
-  BoxGeometry,
   BufferAttribute,
   BufferGeometry,
+  Camera,
   ClampToEdgeWrapping,
   Color,
-  FrontSide,
+  CustomBlending,
+  DataTexture,
+  DstColorFactor,
+  FloatType,
+  GLSL3,
+  type IUniform,
   LinearFilter,
   LinearMipmapLinearFilter,
+  LinearMipmapNearestFilter,
   Mesh,
-  MeshBasicMaterial,
-  MeshLambertMaterial,
-  MeshPhysicalMaterial,
-  MeshStandardMaterial,
+  NearestFilter,
+  NoBlending,
+  NormalBlending,
   NoToneMapping,
-  PerspectiveCamera,
   PlaneGeometry,
-  PMREMGenerator,
+  RawShaderMaterial,
+  RedFormat,
+  RGBAFormat,
   Scene,
-  ShaderMaterial,
+  SrcColorFactor,
   Texture,
   Vector2,
   WebGLRenderer,
   WebGLRenderTarget,
-  type WebGLCubeRenderTarget,
-  type WebGLProgramParametersWithUniforms,
 } from 'three'
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { reportBroken } from '../lib/media'
-import { eyeLine, GLASS_GLSL, type GlassState } from './glass'
-import { buildShards } from './shards'
+import { fracture, TEXELS } from './fracture'
+import { eyeLine, type GlassState } from './glass'
+import { inkOf, type RGB, shownAs } from './ink'
+import { BEHIND_FRAG, COPY_FRAG, D, FROST_FRAG, GLASS_FRAG, GLASS_VERT, LENS, PLAIN_FRAG, QUAD_VERT, SHADOW_FRAG, SHADOW_VERT, SOFT_FRAG } from './optics'
 
 /**
- * CoverShatter: the cover glass as shards of real optical glass, for the scroll transition from
- * the cover to the intro.
+ * The breaking glass (Three.js for the plumbing, its own shaders: `optics.ts`).
  *
- * The camera sees the pane (z = 0, one unit tall) edge to edge. Each frame the cover's fluted
- * frosted glass (`GLASS_GLSL`, fed by the cover's own per-frame values in `GlassState`) is drawn
- * into a render target at device resolution: the pane. The shards are a MeshPhysicalMaterial
- * (transmission 1, crown-glass IOR 1.52, faint emerald attenuation, dispersion, a prefiltered
- * studio environment for reflections) whose transmitted light is that pane, read through the
- * glass: the refracted ray crosses the shard's thickness and picks up the pane where it leaves,
- * at the place that point held at rest. The picture is in the glass, so it travels with its
- * shard; refraction bends it at the edges, where the thickness map deepens and the faces roll
- * over into a micro-chamfer.
+ * The photograph stands BEHIND a pane of reeded glass. `fracture.ts` breaks that pane along its own
+ * ribs, once per window shape, into shards and chips that know when they come away and how they
+ * were thrown; the vertex shader then puts each one where it is at any moment. So where a piece is
+ * follows from the scroll alone (but for a very slight drift in mid-air), and scrolling back
+ * reassembles the pane exactly.
  *
- * At rest a shard shows the pane exactly as the cover drew it (the same pixels, so the swap from
- * the cover canvas to this one is invisible); the glass's own light (Fresnel reflections of the
- * studio, refraction, tint, dispersion) comes in as the shard works loose (`vLooseFade.x`).
+ * A frame, each pass only when it is needed:
+ *   cast → shade    the shadows the loose glass throws on what is behind it, with the bright lines
+ *                   its ribs focus into them; small, then softened
+ *   behind          what is behind the glass: the page's ground and type, the photograph in front
+ *                   of them for as long as it is there, and the shadows; half size
+ *   frost           that, through the cover's frosting; quarter size, with mipmaps for the parts out
+ *                   of focus
+ *   among           the frost with the far shards in front of it: what the near shards look
+ *                   through, so glass shows through glass; quarter size
+ *   the canvas      the photograph, sharp, where the glass has gone; then the glass
  *
- * Everything that moves is a pure function of the scroll progress p (no simulation), so
- * scrolling back reassembles the pane exactly:
- *   0.00–0.18  hairline cracks spread from the eyes; shards settle a hair out of the pane
- *   0.18–0.88  shards come loose with a radial stagger, tumble, and accelerate toward and
- *              past the camera (+z), fading out as they reach it
- * Two passes a frame (pane, shards), one draw call each; nothing is allocated per frame.
+ * The name is ON the glass (`letter()` draws it into a texture, `ink.ts`), so it breaks with it;
+ * Life's intro is behind it, so the last shards bend it as they fall.
  */
 
-const FOV = 30
-/** Camera distance at which a one-unit-tall pane fills the view. */
-const D = 0.5 / Math.tan(((FOV / 2) * Math.PI) / 180)
-/** Shard thickness (world units; the screen is one unit tall). */
-const THICKNESS = 0.003
-
-const PANE_VERT = /* glsl */ `
-void main() {
-  gl_Position = vec4(position.xy, 0.0, 1.0);
-}`
-
-// Exactly the cover canvas's arithmetic (FrostedPortrait): the glass at each pixel centre,
-// gl_FragCoord, which both rasterisers give exactly, so the pixels match it bit for bit.
-const PANE_FRAG = /* glsl */ `
-${GLASS_GLSL}
-void main() {
-  gl_FragColor = vec4(glassColor(gl_FragCoord.xy), 1.0);
-}`
-
-const VERT_HEAD = /* glsl */ `
-uniform float uP;
-uniform float uD;
-uniform float uCrack;
-attribute vec2 aRest;
-attribute vec2 aFace;
-attribute vec3 aOut;
-attribute vec3 aPivot;
-attribute vec4 aShard;
-attribute vec4 aAxis;
-attribute vec3 aDrift;
-varying vec4 vRestFace;  // xy: where this point sat on the pane (0..1), z: distance to the outline (world), w: 0 front · 1 back · 2 side
-varying vec3 vOutV;      // outward normal of that outline, view space
-varying vec4 vTurn;      // xyz: tumble axis, w: angle
-varying vec3 vPivot0;    // pivot at rest (world)
-varying vec3 vPivot1;    // pivot now (world)
-varying vec2 vLooseFade; // x: 0 at rest → 1 flying, y: 1 → 0 dissolving near the camera
-
-vec3 turn(vec3 v, vec3 k, float a) { // Rodrigues
-  float c = cos(a), s = sin(a);
-  return v * c + cross(k, v) * s + k * dot(k, v) * (1.0 - c);
-}
-
-void main() {`
-
-const VERT_MOTION = /* glsl */ `
-  // Crack: once the front has passed a shard, it settles a hair out of the pane.
-  float ct = clamp((uCrack - aShard.x) / 0.12, 0.0, 1.0);
-  // Shatter: radial stagger (the middle first, the edges last, all gone by 0.88), then an
-  // accelerating flight toward and past the camera.
-  float delay = 0.18 + 0.5 * aShard.y + 0.05 * aShard.z;
-  float q = clamp((uP - delay) / 0.15, 0.0, 1.0);
-  float ang = (aShard.w - 0.5) * 0.05 * ct + aAxis.w * pow(q, 1.3);
-  vec3 sep = vec3(aDrift.xy * (0.0015 + 0.0025 * aShard.z), (aShard.w - 0.5) * 0.012) * ct;
-  vec3 fly = vec3(aDrift.xy * aDrift.z * pow(q, 1.6), (uD + 0.45) * pow(q, 2.2));
-  vec3 objectNormal = turn(normal, aAxis.xyz, ang);
-`
-
-const VERT_PLACE = /* glsl */ `
-  vec3 transformed = aPivot + turn(position, aAxis.xyz, ang) + sep + fly;
-  vRestFace = vec4(aRest, aFace);
-  vOutV = normalize(normalMatrix * turn(aOut, aAxis.xyz, ang));
-  vTurn = vec4(aAxis.xyz, ang);
-  vPivot0 = aPivot;
-  vPivot1 = aPivot + sep + fly;
-  vLooseFade = vec2(max(0.3 * ct, smoothstep(0.0, 0.2, q)), 1.0 - smoothstep(uD - 0.8, uD - 0.2, aPivot.z + fly.z));
-`
-
-// Replaces three's transmission_pars_fragment: the same uniforms, the pane as the light behind.
-const FRAG_GLASS = /* glsl */ `
-#ifdef USE_TRANSMISSION
-  uniform float transmission;
-  uniform float thickness;
-  uniform float attenuationDistance;
-  uniform vec3 attenuationColor;
-  varying vec3 vWorldPosition;
-#endif
-
-uniform sampler2D uGlass;  // the pane this frame, device resolution (sRGB values, as the cover shows them)
-uniform vec2  uRes;        // device px
-uniform vec2  uOrigin;     // crack origin (world)
-uniform float uCrack;      // crack front radius (world)
-uniform float uAspect;
-uniform float uDpr;
-uniform float uBevel;      // micro-chamfer width (world)
-uniform float uRim;        // fracture rim, where the thickness map deepens (world)
-uniform float uEdgeThick;  // extra optical depth through the rim (world)
-uniform float uSideThick;  // optical depth through a side wall: the width of the edge (world)
-uniform float uMicro;      // micro-roughness along the seams
-varying vec4 vRestFace;
-varying vec3 vOutV;
-varying vec4 vTurn;
-varying vec3 vPivot0;
-varying vec3 vPivot1;
-varying vec2 vLooseFade;
-
-float gHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-
-float vnoise(vec2 p) {
-  vec2 i = floor(p), f = fract(p);
-  f = f * f * (3.0 - 2.0 * f);
-  return mix(mix(gHash(i), gHash(i + vec2(1.0, 0.0)), f.x), mix(gHash(i + vec2(0.0, 1.0)), gHash(i + vec2(1.0, 1.0)), f.x), f.y);
-}
-
-// A point of the shard now (world) → the device pixel it covered at rest.
-vec2 restPx(vec3 x) {
-  vec3 v = x - vPivot1;
-  vec3 k = vTurn.xyz;
-  float c = cos(vTurn.w), s = -sin(vTurn.w); // undo the tumble
-  vec3 r = vPivot0 + v * c + cross(k, v) * s + k * dot(k, v) * (1.0 - c);
-  return vec2(r.x / uAspect + 0.5, r.y + 0.5) * uRes;
-}
-
-// Mip level of the pane under this fragment: 0 at rest (one pane pixel per screen pixel),
-// higher where a tilted shard squeezes the flutes into fewer pixels (no moiré). Set at the top
-// of main, where derivatives are defined.
-float paneLod = 0.0;
-vec3 pane(vec2 px) { return textureLod(uGlass, px / uRes, paneLod).rgb; }
-
-// Hairline cracks along the shard outlines, inside the spreading front (sRGB, at rest).
-vec3 crackInk(vec3 c) {
-  vec2 w = vec2((vRestFace.x - 0.5) * uAspect, vRestFace.y - 0.5) - uOrigin;
-  float a = atan(w.y, w.x);
-  float reach = uCrack * (1.0 + 0.14 * sin(a * 5.0 + 1.7) * sin(a * 3.0 - 0.4));
-  float cracked = smoothstep(0.0, 0.025, reach - length(w));
-  if (cracked <= 0.0) return c;
-  float px = vRestFace.z * uRes.y; // distance to the outline, device px
-  // A hair of chromatic split across the line, along one fixed screen direction.
-  float k = dot(normalize(vOutV.xy + 1e-6), vec2(0.8, 0.6)) * 0.35 * uDpr;
-  vec3 line = 1.0 - smoothstep(vec3(0.3 * uDpr), vec3(0.95 * uDpr), vec3(px - k, px, px + k));
-  float halo = 1.0 - smoothstep(0.95 * uDpr, 3.2 * uDpr, px);
-  // A bright fracture face on dark glass, a dark one on light glass, with a faint shadow beside it.
-  float lum = dot(c, vec3(0.299, 0.587, 0.114));
-  vec3 ink = mix(vec3(0.99, 0.99, 0.98), c * 0.5, smoothstep(0.55, 0.85, lum));
-  c *= 1.0 - 0.1 * (halo - line.g) * cracked;
-  return mix(c, ink, line * 0.85 * cracked);
-}
-
-#ifdef USE_TRANSMISSION
-  // Beer–Lambert: what is left of the light after d of glass.
-  vec3 volumeAttenuation(const in float d, const in vec3 color, const in float dist) {
-    if (isinf(dist)) return vec3(1.0);
-    return exp(log(color) * (d / dist));
-  }
-
-  // Light through the glass: refract at the surface, cross th of glass, and read the pane where
-  // the ray leaves, at the place that point held at rest. Linear colour.
-  vec3 through(vec3 n, vec3 v, float ior, float th) {
-    vec3 ray = refract(-v, n, 1.0 / ior);
-    return sRGBTransferEOTF(vec4(pane(restPx(vWorldPosition + ray * th)), 1.0)).rgb;
-  }
-
-  vec4 glassTransmission(vec3 n, vec3 v, float roughness, vec3 specularColor, float specularF90, float dispersion, float ior, float th, vec3 atColor, float atDist) {
-    vec3 light = through(n, v, ior, th);
-    // Dispersion: red bends least, blue most (where it is non-zero: at the edges).
-    if (dispersion > 0.01) {
-      float spread = (ior - 1.0) * 0.025 * dispersion;
-      light.r = through(n, v, ior - spread, th).r;
-      light.b = through(n, v, ior + spread, th).b;
-    }
-    vec3 F = EnvironmentBRDF(n, v, specularColor, specularF90, roughness);
-    return vec4((1.0 - F) * volumeAttenuation(th, atColor, atDist) * light, 1.0);
-  }
-#endif
-`
-
-const FRAG_BEGIN = /* glsl */ `
-void main() {
-  bool sideWall = vRestFace.w > 1.5;
-  // Screen-space rates, taken before any fragment is discarded: of the outline distance, and of
-  // the pane under the shard (its mip level).
-  float fw = max(fwidth(vRestFace.z), 1e-7);
-  vec2 rp = vRestFace.xy * uRes;
-  paneLod = max(0.0, 0.5 * log2(max(dot(dFdx(rp), dFdx(rp)), dot(dFdy(rp), dFdy(rp)))));
-  // Gone (it fades out as it reaches the camera).
-  if (vLooseFade.y <= 0.002) discard;
-  // The pane as the cover drew it here, cracks drawn in. At rest that is all there is (and the
-  // shard sits exactly on the pixel it came from, so read that texel directly).
-  vec3 restC = pane(vLooseFade.x > 0.0 ? rp : gl_FragCoord.xy);
-  if (!sideWall) restC = crackInk(restC);
-  if (vLooseFade.x <= 0.0) {
-    gl_FragColor = vec4(restC, 1.0);
-    return;
-  }
-  // Fracture rim (where the thickness map deepens) and micro-chamfer (a hair-wide roll-over:
-  // physically uBevel wide, never under 1.25 device px so it stays crisp without aliasing).
-  float rim = sideWall ? 1.0 : 1.0 - smoothstep(0.0, uRim, vRestFace.z);
-  float bevel = sideWall ? 0.0 : 1.0 - smoothstep(0.0, max(1.25, uBevel / fw), vRestFace.z / fw);
-`
-
-const FRAG_ROUGHNESS = /* glsl */ `
-#include <roughnessmap_fragment>
-  // Micro-roughness only along the fracture seams.
-  roughnessFactor += uMicro * rim * vnoise(vRestFace.xy * uRes * 0.35);
-`
-
-const FRAG_NORMAL = /* glsl */ `
-#include <normal_fragment_maps>
-  // The micro-chamfer: within a hair of the outline the face rolls over, so each border catches
-  // the studio as a crisp line, bright or dark depending on what it faces.
-  normal = normalize(normal + vOutV * (2.0 * bevel));
-`
-
-const FRAG_DISPERSION = /* glsl */ `
-#include <lights_physical_fragment>
-  // Dispersion at the edges only: the rim, the chamfer and the side walls.
-  material.dispersion *= max(bevel, rim * rim);
-`
-
-// Replaces three's transmission_fragment: thickness from the edge map, the pane as the light.
-const FRAG_TRANSMISSION = /* glsl */ `
-#ifdef USE_TRANSMISSION
-  material.transmission = transmission;
-  material.transmissionAlpha = 1.0;
-  // Thickness map: hair-thin across the face (with a slight ripple), deepening through the
-  // fracture rim; through a side wall the light crosses the full width of the edge.
-  material.thickness = sideWall ? uSideThick : thickness * (0.75 + 0.5 * vnoise(vRestFace.xy * uRes * 0.05)) + uEdgeThick * rim * rim;
-  material.attenuationDistance = attenuationDistance;
-  material.attenuationColor = attenuationColor;
-  vec3 tPos = vWorldPosition;
-  vec3 tV = normalize(cameraPosition - tPos);
-  vec3 tN = transformNormalByInverseViewMatrix(normal, viewMatrix);
-  vec4 transmitted = glassTransmission(tN, tV, material.roughness, material.specularColorBlended, material.specularF90,
-    material.dispersion, material.ior, material.thickness, material.attenuationColor, material.attenuationDistance);
-  material.transmissionAlpha = mix(material.transmissionAlpha, transmitted.a, material.transmission);
-  totalDiffuse = mix(totalDiffuse, transmitted.rgb, material.transmission);
-#endif
-`
-
-const FRAG_END = /* glsl */ `
-#include <colorspace_fragment>
-  // At rest the pane exactly as the cover drew it; the glass's own light comes in as it works
-  // loose. Near the camera the shard fades out (straight alpha; three blends it).
-  gl_FragColor = vec4(mix(restC, gl_FragColor.rgb, vLooseFade.x), vLooseFade.y);
-`
-
-function inject(src: string, find: string, replace: string) {
-  if (!src.includes(find)) throw new Error(`cover glass: "${find}" not found in the shader`)
-  return src.replace(find, replace)
-}
-
-/**
- * The studio the glass reflects: three's RoomEnvironment, its walls a light grey like the page
- * the shards fly over, its panels turned down, plus softbox and strip lights and black flags
- * (the cards a photographer sets beside glass to draw its edges). They sit outside the cone the
- * pane reflects at rest, so a tumbling shard sweeps through light, dark and bright bands.
- * Prefiltered once (PMREM, a mipmapped half-float cube map).
- */
-function studio(renderer: WebGLRenderer): WebGLCubeRenderTarget {
-  const room = new RoomEnvironment()
-  room.traverse((o) => {
-    const m = (o as Mesh).material
-    if (m instanceof MeshStandardMaterial) m.color.setScalar(m.side === BackSide ? 0.5 : 0.3)
-    else if (m instanceof MeshLambertMaterial) m.emissiveIntensity *= 0.2
-  })
-  const box = new BoxGeometry()
-  // World coordinates around the PMREM camera (the room scene itself sits 3.5 lower);
-  // +z is behind the viewer, which the pane reflects at rest.
-  const put = (material: MeshBasicMaterial | MeshLambertMaterial, x: number, y: number, z: number, sx: number, sy: number, sz: number) => {
-    const m = new Mesh(box, material)
-    m.position.set(x, y + 3.5, z)
-    m.scale.set(sx, sy, sz)
-    room.add(m)
-  }
-  const lamp = (k: number) => new MeshLambertMaterial({ color: 0x000000, emissive: 0xffffff, emissiveIntensity: k })
-  const black = new MeshBasicMaterial({ color: 0x000000 })
-  put(lamp(8), 0, 13, 2, 12, 0.1, 5) //       overhead softbox
-  put(lamp(16), 11, 1, 4, 0.1, 16, 1.1) //    tall strip, right
-  put(lamp(11), -11, 1, 1, 0.1, 16, 0.8) //   tall strip, left
-  put(lamp(9), 0, 8, -11, 16, 0.5, 0.1) //    high strip, ahead
-  put(lamp(5), 0, -3.5, -9, 14, 0.35, 0.1) // low strip, ahead
-  put(black, 10, 2, -5, 0.1, 18, 5) //        flag, right ahead
-  put(black, -12, 3, 8, 0.1, 18, 3.5) //      flag, left behind
-  put(black, 0, 14, -5, 22, 0.1, 2.5) //      flag, overhead ahead
-  put(black, 0, -4.2, -2, 18, 0.1, 3) //      flag, on the floor
-  const pmrem = new PMREMGenerator(renderer)
-  const env = pmrem.fromScene(room, 0.012)
-  pmrem.dispose()
-  room.dispose() // geometries and materials, the lamps included
-  return env
-}
+/** The smallest the glass is drawn on a slow machine, against its full resolution. */
+const MIN_SCALE = 0.5
+/** No shadow, in the shadow target: it holds half the light. */
+const HALF = new Color().setRGB(0.5, 0.5, 0.5)
+/** A display colour, kept as it is (three would convert a hex value to its working space). */
+const keep = (to: Color, [r, g, b]: RGB) => to.setRGB(r / 255, g / 255, b / 255)
 
 const clamp01 = (x: number) => (x < 0 ? 0 : x > 1 ? 1 : x)
+const smooth = (a: number, b: number, x: number) => {
+  const t = clamp01((x - a) / (b - a))
+  return t * t * (3 - 2 * t)
+}
+
+/**
+ * Scroll progress → the glass's own time. In step while it cracks, then slow motion while the first
+ * pieces hang in the air, then faster and faster as the rest comes down.
+ */
+const PACE = [[0, 0, 1], [0.2, 0.2, 1], [0.34, 0.3, 0.62], [0.52, 0.415, 0.7], [0.94, 0.86, 1.35], [1, 0.94, 1.3]] as const
+function timeAt(p: number) {
+  let i = 1
+  while (i < PACE.length - 1 && p > PACE[i][0]) i++
+  const [x0, y0, m0] = PACE[i - 1], [x1, y1, m1] = PACE[i]
+  const h = x1 - x0, u = clamp01((p - x0) / h), v = 1 - u
+  return y0 * v * v * (1 + 2 * u) + m0 * h * u * v * v + y1 * u * u * (3 - 2 * u) - m1 * h * u * u * v
+}
+
+/** By this progress the last of the glass has gone; there is nothing left to draw. */
+export const CLEAR = 0.96
 
 export class CoverShatter {
-  /** Resolves once the portrait texture is on the GPU and the shaders are compiled and tried. */
+  /** Resolves once the portrait is on the GPU and the shaders are compiled and tried. */
   readonly ready: Promise<void>
   /** Called if the browser takes the WebGL context away. */
   onLost: (() => void) | null = null
@@ -349,134 +97,151 @@ export class CoverShatter {
   private canvas: HTMLCanvasElement
   private glass: GlassState
   private renderer: WebGLRenderer
-  private scene = new Scene()
-  private camera = new PerspectiveCamera(FOV, 1, 0.01, 10)
-  /** The pane: the cover's frosted glass, drawn each frame into `paneTarget`. */
-  private paneScene = new Scene()
-  private paneMaterial: ShaderMaterial
-  private paneTarget: WebGLRenderTarget
-  private material: MeshPhysicalMaterial
-  private mesh: Mesh<BufferGeometry, MeshPhysicalMaterial> | null = null
-  private env: WebGLCubeRenderTarget | null = null
+  private camera = new Camera()
   private texture = new Texture()
-  private aspect = 0
-  private origin = new Vector2()
-  private maxReach = 1
+  private none: DataTexture
+  private name: Texture | null = null
+  private page: Texture | null = null
+  private data: DataTexture | null = null
+  private geometry = new BufferGeometry()
+  /** The far shards alone: the same buffers, a shorter draw. */
+  private far = new BufferGeometry()
+  private quad = new PlaneGeometry(2, 2)
+  private cast: WebGLRenderTarget
+  private shade: WebGLRenderTarget
+  private behind: WebGLRenderTarget
+  private frost: WebGLRenderTarget
+  private among: WebGLRenderTarget
+  private materials: RawShaderMaterial[] = []
+  private scenes = { shadow: new Scene(), soft: new Scene(), behind: new Scene(), frost: new Scene(), among: new Scene(), view: new Scene() }
+  private meshes: Mesh<BufferGeometry, RawShaderMaterial>[] = []
+  private shape = ''
+  private shaded = true
+  private type: [HTMLElement, HTMLElement] | null = null
+  private later = 0
+  private size = { W: 1, H: 1, dpr: 1 }
+  private scale = 1
+  /** The frame clock (keepUp): the last frame, how long recent ones took, and what a smaller drawing has to beat. */
+  private watch = { last: 0, p: -1, moving: false, took: new Float32Array(15), sum: 0, n: 0, before: 0, from: 1, done: false, again: false }
   private ro: ResizeObserver
   private shaderError = false
   private disposed = false
 
-  /** Uniforms the shards add to MeshPhysicalMaterial (the objects are shared, so updates need no recompile). */
   private u = {
-    uGlass: { value: null as Texture | null },
+    uTex: { value: this.texture as Texture },
     uRes: { value: new Vector2(1, 1) },
-    uP: { value: 0 },
-    uD: { value: D },
-    uCrack: { value: 0 },
-    uOrigin: { value: this.origin },
+    uHalf: { value: new Vector2(1, 1) },
+    uQuarter: { value: new Vector2(1, 1) },
+    uImg: { value: new Vector2(1, 1) },
+    uMouse: { value: new Vector2() },
+    uRadius: { value: 0 },
+    uSoft: { value: 1 },
+    uOpen: { value: 0 },
+    uFlute: { value: 26 },
+    uTime: { value: 0 },
+    uFocus: { value: new Vector2(0.5, 0.5) },
+    uAnchor: { value: new Vector2(0.5, 0.5) },
+    uData: { value: null as Texture | null },
+    uT: { value: 0 },
+    uClock: { value: 0 },
+    uThick: { value: 0.007 },
+    uRibWidth: { value: 0.03 },
     uAspect: { value: 1 },
+    uCam: { value: D },
+    uLens: { value: LENS },
     uDpr: { value: 1 },
-    uBevel: { value: 0.0012 },
-    uRim: { value: 0.006 },
-    uEdgeThick: { value: 0.012 },
-    uSideThick: { value: 0.06 },
-    uMicro: { value: 0.04 },
+    uScale: { value: 1 },
+    uReach: { value: 1 },
+    uFirstNear: { value: 0 },
+    uImpact: { value: new Vector2() },
+    uLight: { value: new Vector2() },
+    uCast0: { value: null as Texture | null },
+    uShade: { value: null as Texture | null },
+    uShadeSize: { value: new Vector2(1, 1) },
+    uBehind: { value: null as Texture | null },
+    uFrost: { value: null as Texture | null },
+    uAmong: { value: null as Texture | null },
+    uName: { value: null as Texture | null },
+    uNameInk: { value: new Color(1, 1, 1) },
+    uNameOn: { value: 0 },
+    uPage: { value: null as Texture | null },
+    uPageFade: { value: new Vector2(0, 1) },
+    uGround: { value: new Color(1, 1, 1) },
+    uInk: { value: new Color(0, 0, 0) },
+    uPhoto: { value: 1 },
+    uZoom: { value: 1 },
+    uCast: { value: new Vector2(0.24, -0.38) },
+    uGap: { value: 0.05 },
+    uShadows: { value: 1 },
   }
 
   constructor(canvas: HTMLCanvasElement, glass: GlassState, imageUrl: string) {
     this.canvas = canvas
     this.glass = glass
     const dpr = Math.min(devicePixelRatio || 1, 2)
-    this.renderer = new WebGLRenderer({ canvas, alpha: true, antialias: dpr < 1.5, premultipliedAlpha: true, stencil: false, powerPreference: 'high-performance' })
-    this.renderer.setClearColor(0x000000, 0)
-    this.renderer.toneMapping = NoToneMapping
-    // MeshPhysicalMaterial with transmission makes three render the opaque scene into a
-    // half-float, mipmapped, multisampled target every frame for refraction to sample. The
-    // shards read the pane instead and there is nothing opaque to render, so keep that target
-    // tiny: an eighth of the canvas (e.g. 360 × 225 for a 2880 × 1800 canvas, about 1 MB rather
-    // than about 55 MB at full size).
-    this.renderer.transmissionResolutionScale = 0.125
-    this.renderer.debug.onShaderError = (gl, program, vs, fs) => {
+    const r = (this.renderer = new WebGLRenderer({ canvas, alpha: true, antialias: dpr < 1.5, premultipliedAlpha: true, stencil: false, powerPreference: 'high-performance' }))
+    r.toneMapping = NoToneMapping
+    r.setPixelRatio(1)
+    r.autoClear = false
+    r.debug.onShaderError = (gl, program, vs, fs) => {
       this.shaderError = true
       console.error('cover glass: shader failed to compile', gl.getProgramInfoLog(program), gl.getShaderInfoLog(vs), gl.getShaderInfoLog(fs))
     }
-    this.camera.position.set(0, 0, D)
-    this.camera.lookAt(0, 0, 0)
 
     const t = this.texture
-    t.minFilter = LinearFilter
-    t.magFilter = LinearFilter
+    t.minFilter = t.magFilter = LinearFilter
     t.generateMipmaps = false
     t.wrapS = t.wrapT = ClampToEdgeWrapping
+    this.none = new DataTexture(new Uint8Array([0]), 1, 1, RedFormat)
+    this.none.needsUpdate = true
 
-    // Mipmapped, so tumbling shards read it without moiré; level 0 is the cover's exact pixels.
-    this.paneTarget = new WebGLRenderTarget(1, 1, { depthBuffer: false, stencilBuffer: false, generateMipmaps: true, minFilter: LinearMipmapLinearFilter, magFilter: LinearFilter, wrapS: ClampToEdgeWrapping, wrapT: ClampToEdgeWrapping })
-    this.u.uGlass.value = this.paneTarget.texture
-    this.paneMaterial = new ShaderMaterial({
-      vertexShader: PANE_VERT,
-      fragmentShader: PANE_FRAG,
-      depthTest: false,
-      depthWrite: false,
-      toneMapped: false,
-      uniforms: {
-        uTex: { value: t },
-        uRes: this.u.uRes,
-        uImg: { value: new Vector2(1, 1) },
-        uMouse: { value: new Vector2() },
-        uRadius: { value: 0 },
-        uSoft: { value: 1 },
-        uOpen: { value: 0 },
-        uFlute: { value: 26 },
-        uTime: { value: 0 },
-        uFocus: { value: new Vector2(0.5, 0.5) },
-        uAnchor: { value: new Vector2(0.5, 0.5) },
-      },
-    })
-    const quad = new Mesh(new PlaneGeometry(2, 2), this.paneMaterial)
-    quad.frustumCulled = false
-    this.paneScene.add(quad)
+    const target = (mipmaps = false, depthBuffer = false) =>
+      new WebGLRenderTarget(1, 1, { depthBuffer, stencilBuffer: false, generateMipmaps: mipmaps, minFilter: mipmaps ? LinearMipmapNearestFilter : LinearFilter, magFilter: LinearFilter, wrapS: ClampToEdgeWrapping, wrapT: ClampToEdgeWrapping })
+    this.cast = target()
+    this.shade = target()
+    this.behind = target()
+    this.frost = target(true)
+    this.among = target(true, true)
+    const u = this.u
+    u.uCast0.value = this.cast.texture
+    u.uShade.value = this.shade.texture
+    u.uBehind.value = this.behind.texture
+    u.uFrost.value = this.frost.texture
+    u.uAmong.value = this.among.texture
+    u.uName.value = u.uPage.value = this.none
 
-    this.material = new MeshPhysicalMaterial({
-      color: 0xffffff,
-      metalness: 0,
-      roughness: 0.04,
-      transmission: 1,
-      ior: 1.52, // crown glass
-      thickness: THICKNESS,
-      // Faint cool emerald: a few percent across a face, clearly green through an edge.
-      attenuationColor: new Color('#bfe5d6'),
-      attenuationDistance: 0.045,
-      specularIntensity: 1,
-      specularColor: 0xffffff,
-      dispersion: 3,
-      side: FrontSide,
-      // Opaque in effect (alpha 1) until a shard fades out near the camera; the shards are
-      // drawn back to front (see shards.ts), so that fade blends over the ones behind.
-      transparent: true,
-    })
-    this.material.onBeforeCompile = (shader: WebGLProgramParametersWithUniforms) => {
-      Object.assign(shader.uniforms, this.u)
-      let vs = shader.vertexShader
-      vs = inject(vs, 'void main() {', VERT_HEAD)
-      vs = inject(vs, '#include <beginnormal_vertex>', VERT_MOTION)
-      vs = inject(vs, '#include <begin_vertex>', VERT_PLACE)
-      shader.vertexShader = vs
-      let fs = shader.fragmentShader
-      fs = inject(fs, '#include <transmission_pars_fragment>', FRAG_GLASS)
-      fs = inject(fs, 'void main() {', FRAG_BEGIN)
-      fs = inject(fs, '#include <roughnessmap_fragment>', FRAG_ROUGHNESS)
-      fs = inject(fs, '#include <normal_fragment_maps>', FRAG_NORMAL)
-      fs = inject(fs, '#include <lights_physical_fragment>', FRAG_DISPERSION)
-      fs = inject(fs, '#include <transmission_fragment>', FRAG_TRANSMISSION)
-      fs = inject(fs, '#include <colorspace_fragment>', FRAG_END)
-      shader.fragmentShader = fs
+    const make = (vertexShader: string, fragmentShader: string, more: ConstructorParameters<typeof RawShaderMaterial>[0] = {}) => {
+      const m = new RawShaderMaterial({ vertexShader, fragmentShader, uniforms: u as Record<string, IUniform>, glslVersion: GLSL3, depthTest: false, depthWrite: false, toneMapped: false, blending: NoBlending, ...more })
+      this.materials.push(m)
+      return m
     }
-    this.material.customProgramCacheKey = () => 'cover-glass'
+    const add = (scene: Scene, geometry: BufferGeometry, material: RawShaderMaterial, order = 0) => {
+      const m = new Mesh(geometry, material)
+      m.frustumCulled = false
+      m.renderOrder = order
+      scene.add(m)
+      this.meshes.push(m)
+    }
+    const glassy = { blending: NormalBlending, premultipliedAlpha: true, transparent: true, depthTest: true, depthWrite: true } as const
+    this.resize()
+    // Shadows multiply: twice what is there times what is drawn, so one half changes nothing.
+    add(this.scenes.shadow, this.geometry, make(SHADOW_VERT, SHADOW_FRAG, { blending: CustomBlending, blendSrc: DstColorFactor, blendDst: SrcColorFactor, transparent: true }))
+    add(this.scenes.soft, this.quad, make(QUAD_VERT, SOFT_FRAG))
+    add(this.scenes.behind, this.quad, make(QUAD_VERT, BEHIND_FRAG))
+    add(this.scenes.frost, this.quad, make(QUAD_VERT, FROST_FRAG))
+    add(this.scenes.among, this.quad, make(QUAD_VERT, COPY_FRAG))
+    add(this.scenes.among, this.far, make(GLASS_VERT, GLASS_FRAG, { ...glassy, defines: { AMONG: 1 } }), 1)
+    add(this.scenes.view, this.quad, make(QUAD_VERT, PLAIN_FRAG))
+    add(this.scenes.view, this.geometry, make(GLASS_VERT, GLASS_FRAG, glassy), 1)
 
     canvas.addEventListener('webglcontextlost', this.lost)
-    this.ro = new ResizeObserver(() => this.resize())
+    this.ro = new ResizeObserver(() => {
+      window.clearTimeout(this.later)
+      this.later = window.setTimeout(() => {
+        if (this.resize() && this.type) this.letter(...this.type)
+      }, 120)
+    })
     this.ro.observe(canvas)
-    this.resize()
 
     this.ready = new Promise<void>((resolve, reject) => {
       const img = new Image()
@@ -486,23 +251,19 @@ export class CoverShatter {
           if (this.disposed) throw new Error('disposed')
           t.image = img
           t.needsUpdate = true
-          this.paneMaterial.uniforms.uImg.value.set(img.naturalWidth, img.naturalHeight)
-          // Upload, prefilter the studio and compile now (at idle), not on the first scroll frame.
-          this.renderer.initTexture(t)
-          const ext = this.renderer.extensions
-          // PMREM renders into half-float targets; without float colour buffers the glass keeps
-          // its transmission, edges and tint and goes without reflections.
-          if (ext.has('EXT_color_buffer_float') || ext.has('EXT_color_buffer_half_float')) {
-            this.env = studio(this.renderer)
-            this.material.envMap = this.env.texture
+          u.uImg.value.set(img.naturalWidth, img.naturalHeight)
+          // Upload and compile now (at idle), not on the first scroll frame; off the main thread
+          // where the browser can.
+          r.initTexture(t)
+          const parallel = r.extensions.has('KHR_parallel_shader_compile')
+          for (const s of Object.values(this.scenes)) {
+            if (parallel) await r.compileAsync(s, this.camera)
+            else r.compile(s, this.camera)
           }
-          // Compile off the main thread where the browser can (three warns when it cannot).
-          if (ext.has('KHR_parallel_shader_compile')) await this.renderer.compileAsync(this.scene, this.camera)
-          else this.renderer.compile(this.scene, this.camera)
           if (this.disposed) throw new Error('disposed')
-          // One frame into the (still hidden) canvas: links the programs, allocates the targets and
-          // surfaces a shader error now, so the cover can fall back to its crossfade.
-          this.render(performance.now(), 0)
+          // One frame into the (still hidden) canvas: allocates the targets and surfaces a shader
+          // error now, so the cover can fall back to its crossfade.
+          this.render(performance.now(), 0.4)
           if (this.shaderError) throw new Error('cover glass: shader error')
           resolve()
         } catch (e) {
@@ -522,91 +283,208 @@ export class CoverShatter {
     this.onLost?.()
   }
 
-  /** Match the cover canvas exactly (same size, same rounding), and re-break the pane for a new shape. */
+  /** Take over the page's own type and colours: the name, which is on the glass, and the page behind it. True once the name is on. */
+  letter(name: HTMLElement, page: HTMLElement) {
+    if (this.disposed) return false
+    this.type = [name, page]
+    const W = this.size.W, u = this.u
+    const ground = shownAs(getComputedStyle(page.parentElement ?? page).backgroundColor), ink = shownAs(getComputedStyle(page).color)
+    keep(u.uGround.value, ground)
+    keep(u.uInk.value, ink)
+    keep(u.uNameInk.value, shownAs(getComputedStyle(name.querySelector('h1') ?? name).color))
+    const take = (root: HTMLElement, scale: number, old: Texture | null, on?: { ground: RGB; ink: RGB }) => {
+      const canvas = document.createElement('canvas')
+      if (!root.offsetWidth || !inkOf(root, canvas, scale, on)) return old
+      const t = new Texture(canvas)
+      t.format = RedFormat
+      t.minFilter = LinearMipmapLinearFilter
+      t.magFilter = LinearFilter
+      t.generateMipmaps = true
+      t.needsUpdate = true
+      this.renderer.initTexture(t)
+      canvas.width = canvas.height = 0 // it is on the GPU now
+      old?.dispose()
+      return t
+    }
+    this.name = take(name, W / (name.offsetWidth || 1), this.name)
+    this.page = take(page, Math.min(1, W / (page.offsetWidth || 1) / 2), this.page, { ground, ink })
+    u.uName.value = this.name ?? this.none
+    u.uPage.value = this.page ?? this.none
+    return !!this.name
+  }
+
+  /** Match the cover canvas exactly (same size, same rounding), and break the pane anew for that shape. False if nothing changed. */
   private resize() {
     const dpr = Math.min(devicePixelRatio || 1, 2)
     const W = Math.max(1, Math.round(this.canvas.clientWidth * dpr))
     const H = Math.max(1, Math.round(this.canvas.clientHeight * dpr))
-    this.renderer.setPixelRatio(1)
-    this.renderer.setSize(W, H, false)
-    this.paneTarget.setSize(W, H)
-    const A = W / H
-    this.camera.aspect = A
-    this.camera.updateProjectionMatrix()
-    const u = this.u
-    u.uRes.value.set(W, H)
-    u.uAspect.value = A
-    u.uDpr.value = dpr
-    if (Math.abs(A - this.aspect) > 1e-3) {
-      this.aspect = A
-      this.rebuild(A, W > H)
-    }
+    const flute = Math.max(14, 26 * dpr * (W / dpr > 700 ? 1.15 : 0.8)) // as FrostedPortrait's
+    const shape = `${W}x${H}:${flute.toFixed(2)}`
+    if (this.disposed || shape === this.shape) return false
+    this.shape = shape
+    this.size = { W, H, dpr }
+    this.fit()
+    this.build(W, H, flute)
+    return true
   }
 
-  private rebuild(A: number, wide: boolean) {
-    // The crack starts at the eyes, where the cover keeps them.
-    const ox = 0, oy = 0.5 - eyeLine(wide)
-    this.origin.set(ox, oy)
-    this.maxReach = Math.max(...[[-A / 2, -0.5], [A / 2, -0.5], [-A / 2, 0.5], [A / 2, 0.5]].map(([x, y]) => Math.hypot(x - ox, y - oy)))
-    const s = buildShards(A, { origin: [ox, oy], count: Math.round(Math.min(165, Math.max(90, 80 + 45 * A))), thickness: THICKNESS })
-    const g = new BufferGeometry()
-    g.setAttribute('position', new BufferAttribute(s.position, 3))
-    g.setAttribute('normal', new BufferAttribute(s.normal, 3))
-    g.setAttribute('aRest', new BufferAttribute(s.rest, 2))
-    g.setAttribute('aFace', new BufferAttribute(s.face, 2))
-    g.setAttribute('aOut', new BufferAttribute(s.out, 3))
-    g.setAttribute('aPivot', new BufferAttribute(s.pivot, 3))
-    g.setAttribute('aShard', new BufferAttribute(s.shard, 4))
-    g.setAttribute('aAxis', new BufferAttribute(s.axis, 4))
-    g.setAttribute('aDrift', new BufferAttribute(s.drift, 3))
-    if (this.mesh) {
-      this.mesh.geometry.dispose()
-      this.mesh.geometry = g
+  /** The drawing buffer and the targets, at the current scale. */
+  private fit() {
+    const { W, H, dpr } = this.size, u = this.u
+    const at = (v: Vector2, k: number, ...targets: WebGLRenderTarget[]) => {
+      v.set(Math.max(1, Math.round(W * k)), Math.max(1, Math.round(H * k)))
+      for (const t of targets) t.setSize(v.x, v.y)
+    }
+    at(u.uRes.value, this.scale)
+    this.renderer.setSize(u.uRes.value.x, u.uRes.value.y, false)
+    at(u.uHalf.value, this.scale / 2, this.behind)
+    at(u.uQuarter.value, this.scale / 4, this.frost, this.among)
+    at(u.uShadeSize.value, Math.min(1, 480 / Math.max(W, H)), this.cast, this.shade)
+    u.uScale.value = this.scale
+    u.uDpr.value = Math.max(1, dpr * this.scale)
+    this.shaded = true
+  }
+
+  /**
+   * Keep the frame rate. If frames come too slowly while the glass moves, draw it smaller, by as
+   * much as it takes; if that did not help, the drawing was not what held them up (a 30 Hz screen),
+   * so go back and leave it. The page may just have been busy, so the next time the glass comes
+   * into view it starts at full size again, once.
+   */
+  private keepUp(now: number, p: number) {
+    const w = this.watch, dt = now - w.last, moved = p !== w.p
+    if (dt > 1000 && this.scale < 1 && !w.again) {
+      w.again = true
+      w.before = 0
+      this.scale = 1
+      this.fit()
+    }
+    if (moved && w.moving && dt > 0 && dt < 1000) {
+      w.took[w.n++] = dt
+      w.sum += dt
+    } else w.sum = w.n = 0
+    w.last = now
+    w.p = p
+    w.moving = moved
+    if (w.done || w.n < 5 || (w.n < w.took.length && w.sum < 400)) {
+      if (w.n === w.took.length) w.sum = w.n = 0
+      return
+    }
+    const ms = w.took.subarray(0, w.n).sort()[w.n >> 1] // the middle one: a single hiccup is not a slow machine
+    w.sum = w.n = 0
+    if (w.before && ms > w.before * 0.9) {
+      this.scale = w.from
+      w.done = true
+    } else if (ms > 23 && this.scale > MIN_SCALE) {
+      w.before = ms
+      w.from = this.scale
+      this.scale = Math.max(MIN_SCALE, this.scale * Math.min(0.85, Math.sqrt(15 / ms)))
     } else {
-      this.mesh = new Mesh(g, this.material)
-      this.mesh.frustumCulled = false // it moves in the vertex shader
-      this.scene.add(this.mesh)
+      w.before = 0
+      return
     }
+    w.moving = false // the frame after a change does not count
+    this.fit()
   }
 
-  /** Draw the shards at progress p (0..1), with the cover's current glass values. */
+  private build(W: number, H: number, flute: number) {
+    const A = W / H, w = flute / H
+    const impact: [number, number] = [0, 0.5 - eyeLine(W > H)] // the eyes, where the cover keeps them
+    const thickness = w * 0.24
+    const f = fracture({ aspect: A, flute: w, impact, thickness, relief: w * 0.09, chips: W > H ? 320 : 180 })
+    for (const g of [this.geometry, this.far]) g.dispose()
+    const index = new BufferAttribute(f.index, 1)
+    for (const g of [this.geometry, this.far]) g.setIndex(index)
+    const give = (name: string, a: Float32Array, n: number) => {
+      const b = new BufferAttribute(a, n)
+      for (const g of [this.geometry, this.far]) g.setAttribute(name, b)
+    }
+    give('position', f.position, 3)
+    give('normal', f.normal, 3)
+    give('aPiece', f.piece, 2)
+    give('aNear', f.near, 4)
+    give('aWhen', f.when, 4)
+    give('aLean', f.lean, 4)
+    give('aBare', f.bare, 4)
+    this.far.setDrawRange(0, f.far)
+    this.data?.dispose()
+    this.data = new DataTexture(f.data, TEXELS, f.rows, RGBAFormat, FloatType)
+    this.data.minFilter = this.data.magFilter = NearestFilter
+    this.data.needsUpdate = true
+    const u = this.u
+    u.uData.value = this.data
+    u.uAspect.value = A
+    u.uThick.value = thickness
+    u.uRibWidth.value = w
+    u.uFirstNear.value = f.nearRow
+    u.uImpact.value.set(impact[0], impact[1])
+    u.uReach.value = Math.hypot(A / 2 + Math.abs(impact[0]), 0.5 + Math.abs(impact[1]))
+  }
+
+  /** Draw the glass at progress p (0..1), with the cover's current values. */
   render(now: number, p: number) {
     if (this.disposed) return
-    const pu = this.paneMaterial.uniforms
-    const G = this.glass
-    pu.uMouse.value.set(G.mouse[0], G.mouse[1])
-    pu.uRadius.value = G.radius
-    pu.uSoft.value = G.soft
-    pu.uOpen.value = G.open
-    pu.uFlute.value = G.flute
-    pu.uFocus.value.set(G.focus[0], G.focus[1])
-    pu.uAnchor.value.set(G.anchor[0], G.anchor[1])
-    pu.uTime.value = (now - G.t0) / 1000
-    const u = this.u
-    u.uP.value = p
-    // The crack front reaches the farthest corner by p = 0.18, quick at first then slowing.
-    const c = clamp01(p / 0.18)
-    u.uCrack.value = this.maxReach * 1.08 * (1 - (1 - c) ** 3)
-    const r = this.renderer
-    r.setRenderTarget(this.paneTarget)
-    r.render(this.paneScene, this.camera)
+    this.keepUp(now, p)
+    const u = this.u, G = this.glass, r = this.renderer
+    const t = timeAt(p)
+    const k = u.uRes.value.x / this.size.W // the cover's device px → ours
+    u.uMouse.value.set(G.mouse[0] * k, G.mouse[1] * k)
+    u.uRadius.value = G.radius * k
+    u.uSoft.value = G.soft * k
+    u.uOpen.value = G.open
+    u.uFlute.value = G.flute * k
+    u.uFocus.value.set(G.focus[0], G.focus[1])
+    u.uAnchor.value.set(G.anchor[0], G.anchor[1])
+    u.uTime.value = u.uClock.value = (now - G.t0) / 1000
+    u.uLight.value.set((G.mouse[0] / G.W - 0.5) * 0.5, (G.mouse[1] / G.H - 0.5) * 0.3)
+    u.uT.value = t
+    // Through the glass: the camera moves in a little, and the photograph with it.
+    u.uCam.value = D - 0.3 * smooth(0.15, 1, p)
+    u.uZoom.value = 1 + 0.05 * smooth(0.15, 1, p)
+    u.uPhoto.value = 1 - smooth(0.54, 0.76, p)
+    u.uShadows.value = 1 - smooth(0.74, 0.88, p)
+    const come = 1 - (1 - clamp01((p - 0.62) / 0.38)) ** 3 // as the stage brings the page itself forward
+    u.uPageFade.value.set(p > 0.4 ? 0.2 + 0.8 * come : 0, 0.96 + 0.04 * come)
+    // At rest the name is the document's; on the first scrolled frame it is the glass's.
+    u.uNameOn.value = p > 0 && this.name ? 1 : 0
+
+    const draw = (scene: Scene, target: WebGLRenderTarget | null) => {
+      r.setRenderTarget(target)
+      r.render(scene, this.camera)
+    }
+    // The pane casts no shadow until pieces of it come away, and bends nothing until it cracks.
+    const shaded = t > 0.17
+    if (shaded || this.shaded) {
+      this.shaded = shaded
+      r.setRenderTarget(this.cast)
+      r.setClearColor(HALF, 1)
+      r.clear(true, false, false)
+      if (shaded) draw(this.scenes.shadow, this.cast)
+      draw(this.scenes.soft, this.shade)
+    }
+    if (t > 0.01) {
+      draw(this.scenes.behind, this.behind)
+      draw(this.scenes.frost, this.frost)
+    }
+    if (t > 0.2) {
+      r.setRenderTarget(this.among)
+      r.clear(false, true, false)
+      draw(this.scenes.among, this.among)
+    }
     r.setRenderTarget(null)
-    r.render(this.scene, this.camera)
+    r.setClearColor(0x000000, 0)
+    r.clear(true, true, false)
+    r.render(this.scenes.view, this.camera)
   }
 
   dispose() {
     if (this.disposed) return
     this.disposed = true
+    window.clearTimeout(this.later)
     this.ro.disconnect()
     this.canvas.removeEventListener('webglcontextlost', this.lost)
-    this.mesh?.geometry.dispose()
-    this.material.dispose()
-    this.paneScene.traverse((o) => (o as Mesh).geometry?.dispose())
-    this.paneMaterial.dispose()
-    this.paneTarget.dispose()
-    this.env?.dispose()
-    this.texture.dispose()
+    for (const x of [this.geometry, this.far, this.quad, this.data, this.none, this.name, this.page, this.cast, this.shade, this.behind, this.frost, this.among, this.texture, ...this.materials]) x?.dispose()
     this.renderer.dispose()
-    this.renderer.forceContextLoss() // also frees three's internal transmission target
+    if (!this.renderer.getContext().isContextLost()) this.renderer.forceContextLoss() // free it now: browsers keep only a few
   }
 }
