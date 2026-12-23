@@ -81,7 +81,7 @@ export function SearchOverlay({ open, onClose, onSelect }: { open: boolean; onCl
               pick(results[i])
             }
           }}
-          placeholder="Antenna, link budget, Benatar…"
+          placeholder="Antenna, propagation, Benatar…"
           aria-label="Search"
           className="serif mt-14 w-full border-b border-line-2 bg-transparent pb-6 text-[clamp(2.5rem,6vw,4.5rem)] text-fg outline-none placeholder:text-faint focus:border-accent/60"
         />

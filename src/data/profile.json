@@ -5,7 +5,7 @@
   "title": "RF Engineer",
   "location": "Cape Town, South Africa",
   "tagline": "Radio frequency and signal systems — built from first principles.",
-  "bio": "Electrical & Computer Engineering student at the University of Cape Town, focused on RF: directional antennas, link budgets and signal systems. Born in Harare and schooled at St George's College, where Design & Technology pointed him toward engineering.",
+  "bio": "Electrical & Computer Engineering student at the University of Cape Town, focused on RF: directional antennas, radio propagation and signal systems. Born in Harare and schooled at St George's College, where Design & Technology pointed him toward engineering.",
   "headline": "Electrical & Computer Engineering at UCT, focused on RF.",
   "seeking": "Looking for RF or radar vacation work in 2027 and a graduate role from early 2028. Willing to relocate.",
   "marquee": [
@@ -16,7 +16,7 @@
     ],
     [
       "Directional antennas",
-      "Link budgets",
+      "Radio propagation",
       "Signal systems"
     ],
     [
@@ -26,7 +26,7 @@
     ]
   ],
   "currentFocus": [
-    "RF engineering & link budgets",
+    "RF engineering & radio propagation",
     "Directional antenna & signal systems"
   ],
   "contact": {
