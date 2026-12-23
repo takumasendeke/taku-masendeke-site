@@ -12,7 +12,7 @@
  * inline weights for its 1.4 s and removes them when it lands, so nothing of one side lingers on
  * another. A flip that changes course midway (a third route chosen while the colours are still
  * moving) carries on from wherever they are. index.html sets `data-theme` before the first paint
- * for a direct link (no hash, #/engineer: dark; #/worldview: paper).
+ * for a direct link (the home page, #/engineer: dark; /worldview/: paper).
  */
 
 export type Side = 'light' | 'paper' | 'dark'

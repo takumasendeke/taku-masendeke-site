@@ -1,7 +1,8 @@
 import Fuse from 'fuse.js'
 import { ArrowUpRight, X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { academics, isTodo, philosophy, profile, projects, stream, wiki } from '../data'
+import { academics, isTodo, profile, projects, stream, wiki } from '../data'
+import { philosophy } from '../data/philosophy'
 import { pad } from '../lib/motion'
 import type { Mode } from '../lib/useHashRoute'
 import { stripWiki } from '../lib/wikiText'
@@ -29,7 +30,8 @@ function buildDocs(): Doc[] {
     ...academics.records.map((r) => ({ id: `a-${r.id}`, title: `${r.title} · ${r.year}`, kind: 'Academics', text: `${r.headline} ${r.issuer} ${r.rows.map((x) => x.subject).join(' ')} ${(r.honours ?? []).join(' ')}`, mode: 'engineer' as Mode, anchor: 'academics' })),
     ...(profile.training.journey ?? []).map((j, i) => ({ id: `j-${i}`, title: `Sport · ${j.stage}`, kind: 'Sport', text: `${j.place} ${j.items.join(' ')}`, mode: 'life' as Mode, anchor: 'sport' })),
     ...stream.entries.map((e) => ({ id: `e-${e.id}`, title: e.title, kind: 'Plate', text: `${e.category} ${e.location ?? ''} ${e.caption}`, mode: 'life' as Mode, anchor: `plate-${e.id}` })),
-    ...philosophy.domains.flatMap((d) => d.entries.filter((p) => !p.open).map((p) => ({ id: `w-${d.id}-${p.topic}`, title: p.topic, kind: 'Worldview', text: stripWiki(`${d.title} ${p.tags.join(' ')} ${p.text ?? ''} ${p.quote ?? ''}`), mode: 'worldview' as Mode, anchor: `wv-${d.id}` }))),
+    ...philosophy.domains.flatMap((d) => d.entries.map((p) => ({ id: `w-${d.id}-${p.topic}`, title: p.topic, kind: 'Worldview', text: `${d.title} ${p.tags.join(' ')} ${p.text ?? ''} ${p.quote ?? ''}`, mode: 'worldview' as Mode, anchor: `wv-${d.id}` }))),
+    ...philosophy.essay.map((e) => ({ id: `w-e-${e.id}`, title: e.title, kind: 'Essay', text: e.body.join(' '), mode: 'worldview' as Mode, anchor: e.id })),
     { id: 'w-synthesis', title: 'Synthesis', kind: 'Worldview', text: [philosophy.thesis, ...philosophy.axioms, ...philosophy.heresies, philosophy.currentTension].join(' '), mode: 'worldview' as Mode, anchor: 'synthesis' },
     ...philosophy.tensions.map((t) => ({ id: `w-t-${t.title}`, title: t.title, kind: 'Tension', text: t.body, mode: 'worldview' as Mode, anchor: 'tensions' })),
   ].map((d) => ({ ...d, text: clean(d.text) }))

@@ -2,10 +2,12 @@ import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { Cursor } from './components/Cursor'
 import { TopBar } from './components/TopBar'
+import { profile } from './data'
 import { LenisProvider, scrollToId, useLenis } from './lib/lenis'
 import { lux } from './lib/motion'
+import { siteTitle, worldviewTitle } from './lib/pages'
 import { type Side, setTheme } from './lib/theme'
-import { type Mode, useHashRoute } from './lib/useHashRoute'
+import { hrefOf, type Mode, useHashRoute } from './lib/useHashRoute'
 import { useOpened } from './lib/useOpened'
 import { Calibre } from './sections/Calibre'
 import { Education } from './sections/Education'
@@ -50,7 +52,8 @@ function usePrefetch() {
 
 function Site() {
   const lenis = useLenis()
-  const { mode, anchor, go } = useHashRoute()
+  const { route, go } = useHashRoute()
+  const { mode, anchor } = route
   const [menu, setMenu] = useState(false)
   const [search, setSearch] = useState(false)
   const menuOpened = useOpened(menu)
@@ -65,6 +68,14 @@ function Site() {
     setTheme(SIDE[mode], !reduce && !first.current)
     first.current = false
   }, [mode, reduce])
+
+  // The tab's title follows the page, and so does the canonical address (what a phone's share sheet sends).
+  useEffect(() => {
+    const own = mode === 'worldview'
+    document.title = own ? worldviewTitle(profile) : siteTitle(profile)
+    const link = document.querySelector<HTMLLinkElement>('link[rel="canonical"]')
+    if (link) link.href = new URL(own ? hrefOf(mode) : import.meta.env.BASE_URL, link.href).href
+  }, [mode])
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -88,7 +99,9 @@ function Site() {
 
   // Deep links scroll once the page (and any mode transition) has settled.
   // The target may not exist yet while the previous mode is still fading out, so wait for it.
+  // On the route itself, not its values: following the same link again scrolls there again.
   useEffect(() => {
+    const { anchor } = route
     if (!anchor) return
     let tries = 0
     let t = window.setTimeout(function attempt() {
@@ -97,26 +110,25 @@ function Site() {
       } else if (++tries < 40) t = window.setTimeout(attempt, 100)
     }, 200)
     return () => clearTimeout(t)
-  }, [mode, anchor, lenis])
+  }, [route, lenis])
 
   const navigate = useCallback((m: Mode, a?: string) => {
-    if (m === mode && !a) {
-      go(m)
-      lenis?.scrollTo(0, { duration: 1.6 })
-      return
-    }
     go(m, a)
+    if (m !== mode || a) return
+    if (lenis) lenis.scrollTo(0, { duration: 1.6 })
+    else window.scrollTo(0, 0)
   }, [go, mode, lenis])
 
   return (
     <>
-      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[90] focus:rounded-full focus:bg-fg focus:px-4 focus:py-2 focus:text-canvas">
+      {/* Moves the focus only: the hash is the router's. */}
+      <a href="#main" onClick={(e) => (e.preventDefault(), document.getElementById('main')?.focus())} className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[90] focus:rounded-full focus:bg-fg focus:px-4 focus:py-2 focus:text-canvas">
         Skip to content
       </a>
       <TopBar mode={mode} onMode={(m) => navigate(m)} onMenu={() => setMenu(true)} onSearch={() => setSearch(true)} />
 
       <AnimatePresence mode="wait" onExitComplete={toTop}>
-        <motion.main key={mode} id="main" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={lux(0.7)}>
+        <motion.main key={mode} id="main" tabIndex={-1} className="outline-none" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={lux(0.7)}>
           {/* One boundary for the page and its footer, so the footer never shows alone while a page loads. */}
           <Suspense fallback={null}>
             {mode === 'engineer' ? (

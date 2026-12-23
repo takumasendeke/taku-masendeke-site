@@ -2,7 +2,7 @@ import { ArrowUpRight } from 'lucide-react'
 import { motion, useScroll, useTransform } from 'motion/react'
 import { useRef } from 'react'
 import { pill, Roll } from '../components/Roll'
-import { profile } from '../data'
+import { contactUrl, profile } from '../data'
 import { SPECTRUM } from '../poster/palette'
 import type { Mode } from '../lib/useHashRoute'
 
@@ -19,7 +19,6 @@ export function Footer({ mode, onNavigate }: { mode: Mode; onNavigate: (m: Mode,
     ['Stream', 'life', 'stream'],
     ['Worldview', 'worldview'],
   ]
-  const contact = profile.contact.email ? `mailto:${profile.contact.email}` : profile.contact.linkedin
   // On Worldview the closing panel takes the page's wide face and its colours.
   const vivid = mode === 'worldview'
 
@@ -39,7 +38,7 @@ export function Footer({ mode, onNavigate }: { mode: Mode; onNavigate: (m: Mode,
             )}{' '}
             Correspondence
           </p>
-          <a href={contact} target="_blank" rel="noreferrer" data-cursor="Say hi" className="group mt-8 block">
+          <a href={contactUrl} target="_blank" rel="noreferrer" data-cursor="Say hi" className="group mt-8 block">
             <span className={`block transition-colors duration-700 ${vivid ? 'wide text-[clamp(2.75rem,8.6vw,8.75rem)] group-hover:text-vivid-amber' : 'serif text-[clamp(3.5rem,11vw,11rem)] group-hover:text-accent'}`}>
               Let’s talk
               <ArrowUpRight className="ml-[0.1em] inline h-[0.7em] w-[0.7em] align-baseline transition-transform duration-700 ease-lux group-hover:rotate-45" strokeWidth={1.25} />

@@ -1,4 +1,4 @@
-import { motion, useScroll, useTransform } from 'motion/react'
+import { motion, useInView, useScroll, useTransform } from 'motion/react'
 import { useRef, type ElementType, type ReactNode } from 'react'
 import { segment, type SegmentId } from '../data'
 import { lux } from '../lib/motion'
@@ -8,11 +8,18 @@ import { SegmentImage } from './SegmentImage'
 
 const VIEW = { once: true, margin: '-8% 0px' } as const
 
-/** Masked line reveal: text rises out of a clipped line box. */
+/**
+ * Masked line reveal: text rises out of a clipped line box. The box reaches 0.16em below the line,
+ * so no descender (the g of "argument") is shaved; half of that is taken back as margin.
+ * The box itself is what is watched: the waiting text is clipped away whole, so it never counts as
+ * in view and would wait for ever.
+ */
 export function MaskText({ children, as: Tag = 'span', className = '', delay = 0, duration = 1.3 }: { children: ReactNode; as?: ElementType; className?: string; delay?: number; duration?: number }) {
+  const box = useRef<HTMLElement>(null)
+  const seen = useInView(box, { ...VIEW, amount: 0.9 })
   return (
-    <Tag className={`block overflow-hidden pb-[0.08em] ${className}`}>
-      <motion.span className="block" initial={{ y: '105%' }} whileInView={{ y: '0%' }} viewport={VIEW} transition={lux(duration, delay)}>
+    <Tag ref={box} className={`-mb-[0.08em] block overflow-hidden pb-[0.16em] ${className}`}>
+      <motion.span className="block" initial={{ y: '125%' }} animate={{ y: seen ? '0%' : '125%' }} transition={lux(duration, delay)}>
         {children}
       </motion.span>
     </Tag>

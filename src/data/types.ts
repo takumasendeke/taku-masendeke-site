@@ -166,8 +166,9 @@ export interface Stream {
 }
 
 // ---------- philosophy.json ----------
-/** One position in the matrix: the topic, its formal tags, the position in plain words. An entry
- *  without `text` is an open question (`open: true`): shown as such, never filled in. */
+/** One position in the matrix: the topic, at most two formal tags (each explained in `terms`) and the
+ *  position in plain words. An entry marked `open` has no text yet: it waits in the JSON and stays
+ *  off the site until it is written (src/data/philosophy.ts). */
 export interface Position {
   topic: string
   tags: string[]
@@ -182,17 +183,34 @@ export interface Domain {
   entries: Position[]
 }
 
+export interface Book {
+  work: string
+  author: string
+  year?: string
+  note?: string
+}
+
 export interface Philosophy {
   _todo?: string
+  /** The landing's line; also the page's description in search results and link previews (vite.seo.ts). */
+  lede: string
+  /** YYYY-MM-DD: "Last updated" in the header, and the date the sitemap gives. */
+  updated: string
   intro: string
+  /** The essay at the top. `id` is the part's place in the address: /worldview/#<id>. */
+  essay: { id: string; title: string; body: string[] }[]
   thesis: string
   axioms: string[]
   heresies: string[]
   currentTension: string
-  domains: Domain[]
   tensions: { title: string; body: string }[]
-  /** The only books the page names (the owner's rule). */
-  reading: { work: string; author: string; year?: string }[]
+  domains: Domain[]
+  /** What each formal tag means, in one plain line (on hover or tap). Every tag needs one. */
+  terms: Record<string, string>
+  /** The only books the page names (the owner's list): read, and next to read. */
+  reading: { read: Book[]; next: Book[] }
+  /** "Changed my mind", newest first: only changes the owner has confirmed. */
+  changes: { date: string; before: string; now: string; why: string }[]
 }
 
 // ---------- segments.json ----------

@@ -5,9 +5,8 @@ import type { StreamEntry } from '../data'
  *
  * Paths in the data files are relative to `public/` ("media/stream/five.jpg"). They are resolved
  * against Vite's BASE_URL, never root-relative, so the site works under GitHub Pages' /<repo>/
- * prefix as well as at a domain's root. Routing lives in the hash (`#/engineer/…`), which never
- * takes part in URL resolution, and the page has no <base> element: what this returns is exactly
- * what the browser requests.
+ * prefix as well as at a domain's root, and from /worldview/ as well as from the home page. The
+ * page has no <base> element: what this returns is exactly what the browser requests.
  */
 export function mediaSrc(path?: string) {
   if (!path) return ''

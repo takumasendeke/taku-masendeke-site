@@ -1,56 +1,31 @@
 import { AnimatePresence, motion } from 'motion/react'
-import { useEffect, useRef, useState } from 'react'
-import { philosophy, wiki } from '../data'
+import { wiki } from '../data'
 import { lux, pad } from '../lib/motion'
+import { usePeek } from '../lib/usePeek'
 import { Photo } from './Photo'
 import { Txt } from './Txt'
 
-// Number terms in reading order (summary, then chapters, then the worldview), so footnotes run 1, 2, 3…
+// Number terms in reading order (summary, then chapters), so footnotes run 1, 2, 3…
 const order: string[] = []
 const scan = (t: string) => {
   for (const m of t.matchAll(/\[\[([a-z0-9-]+)\|/g)) if (!order.includes(m[1])) order.push(m[1])
 }
 scan(wiki.summary)
 wiki.chapters.forEach((c) => c.body.forEach(scan))
-scan(JSON.stringify(philosophy))
 wiki.glossary.forEach((g) => !order.includes(g.id) && order.push(g.id))
 const terms = new Map(wiki.glossary.map((g) => [g.id, { ...g, n: order.indexOf(g.id) + 1 }]))
 
 /** Cross-linked term with a numbered footnote card (hover on desktop, tap on touch). */
 export function Footnote({ id, label }: { id: string; label?: string }) {
   const term = terms.get(id)
-  const [open, setOpen] = useState(false)
-  const ref = useRef<HTMLSpanElement>(null)
-  const timer = useRef<number>(undefined)
-
-  useEffect(() => {
-    if (!open) return
-    const close = (e: PointerEvent) => !ref.current?.contains(e.target as Node) && setOpen(false)
-    const esc = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
-    addEventListener('pointerdown', close)
-    addEventListener('keydown', esc)
-    return () => {
-      removeEventListener('pointerdown', close)
-      removeEventListener('keydown', esc)
-    }
-  }, [open])
-
+  const { open, hold, onClick } = usePeek<HTMLSpanElement>()
   if (!term) return <Txt>{label ?? id}</Txt>
-  const delay = (v: boolean, ms: number) => {
-    clearTimeout(timer.current)
-    timer.current = window.setTimeout(() => setOpen(v), ms)
-  }
 
   return (
-    <span
-      ref={ref}
-      className="relative inline"
-      onPointerEnter={(e) => e.pointerType === 'mouse' && delay(true, 140)}
-      onPointerLeave={(e) => e.pointerType === 'mouse' && delay(false, 180)}
-    >
+    <span {...hold} className="relative inline">
       <button
         type="button"
-        onClick={() => setOpen((o) => !o)}
+        onClick={onClick}
         aria-expanded={open}
         className="inline border-b border-dotted border-accent/60 text-inherit transition-colors hover:border-accent hover:text-fg"
       >

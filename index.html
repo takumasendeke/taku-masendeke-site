@@ -9,15 +9,17 @@
     <meta name="theme-color" content="#EDEDEA" />
     <meta name="color-scheme" content="light" />
     <script>
-      // Engineer (the home page, no hash) is the site's dark side and Worldview its paper side
+      // Engineer (the home page) is the site's dark side and Worldview its paper side
       // (src/lib/theme.ts): set them before the first paint, so a direct link never flashes the
-      // Life page's grey.
-      ;(function (h) {
-        var s = /^#?\/?(worldview)(\/|$)/.test(h) ? ['paper', '#f4f0e7'] : /^#?\/?(life)(\/|$)/.test(h) ? null : ['dark', '#0d0e11']
+      // Life page's grey. As in src/lib/useHashRoute.ts, a route in the hash wins over the path.
+      ;(function (hash, path) {
+        var m = /^#\/?(engineer|life|worldview)(\/|$)/.exec(hash)
+        var page = m ? m[1] : /\/worldview(\/|$)/.test(path) ? 'worldview' : 'engineer'
+        var s = { engineer: ['dark', '#0d0e11'], worldview: ['paper', '#f4f0e7'] }[page]
         if (!s) return
         document.documentElement.dataset.theme = s[0]
         document.querySelector('meta[name="theme-color"]').content = s[1]
-      })(location.hash)
+      })(location.hash, location.pathname)
     </script>
     <!--seo-->
     <style>

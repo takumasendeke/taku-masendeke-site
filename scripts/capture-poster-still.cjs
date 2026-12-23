@@ -12,7 +12,7 @@
  * Requirements: Playwright with its Chromium (`require('playwright')`), and the site served
  * (`npm run dev` or `npm run preview`).
  * Usage: node scripts/capture-poster-still.cjs URL OUT [PX_PER_CROP_PX]
- *   node scripts/capture-poster-still.cjs http://localhost:5173/#/worldview public/media/poster/poster-still.webp 1
+ *   node scripts/capture-poster-still.cjs http://localhost:5173/worldview/ public/media/poster/poster-still.webp 1
  */
 const fs = require('fs')
 const { chromium } = require('playwright')

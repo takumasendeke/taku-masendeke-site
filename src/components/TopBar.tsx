@@ -2,7 +2,7 @@ import { Search } from 'lucide-react'
 import { motion, useMotionValueEvent, useScroll } from 'motion/react'
 import { useState } from 'react'
 import { lux } from '../lib/motion'
-import { MODES, type Mode } from '../lib/useHashRoute'
+import { hrefOf, MODES, type Mode } from '../lib/useHashRoute'
 import { Roll } from './Roll'
 
 interface Props {
@@ -46,7 +46,16 @@ export function TopBar({ mode, onMode, onMenu, onSearch }: Props) {
   return (
     <motion.header animate={{ y: hidden ? '-120%' : '0%' }} transition={lux(0.8)} className="pointer-events-none fixed inset-x-0 top-0 z-50">
       <div className="mx-auto flex h-20 max-w-[1600px] items-center justify-between gap-3 px-5 md:px-10">
-        <a href="#/engineer" className="pointer-events-auto font-display text-[22px] font-semibold tracking-[-0.04em] text-fg" aria-label="Home">
+        <a
+          href={hrefOf('engineer')}
+          onClick={(e) => {
+            if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return // a new tab or window
+            e.preventDefault()
+            onMode('engineer')
+          }}
+          className="pointer-events-auto font-display text-[22px] font-semibold tracking-[-0.04em] text-fg"
+          aria-label="Home"
+        >
           Taku<span className="text-accent">.</span>
         </a>
 

@@ -1,17 +1,85 @@
 {
+  "lede": "How I think about truth, ethics, power, technology, risk and how to live: mapped, searchable, and open to argument.",
+  "updated": "2026-12-23",
   "intro": "What follows is opt-in. It is how I think about truth, ethics, power, technology, risk and how to live: written plainly, from first principles, and open to argument. The tensions are left in on purpose.",
-  "thesis": "Deterministic, antinatalist egoist: I value signal, competence and clean exits over consensus.",
+  "essay": [
+    {
+      "id": "open-to-argument",
+      "title": "Open to argument",
+      "body": [
+        "I love thought experiments because they are cheap ways to find out I’m wrong. I state a principle, someone builds a case that breaks it, and I either give up the principle or accept something uncomfortable. This page records where that has left me so far."
+      ]
+    },
+    {
+      "id": "the-line-i-wont-trade",
+      "title": "The line I won’t trade",
+      "body": [
+        "I start from negative rights: the right not to be killed, used or interfered with. I don’t think we owe each other much beyond that. Help is good, but it is a gift, not a debt.",
+        "How many lives would you have to save before you could jail one innocent person? For me, no number is big enough. In the trolley problem I leave the lever alone. I know what that costs: people die whom I could have saved. I still think there is a difference between letting something happen and being the one who does it."
+      ]
+    },
+    {
+      "id": "nobody-asked-to-be-born",
+      "title": "Nobody asked to be born",
+      "body": [
+        "I’m an antinatalist. Nobody consents to being born, and having a child is a gamble taken with someone else’s life. Choosing not to have one wrongs nobody, because there is no one there to wrong.",
+        "The usual reply is that most people are glad to be alive. I believe them. I still don’t think that makes it my bet to place."
+      ]
+    },
+    {
+      "id": "what-death-takes",
+      "title": "What death takes",
+      "body": [
+        "I value my life. If I hurt my arm, I would be flipping out. But I don’t think being dead can be bad for me, for the same reason the years before I was born weren’t. There is nobody there for it to happen to.",
+        "That leaves me with a problem. Imagine a man alone on an island, with no friends and no family, killed instantly and painlessly. My belief in rights says he was wronged. My view of death struggles to say what he lost. Thomas Nagel would answer that he lost the rest of his life, whether or not he was there to miss it. I haven’t beaten that argument, and I haven’t accepted it either."
+      ]
+    },
+    {
+      "id": "god-and-meat",
+      "title": "God and meat",
+      "body": [
+        "I was raised with religion and have since taken it apart. I don’t know that there is no God. I just don’t believe in one, and for me “I don’t know” comes out as no.",
+        "I have also never heard an argument against veganism that convinced me, and I still eat meat. That isn’t a clever position. It’s habit and convenience beating what I think is right."
+      ]
+    },
+    {
+      "id": "where-im-stuck",
+      "title": "Where I’m stuck",
+      "body": [
+        "I hate being told that X is wrong because it’s wrong. There should be something underneath. But when I dig under my own belief in rights, I don’t find a proof. I find a line I’m not willing to cross.",
+        "Maybe every view ends that way, and the honest thing is to say where yours does. This is where mine does, for now. If you can move it, write to me."
+      ]
+    }
+  ],
+  "thesis": "An egoist with one hard limit: I won’t use other people as tools, whatever the outcome.",
   "axioms": [
     "Negative rights only.",
     "Determinism over free will.",
-    "Observation defines lived reality."
+    "Experience needs an observer."
   ],
   "heresies": [
-    "Intellectual property.",
     "Procreation as a virtue.",
     "Moralised tribalism."
   ],
-  "currentTension": "Hard determinism and anti-essentialism colliding with egoistic agency, aesthetic standards and eating meat out of akrasia.",
+  "currentTension": "I want a foundation for rights, and I can’t find one.",
+  "tensions": [
+    {
+      "title": "Determinism vs. accountability",
+      "body": "Luck governs everything, yet I still argue for discipline and personal responsibility."
+    },
+    {
+      "title": "Scepticism vs. rights",
+      "body": "I can’t prove that morality has a foundation, yet I treat negative rights as absolute."
+    },
+    {
+      "title": "Rights vs. death",
+      "body": "I say killing always wrongs someone, and I struggle to say what a painless death takes from him."
+    },
+    {
+      "title": "Belief vs. dinner",
+      "body": "I lose the argument about meat every time, and I eat it anyway."
+    }
+  ],
   "domains": [
     {
       "id": "truth",
@@ -20,11 +88,9 @@
         {
           "topic": "Reality & signal",
           "tags": [
-            "Anti-realism",
-            "Phenomenalism",
-            "Observer-dependent epistemology"
+            "Observer-dependent experience"
           ],
-          "text": "A physical event may be possible, but as a phenomenon (a sound, a lived reality) it only registers through observation."
+          "text": "Radio waves propagate whether or not anyone is watching. What needs an observer is the experience: a sound heard, a colour seen."
         },
         {
           "topic": "Certainty budget",
@@ -35,11 +101,11 @@
           "text": "Outside technical work, a Bayesian intuition is enough. Formal proof is reserved for where error compounds."
         },
         {
-          "topic": "Blind spots",
+          "topic": "God",
           "tags": [
-            "Deconstructed prior belief"
+            "Agnostic atheism"
           ],
-          "text": "Religious indoctrination: a belief I was raised in and have since taken apart."
+          "text": "I was raised with religion and have since taken it apart. I don’t know that there is no God; I just don’t believe in one."
         },
         {
           "topic": "Model decay",
@@ -63,9 +129,9 @@
           "topic": "Duty vs. outcome",
           "tags": [
             "Rational egoism",
-            "Prudence-first rule compliance"
+            "Side constraints"
           ],
-          "text": "I keep rules for self-preservation. Dissent goes through formal channels, not unilateral moral rebellion."
+          "text": "I keep rules mostly for self-preservation and dissent through formal channels. The exception is other people’s rights, which I won’t trade for a better outcome."
         },
         {
           "topic": "Positive vs. negative obligations",
@@ -78,9 +144,9 @@
         {
           "topic": "Asymmetry & existence",
           "tags": [
-            "Hard antinatalism"
+            "Antinatalism"
           ],
-          "text": "Echoing [[benatar|David Benatar]]'s asymmetry argument: non-existence avoids suffering, while procreation is non-consensual and often ego-driven."
+          "text": "Nobody consents to being born. Having a child gambles with someone else’s life; not having one wrongs nobody."
         },
         {
           "topic": "Moral luck",
@@ -93,10 +159,23 @@
         {
           "topic": "Forgiveness & exit",
           "tags": [
-            "Victim-indexed restitution",
-            "Retributive proportionality"
+            "Victim-indexed restitution"
           ],
           "text": "Repair depends on the harmed party's capacity, and willingness, to move past the violation."
+        },
+        {
+          "topic": "Death",
+          "tags": [
+            "Epicureanism"
+          ],
+          "text": "Being dead can’t be bad for me, because there is no me for it to happen to. Whether dying takes something from me is a question I haven’t settled."
+        },
+        {
+          "topic": "Foundations",
+          "tags": [
+            "Moral scepticism"
+          ],
+          "text": "I want rights to rest on something deeper than “because they do”. I haven’t found it yet."
         }
       ]
     },
@@ -121,18 +200,16 @@
           "topic": "Free speech & friction",
           "tags": [
             "Millian free speech",
-            "Strong non-aggression principle",
-            "Lex talionis"
+            "Non-aggression principle"
           ],
-          "text": "Counter-speech and avoidance over coercion, with an eye for an eye as the frame for retaliation."
+          "text": "Counter-speech and avoidance over coercion."
         },
         {
           "topic": "Merit & inheritance",
           "tags": [
-            "Outcome consequentialism",
             "Product over process"
           ],
-          "text": "Growing up in Zimbabwe made structural inequality impossible to miss, yet my metric stays the final output, even where the trade-off is uncomfortable."
+          "text": "Growing up in Zimbabwe made structural inequality impossible to miss. I still judge work by the final output, even where that is uncomfortable."
         },
         {
           "topic": "Capture",
@@ -170,14 +247,6 @@
           "topic": "Failure modes",
           "tags": [],
           "open": true
-        },
-        {
-          "topic": "Ownership",
-          "tags": [
-            "Anti-IP",
-            "Copyleft by default"
-          ],
-          "text": "Intellectual property is obsolete in practice."
         }
       ]
     },
@@ -296,7 +365,7 @@
         {
           "topic": "Mentors",
           "tags": [],
-          "text": "Thermintrees, Aperture (the early essays), Richard Dawkins and [[benatar|David Benatar]]."
+          "text": "Thermintrees, Aperture (the early essays), Richard Dawkins and David Benatar."
         }
       ]
     },
@@ -307,39 +376,88 @@
         {
           "topic": "Ethical consistency vs. akrasia",
           "tags": [
-            "Moral nihilism",
-            "Error theory",
             "Akrasia"
           ],
-          "text": "At the meta-ethical level, morality has no objective footing. In practice I see no strong counterargument against industrial animal cruelty, and I still eat meat, out of habit and convenience."
+          "text": "I have never heard a convincing argument against veganism, and I still eat meat, out of habit and convenience. That is a failure to act, not a counterargument."
         }
       ]
     }
   ],
-  "tensions": [
+  "terms": {
+    "Observer-dependent experience": "An experience exists only for whoever is having it.",
+    "Pragmatic fallibilism": "Any belief could be wrong, so act on the best one you have and fix it when it fails.",
+    "Bounded rationality": "We decide with limited time, information and brainpower, so good enough often has to do.",
+    "Agnostic atheism": "Not believing in a god, without claiming to know there isn’t one.",
+    "First-principles orthodoxy": "Working things out from the basics instead of borrowing finished answers.",
+    "Rational egoism": "The view that it is rational to act in your own interest.",
+    "Side constraints": "Limits on what you may do to people, even for a better result.",
+    "Libertarian negative rights": "Rights to be left alone, not rights to be given things.",
+    "Contractualism": "What we owe each other comes from terms people could agree to.",
+    "Antinatalism": "The view that it is wrong to bring new people into the world.",
+    "Hard determinism": "Everything, choices included, follows from what came before, so there is no free will.",
+    "Constitutive and resultant moral luck": "Luck in who you are, and luck in how your choices turn out.",
+    "Victim-indexed restitution": "What counts as repair is measured by the person who was harmed.",
+    "Epicureanism": "After Epicurus: death can’t harm you, because you aren’t there when it comes.",
+    "Moral scepticism": "Doubt that moral claims can be proved, or known to be true.",
+    "Evolutionary contingency": "How things turned out is partly accident; they could have evolved differently.",
+    "Institutional genealogism": "Understanding an institution by tracing where it came from.",
+    "Millian free speech": "After John Stuart Mill: answer bad ideas with better ones, and use force only to prevent harm.",
+    "Non-aggression principle": "Never be the first to use force.",
+    "Product over process": "Judging work by the result, not by how it was made.",
+    "Pipeline hollowing": "When tools take over the beginners’ work, fewer people become experts.",
+    "Competence debt": "Skipping the basics now and paying for it later.",
+    "Post-labour flourishing": "A good life that doesn’t depend on having a job.",
+    "Dignitarian automation": "Letting machines do the drudgery, out of respect for people.",
+    "Deferred consumption": "Going without now to have more later.",
+    "High-investment time preference": "Putting a lot in now for a pay-off far in the future.",
+    "Convexity": "A bet where the possible gains are much bigger than the possible losses.",
+    "High-variance asymmetry": "Results that swing widely, with more to win than to lose.",
+    "Intrinsic craft": "Work worth doing well for its own sake.",
+    "Unobserved integrity": "Behaving the same when nobody is watching.",
+    "Mediation limit": "A cap on how much of life goes through a screen.",
+    "Costly signalling": "Proof that is hard to fake, because giving it takes real effort.",
+    "Embodied discipline": "Discipline practised with the body, not just intended.",
+    "Functionalism": "In design: what a thing does should decide how it looks.",
+    "Signal-gated archiving": "Keeping only what carries real information.",
+    "Clean-exit preservation": "Ending things well, so the good memories stay good.",
+    "Reductionist debunking": "Explaining something away by showing the simpler cause beneath it.",
+    "Contrarian epistemic hygiene": "Doubting popular advice until it has been checked for bias.",
+    "Akrasia": "Acting against your own better judgement."
+  },
+  "reading": {
+    "read": [
+      {
+        "work": "The God Delusion",
+        "author": "Richard Dawkins",
+        "year": "2006"
+      },
+      {
+        "work": "Better Never to Have Been: The Harm of Coming into Existence",
+        "author": "David Benatar",
+        "year": "2006"
+      }
+    ],
+    "next": [
+      {
+        "work": "Mortal Questions",
+        "author": "Thomas Nagel",
+        "year": "1979",
+        "note": "Includes the essay “Death”, which challenges the view of death above."
+      },
+      {
+        "work": "Anarchy, State, and Utopia",
+        "author": "Robert Nozick",
+        "year": "1974",
+        "note": "A leading defence of rights as limits on what anyone may do."
+      }
+    ]
+  },
+  "changes": [
     {
-      "title": "Determinism vs. agency",
-      "body": "Luck governs everything, yet I still argue for personal accountability, discipline and clean exits."
-    },
-    {
-      "title": "Nihilism vs. guardrails",
-      "body": "Morality is arbitrary, yet negative rights, no non-consensual trials and an eye for an eye act as hard boundaries."
-    },
-    {
-      "title": "Product vs. process",
-      "body": "I judge by outcomes and have no time for intellectual property, yet I treat RF work, the physique and unmediated moments as sacred processes."
-    }
-  ],
-  "reading": [
-    {
-      "work": "The God Delusion",
-      "author": "Richard Dawkins",
-      "year": "2006"
-    },
-    {
-      "work": "Better Never to Have Been: The Harm of Coming into Existence",
-      "author": "David Benatar",
-      "year": "2006"
+      "date": "2026-12-23",
+      "before": "Moral nihilism: morality has no objective footing.",
+      "now": "Moral scepticism: I can’t prove that morality has a foundation.",
+      "why": "A nihilist can’t also say that rights are absolute, and I do."
     }
   ]
 }
