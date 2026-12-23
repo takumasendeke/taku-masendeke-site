@@ -21,7 +21,7 @@ Everything lives in `src/data/*.json`. No component changes needed.
 | `stream.json` | Plates (`aspect`: `"3:4"`, `"4:5"`, `"4:3"` or `"16:9"`). Every plate is public |
 | `philosophy.json` | Worldview: the essay, synthesis, contradictions, positions by domain, reading, the “Changed my mind” log (`changes`) and the “Last updated” date (`updated`) |
 
-- `TODO: POPULATE_USER_DATA` shows on the site as a small blue **to add** mark.
+- What is marked `TODO: POPULATE_USER_DATA` stays off the site until it is filled in (`src/data/index.ts`).
 - `training.sessions` is empty, so the training heatmap is hidden. Add real session dates (YYYY-MM-DD) to show it.
 - Every project `github` field is empty; dossiers say "Repository link to follow" until filled.
 - Photos go in `public/media/`, referenced as `"image": "media/file.jpg"`. CV: `public/cv/Takudzwa-Masendeke-CV.pdf` + `"cvUrl": "cv/Takudzwa-Masendeke-CV.pdf"`.

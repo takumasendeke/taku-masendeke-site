@@ -1,7 +1,7 @@
 import Fuse from 'fuse.js'
 import { ArrowUpRight, X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { academics, isTodo, profile, projects, stream, wiki } from '../data'
+import { academics, profile, projects, stream, wiki } from '../data'
 import { philosophy } from '../data/philosophy'
 import { pad } from '../lib/motion'
 import type { Mode } from '../lib/useHashRoute'
@@ -17,16 +17,16 @@ interface Doc {
   anchor?: string
 }
 
-const clean = (s: string) => s.replaceAll('TODO: POPULATE_USER_DATA', '').replace(/\s+/g, ' ').trim()
+const clean = (s: string) => s.replace(/\s+/g, ' ').trim()
 
 function buildDocs(): Doc[] {
   return [
-    { id: 'profile', title: profile.name, kind: 'Profile', text: `${profile.title} ${profile.location} ${profile.bio}`, mode: 'engineer' as Mode },
+    { id: 'profile', title: profile.name, kind: 'Profile', text: `${profile.title} ${profile.location} ${profile.seeking ?? ''} ${profile.bio}`, mode: 'engineer' as Mode },
     ...projects.projects.map((p) => ({ id: `p-${p.id}`, title: p.title, kind: p.category, text: `${p.summary} ${p.tags.join(' ')}`, mode: 'engineer' as Mode, anchor: `project-${p.id}` })),
     ...profile.skills.map((s) => ({ id: `s-${s.id}`, title: s.title, kind: 'Discipline', text: s.items.map((i) => `${i.name} ${i.detail}`).join(' '), mode: 'engineer' as Mode, anchor: 'disciplines' })),
     ...(profile.education ?? []).map((e) => ({ id: `ed-${e.id}`, title: e.school, kind: 'Education', text: `${e.years} ${e.place} ${e.note}`, mode: 'engineer' as Mode, anchor: 'education' })),
     ...wiki.chapters.map((c) => ({ id: `c-${c.id}`, title: c.title, kind: 'Life story', text: stripWiki(`${c.lede} ${c.body.join(' ')}`), mode: 'life' as Mode, anchor: c.id })),
-    ...wiki.glossary.filter((g) => !isTodo(g.title)).map((g) => ({ id: `g-${g.id}`, title: g.title, kind: 'Note', text: g.summary, mode: 'life' as Mode, anchor: 'archive' })),
+    ...wiki.glossary.map((g) => ({ id: `g-${g.id}`, title: g.title, kind: 'Note', text: g.summary, mode: 'life' as Mode, anchor: 'archive' })),
     ...academics.records.map((r) => ({ id: `a-${r.id}`, title: `${r.title} · ${r.year}`, kind: 'Academics', text: `${r.headline} ${r.issuer} ${r.rows.map((x) => x.subject).join(' ')} ${(r.honours ?? []).join(' ')}`, mode: 'engineer' as Mode, anchor: 'academics' })),
     ...(profile.training.journey ?? []).map((j, i) => ({ id: `j-${i}`, title: `Sport · ${j.stage}`, kind: 'Sport', text: `${j.place} ${j.items.join(' ')}`, mode: 'life' as Mode, anchor: 'sport' })),
     ...stream.entries.map((e) => ({ id: `e-${e.id}`, title: e.title, kind: 'Plate', text: `${e.category} ${e.location ?? ''} ${e.caption}`, mode: 'life' as Mode, anchor: `plate-${e.id}` })),

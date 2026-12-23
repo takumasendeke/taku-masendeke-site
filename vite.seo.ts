@@ -39,6 +39,7 @@ interface Profile {
   title: string
   location: string
   bio: string
+  seeking?: string
   cvUrl?: string
   contact: { linkedin?: string; github?: string }
   seo: {
@@ -185,7 +186,7 @@ export function seo(site: string, base: string): Plugin {
   const shell = `<main id="shell">
         <p class="eyebrow">${esc(`${profile.title} — ${city}`)}</p>
         <h1>${esc(profile.name)}</h1>
-        <p>${esc(profile.bio)}</p>
+        <p>${esc(profile.bio)}</p>${profile.seeking ? `\n        <p>${esc(profile.seeking)}</p>` : ''}
         <h2>Projects</h2>
         <ul>${projects
           .filter((p) => real(p.title) && real(p.summary))

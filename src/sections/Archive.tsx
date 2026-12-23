@@ -3,7 +3,6 @@ import { useEffect, useMemo, useState } from 'react'
 import { Corners } from '../components/Marks'
 import { Photo } from '../components/Photo'
 import { Fade, Rule, SectionHead } from '../components/Reveal'
-import { Txt } from '../components/Txt'
 import { profile, wiki } from '../data'
 import { scrollToId, useLenis } from '../lib/lenis'
 import { lux, roman } from '../lib/motion'
@@ -67,9 +66,7 @@ function Dossier() {
         {profile.infobox.map((r) => (
           <div key={r.label} className="grid grid-cols-[7.5rem_1fr] gap-4 border-b border-line py-3.5 text-[13px] last:border-b-0">
             <dt className="label !text-[10px] self-center">{r.label}</dt>
-            <dd className="text-fg">
-              <Txt>{r.value}</Txt>
-            </dd>
+            <dd className="text-fg">{r.value}</dd>
           </div>
         ))}
       </dl>
@@ -86,9 +83,7 @@ function Chapter({ c, i, open, onToggle }: { c: (typeof wiki.chapters)[number]; 
           {c.logo && <Photo path={c.logo} alt="" width={64} height={64} className="h-12 w-12 shrink-0 rounded-xl bg-white object-contain p-1 md:h-16 md:w-16 md:rounded-2xl md:p-1.5" />}
           <span className="serif text-[clamp(2rem,3.6vw,3.25rem)] transition-colors duration-500 group-hover:text-fg-soft">{c.title}</span>
         </span>
-        <span className="mono hidden text-[11px] text-muted md:block">
-          <Txt>{c.period}</Txt>
-        </span>
+        <span className="mono hidden text-[11px] text-muted md:block">{c.period}</span>
         <span className="relative h-3 w-3 self-center" aria-hidden>
           <span className="absolute left-0 top-1/2 h-px w-3 bg-fg" />
           <motion.span className="absolute left-1/2 top-0 h-3 w-px bg-fg" animate={{ scaleY: open ? 0 : 1 }} transition={lux(0.6)} />
@@ -98,9 +93,7 @@ function Chapter({ c, i, open, onToggle }: { c: (typeof wiki.chapters)[number]; 
         {open && (
           <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={lux(0.9)} className="overflow-hidden">
             <div className="pb-12 md:pl-[5rem]">
-              <p className="serif text-[clamp(1.4rem,2.2vw,1.85rem)] italic leading-snug text-fg-soft">
-                <Txt>{c.lede}</Txt>
-              </p>
+              <p className="serif text-[clamp(1.4rem,2.2vw,1.85rem)] italic leading-snug text-fg-soft">{c.lede}</p>
               {c.body.map((p, k) => (
                 <p key={k} className="mt-6 max-w-[68ch] text-[16px] leading-[1.85] text-muted">
                   {renderWikiText(p)}
@@ -111,9 +104,7 @@ function Chapter({ c, i, open, onToggle }: { c: (typeof wiki.chapters)[number]; 
                   {c.facts.map((f) => (
                     <div key={f.label} className="border-b border-line py-4 sm:border-r sm:pr-4 sm:last:border-r-0 sm:[&:not(:first-child)]:pl-4">
                       <dt className="label !text-[10px]">{f.label}</dt>
-                      <dd className="mt-1.5 text-[14px] text-fg">
-                        <Txt>{f.value}</Txt>
-                      </dd>
+                      <dd className="mt-1.5 text-[14px] text-fg">{f.value}</dd>
                     </div>
                   ))}
                 </dl>

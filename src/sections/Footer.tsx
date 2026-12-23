@@ -44,6 +44,7 @@ export function Footer({ mode, onNavigate }: { mode: Mode; onNavigate: (m: Mode,
               <ArrowUpRight className="ml-[0.1em] inline h-[0.7em] w-[0.7em] align-baseline transition-transform duration-700 ease-lux group-hover:rotate-45" strokeWidth={1.25} />
             </span>
           </a>
+          {mode === 'engineer' && profile.seeking && <p className="mt-8 max-w-[44ch] text-balance text-[clamp(1.05rem,1.45vw,1.4rem)] leading-[1.6] text-white/60">{profile.seeking}</p>}
 
           <div className="mt-20 grid gap-10 border-t border-white/10 pt-10 sm:grid-cols-3">
             <div>

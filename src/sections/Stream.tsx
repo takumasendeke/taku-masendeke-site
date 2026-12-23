@@ -6,7 +6,6 @@ import { Plate } from '../components/Plate'
 import { ASPECT } from '../lib/media'
 import { Fade, SectionHead, SettlePlate } from '../components/Reveal'
 import { GalleryTeaser, type Origin } from '../components/GalleryTeaser'
-import { Txt } from '../components/Txt'
 import { stream, type StreamCategory, type StreamEntry } from '../data'
 import { lux } from '../lib/motion'
 import { useOpened } from '../lib/useOpened'
@@ -60,15 +59,11 @@ function Lightbox({ entry, onClose }: { entry: StreamEntry | null; onClose: () =
                 .map(([k, v]) => (
                   <div key={k} className="grid grid-cols-[7rem_1fr] border-b border-line py-3">
                     <dt className="label !text-[10px] self-center">{k}</dt>
-                    <dd className="mono text-[12px] text-fg">
-                      <Txt>{v!}</Txt>
-                    </dd>
+                    <dd className="mono text-[12px] text-fg">{v}</dd>
                   </div>
                 ))}
             </dl>
-            <p className="mt-10 text-[15px] leading-[1.85] text-muted">
-              <Txt>{e.caption}</Txt>
-            </p>
+            <p className="mt-10 text-[15px] leading-[1.85] text-muted">{e.caption}</p>
           </aside>
         </div>
       )}
@@ -100,7 +95,7 @@ export function Stream({ anchor }: { anchor?: string }) {
   return (
     <section className="pb-rhythm">
       <div className="mx-auto max-w-[1600px] px-5 md:px-10">
-        <SectionHead id="stream" index="03" label="Photographs & life" title="The Stream" lede="Places, people and bench work. Nothing here is counted, liked or ranked." segment="stream" />
+        <SectionHead id="stream" index="03" label="Photographs & life" title="The Stream" lede="Places and people. Nothing here is counted, liked or ranked." segment="stream" />
 
         <div className="mt-rhythm-2 flex gap-2 overflow-x-auto no-scrollbar" role="tablist">
           {TABS.filter((t) => t.id === 'all' || stream.entries.some((e) => e.category === t.id)).map((t) => (

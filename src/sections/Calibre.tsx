@@ -1,4 +1,4 @@
-import { ArrowUpRight, Download, ImageIcon, X } from 'lucide-react'
+import { ArrowUpRight, Download, X } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
 import { Loops } from '../components/Loops'
@@ -9,8 +9,7 @@ import { Photo } from '../components/Photo'
 import { ProjectArt } from '../components/ProjectArt'
 import { Fade, MaskText, SectionHead } from '../components/Reveal'
 import { pill, Roll } from '../components/Roll'
-import { Txt } from '../components/Txt'
-import { isTodo, profile, projects, type InfoboxRow, type Project } from '../data'
+import { profile, projects, type InfoboxRow, type Project } from '../data'
 import { mediaSrc } from '../lib/media'
 import { lux, pad } from '../lib/motion'
 
@@ -20,9 +19,7 @@ function SpecTable({ rows, className = '' }: { rows: InfoboxRow[]; className?: s
       {rows.map((r) => (
         <div key={r.label} className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-6 border-b border-line py-3.5 text-[13px]">
           <dt className="label !text-[10px] self-center">{r.label}</dt>
-          <dd className="text-fg">
-            <Txt>{r.value}</Txt>
-          </dd>
+          <dd className="text-fg">{r.value}</dd>
         </div>
       ))}
     </dl>
@@ -57,21 +54,11 @@ function CvPill() {
 
 /* --------------------------- Projects --------------------------- */
 
-const keySpec = (p: Project) => p.specs.find((s) => !isTodo(s.value))?.value ?? p.tags[0]
-
-/** The app's screenshots, home page first; a quiet placeholder until they are added. */
-function Shots({ p }: { p: Project }) {
-  const shots = p.shots ?? []
-  if (!shots.length) {
-    return (
-      <div className="flex aspect-[16/9] flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-line-2 bg-surface/60 text-center">
-        <ImageIcon className="h-6 w-6 text-faint" strokeWidth={1.25} />
-        <span className="label !text-faint">{p.stack.includes('Altair Feko') ? 'Feko model and plots to follow' : "Screenshots of the app's home page to follow"}</span>
-      </div>
-    )
-  }
+/** The app's screenshots, home page first; nothing until there are some. */
+function Shots({ shots = [] }: { shots: Project['shots'] }) {
+  if (!shots.length) return null
   return (
-    <ul className="-mx-8 flex snap-x snap-mandatory scroll-px-8 gap-4 overflow-x-auto px-8 pb-2 sm:-mx-12 sm:scroll-px-12 sm:px-12">
+    <ul className="-mx-8 mt-10 flex snap-x snap-mandatory scroll-px-8 gap-4 overflow-x-auto px-8 pb-2 sm:-mx-12 sm:scroll-px-12 sm:px-12">
       {shots.map((s) => (
         <li key={s.src} className="w-[85%] shrink-0 snap-start">
           {/* Figures and screenshots sit on white (their own ground); the full image opens in a new tab. */}
@@ -127,12 +114,10 @@ function Dossier({ project, onClose }: { project: Project | null; onClose: () =>
                 {t}
               </span>
             ))}
-            {!isTodo(p.year) && <span className="mono rounded-full border border-line-2 px-3 py-1 text-[11px] text-muted">{p.year}</span>}
+            {p.year && <span className="mono rounded-full border border-line-2 px-3 py-1 text-[11px] text-muted">{p.year}</span>}
           </div>
 
-          <div className="mt-10">
-            <Shots p={p} />
-          </div>
+          <Shots shots={p.shots} />
 
           <p className="label mt-14 mb-2">How it works</p>
           <How p={p} />
@@ -144,9 +129,7 @@ function Dossier({ project, onClose }: { project: Project | null; onClose: () =>
           <SpecTable rows={[...p.specs, { label: 'Year', value: p.year }]} />
 
           <p className="label mt-14 mb-4">Notes</p>
-          <p className="text-[14px] leading-[1.8] text-muted">
-            <Txt>{p.description}</Txt>
-          </p>
+          <p className="text-[14px] leading-[1.8] text-muted">{p.description}</p>
 
           <div className="mt-12 flex flex-wrap gap-2">
             {p.tags.map((t) => (
@@ -156,15 +139,13 @@ function Dossier({ project, onClose }: { project: Project | null; onClose: () =>
             ))}
           </div>
 
-          <div className="mt-12 border-t border-line pt-6">
-            {p.github ? (
+          {p.github && (
+            <div className="mt-12 border-t border-line pt-6">
               <a href={p.github} target="_blank" rel="noreferrer" className={pill(true)}>
                 <Roll>View repository</Roll> <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.25} />
               </a>
-            ) : (
-              <span className="label">Repository link to follow</span>
-            )}
-          </div>
+            </div>
+          )}
         </article>
       )}
     </Overlay>
@@ -212,7 +193,7 @@ function Monograph({ anchor }: { anchor?: string }) {
                           {t}
                         </span>
                       ))}
-                      {!isTodo(p.year) && <span className="mono rounded-full bg-canvas/90 px-3 py-1.5 text-[10px] text-fg">{p.year}</span>}
+                      {p.year && <span className="mono rounded-full bg-canvas/90 px-3 py-1.5 text-[10px] text-fg">{p.year}</span>}
                     </span>
                     <span className="mono absolute right-6 bottom-4 text-[clamp(3rem,6vw,5rem)] leading-none font-medium text-white/85">{pad(n + 1)}</span>
                   </span>
@@ -225,9 +206,7 @@ function Monograph({ anchor }: { anchor?: string }) {
                       <ArrowUpRight className="h-4 w-4 transition-transform duration-500 group-hover:rotate-45" strokeWidth={1.5} />
                     </span>
                   </span>
-                  <span className="mono mt-3 block text-[11px] text-faint">
-                    <Txt>{keySpec(p)}</Txt>
-                  </span>
+                  <span className="mono mt-3 block text-[11px] text-faint">{p.specs[0]?.value}</span>
                 </button>
               </motion.li>
             )
@@ -300,7 +279,7 @@ function Record() {
                       <p className="mt-1 text-[13px] leading-relaxed text-muted">
                         {c.issuer}
                         {c.issuer && c.detail ? ' — ' : ''}
-                        {c.detail && <Txt>{c.detail}</Txt>}
+                        {c.detail}
                       </p>
                     )}
                     {c.modules && (
@@ -356,13 +335,7 @@ function Disciplines() {
             Skills
           </MaskText>
         </div>
-        {profile.cvUrl ? (
-          <CvPill />
-        ) : (
-          <span className="label" title="Set cvUrl in src/data/profile.json">
-            Curriculum vitae — to follow
-          </span>
-        )}
+        <CvPill />
       </div>
       {/* Open strip on the page's own ground: the loop threads through it, left of the items (`data-loop-avoid`). */}
       <div className="relative z-10 mt-rhythm">
@@ -387,9 +360,7 @@ function Disciplines() {
                       </span>
                       {it.name}
                     </dt>
-                    <dd className="mt-1.5 text-[13px] leading-relaxed text-muted">
-                      <Txt>{it.detail}</Txt>
-                    </dd>
+                    <dd className="mt-1.5 text-[13px] leading-relaxed text-muted">{it.detail}</dd>
                   </Fade>
                 ))}
               </dl>

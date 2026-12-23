@@ -1,5 +1,5 @@
 {
-  "_todo": "Every value containing 'TODO: POPULATE_USER_DATA' is a placeholder. training.sessions is empty, so the training heatmap is hidden — add real session dates (YYYY-MM-DD) to show it.",
+  "_todo": "'TODO: POPULATE_USER_DATA' marks what the owner still has to supply: it waits here and stays off the site (src/data/index.ts). training.sessions is empty, so the training heatmap is hidden — add real session dates (YYYY-MM-DD) to show it.",
   "name": "Takudzwa Antony Masendeke",
   "shortName": "Takudzwa",
   "title": "RF Engineer",
@@ -7,6 +7,7 @@
   "tagline": "Radio frequency and signal systems — built from first principles.",
   "bio": "Electrical & Computer Engineering student at the University of Cape Town, focused on RF: directional antennas, link budgets and signal systems. Born in Harare and schooled at St George's College, where Design & Technology pointed him toward engineering.",
   "headline": "Electrical & Computer Engineering at UCT, focused on RF.",
+  "seeking": "Looking for RF or radar vacation work in 2027 and a graduate role from early 2028. Willing to relocate.",
   "marquee": [
     [
       "University of Cape Town",
@@ -193,7 +194,7 @@
       "school": "University of Cape Town",
       "place": "Cape Town",
       "years": "2024 – present",
-      "note": "BSc (Eng) Electrical & Computer Engineering. Dean's Merit List 2024, 2025 and 2026.",
+      "note": "BSc (Eng) Electrical & Computer Engineering. Dean's Merit List 2024, 2025 and 2026. Class representative and member of the IEEE UCT chapter.",
       "logo": "media/logos/uct.png"
     }
   ],
@@ -263,7 +264,7 @@
         },
         {
           "name": "Measurement",
-          "detail": "VNA, spectrum analyser, S-parameters — TODO: POPULATE_USER_DATA (instruments used)"
+          "detail": "TODO: POPULATE_USER_DATA — the instruments the owner has used, and what for"
         }
       ]
     },

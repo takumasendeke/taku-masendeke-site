@@ -1,5 +1,5 @@
 {
-  "_todo": "Photos live in public/media/stream/. 'date' (YYYY-MM-DD) is optional: undated plates keep the order they have here. The two RF & Lab entries are slots still waiting for photos. Every entry is public: never put anything sensitive here.",
+  "_todo": "Photos live in public/media/stream/. 'date' (YYYY-MM-DD) is optional: undated plates keep the order they have here. An entry without an 'image' waits here and stays off the site. Every entry is public: never put anything sensitive here.",
   "entries": [
     {
       "id": "s01",
@@ -140,25 +140,6 @@
       "image": "media/stream/prizegiving-2022.jpg",
       "aspect": "3:4",
       "caption": "The 2022 Academy and Prizegiving: a Major L6 Commendation."
-    },
-    {
-      "id": "s05",
-      "title": "VNA sweep, rev B antenna",
-      "category": "RF & Lab",
-      "location": "Lab",
-      "image": "",
-      "aspect": "16:9",
-      "gear": "TODO: POPULATE_USER_DATA",
-      "caption": "TODO: POPULATE_USER_DATA — what was measured and what changed."
-    },
-    {
-      "id": "s06",
-      "title": "Bench reflow",
-      "category": "RF & Lab",
-      "location": "Lab",
-      "image": "",
-      "aspect": "16:9",
-      "caption": "TODO: POPULATE_USER_DATA"
     }
   ]
 }

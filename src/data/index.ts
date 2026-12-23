@@ -3,14 +3,34 @@ import academicsJson from './academics.json'
 import projectsJson from './projects.json'
 import segmentsJson from './segments.json'
 import streamJson from './stream.json'
-import type { Academics, Profile, Projects, Segment, SegmentId, Segments, Stream, Wiki } from './types'
+import { TODO, type Academics, type Profile, type Projects, type Segment, type SegmentId, type Segments, type Stream, type Wiki } from './types'
 import wikiJson from './wiki.json'
 
-export const profile = profileJson as Profile
-export const academics = academicsJson as Academics
-export const wiki = wikiJson as Wiki
-export const projects = projectsJson as Projects
-export const stream = streamJson as Stream
+/**
+ * What the owner still has to supply waits in the JSON and stays off the site: a placeholder (TODO)
+ * takes its whole sentence and whatever follows it along. A skill, a paragraph or a photograph with
+ * nothing left to show is not listed at all.
+ */
+const finished = <T>(v: unknown): T =>
+  (typeof v === 'string'
+    ? v.includes(TODO)
+      ? v.slice(0, v.lastIndexOf('. ', v.indexOf(TODO)) + 1)
+      : v
+    : Array.isArray(v)
+      ? v.map((x) => finished(x))
+      : v && typeof v === 'object'
+        ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, finished(x)]))
+        : v) as T
+
+const me = finished<Profile>(profileJson)
+const story = finished<Wiki>(wikiJson)
+const photos = finished<Stream>(streamJson)
+
+export const profile: Profile = { ...me, skills: me.skills.map((g) => ({ ...g, items: g.items.filter((i) => i.detail) })) }
+export const academics = finished<Academics>(academicsJson)
+export const wiki: Wiki = { ...story, chapters: story.chapters.map((c) => ({ ...c, body: c.body.filter(Boolean) })) }
+export const projects = finished<Projects>(projectsJson)
+export const stream: Stream = { ...photos, entries: photos.entries.filter((e) => e.image) }
 export const segments = (segmentsJson as Segments).segments
 export const segment = (id: SegmentId) => segments.find((s) => s.id === id) as Segment
 

@@ -1,11 +1,10 @@
 /**
  * Content model for every JSON file in src/data.
- * Any string containing "TODO: POPULATE_USER_DATA" is a placeholder awaiting real content.
+ * "TODO: POPULATE_USER_DATA" marks what the owner still has to supply; index.ts keeps it off the site.
  * JSON has no comments, so each file also carries a top-level "_todo" note.
  */
 
 export const TODO = 'TODO: POPULATE_USER_DATA'
-export const isTodo = (s?: string) => !s || s.includes(TODO)
 
 // ---------- profile.json ----------
 export interface InfoboxRow {
@@ -37,6 +36,8 @@ export interface Profile {
   bio: string
   /** Short main statement on the intro. */
   headline?: string
+  /** What the owner is looking for, as on the CV: under the statement and beside Engineer's "Let's talk". */
+  seeking?: string
   /** Intro ticker rows: each row is a list of phrases separated by dots. */
   marquee?: string[][]
   currentFocus: string[]
@@ -125,7 +126,7 @@ export interface Project {
   art: 'yagi' | 'match' | 'line' | 'tworay'
   /** Optional cover image under public/ (e.g. the app's home page). */
   cover?: string
-  /** Screenshots under public/, the app's home page first. Empty → "Screenshots to follow". */
+  /** Screenshots under public/, the app's home page first. The dossier leaves the strip out until there are some. */
   shots?: { src: string; caption: string }[]
   /** How it works, in order. */
   how: HowStep[]
@@ -151,7 +152,7 @@ export interface StreamEntry {
   /** YYYY-MM-DD. Optional: undated plates keep their order in stream.json. */
   date?: string
   location?: string
-  /** Path under public/ (e.g. "media/cape-point.jpg") or absolute URL. Empty → generated plate. */
+  /** Path under public/ (e.g. "media/cape-point.jpg") or absolute URL. An entry without one waits off the site. */
   image?: string
   /** Portrait plate or landscape plate. */
   aspect: '4:5' | '3:4' | '4:3' | '16:9'

@@ -3,7 +3,6 @@ import { wiki } from '../data'
 import { lux, pad } from '../lib/motion'
 import { usePeek } from '../lib/usePeek'
 import { Photo } from './Photo'
-import { Txt } from './Txt'
 
 // Number terms in reading order (summary, then chapters), so footnotes run 1, 2, 3…
 const order: string[] = []
@@ -19,7 +18,7 @@ const terms = new Map(wiki.glossary.map((g) => [g.id, { ...g, n: order.indexOf(g
 export function Footnote({ id, label }: { id: string; label?: string }) {
   const term = terms.get(id)
   const { open, hold, onClick } = usePeek<HTMLSpanElement>()
-  if (!term) return <Txt>{label ?? id}</Txt>
+  if (!term) return label ?? id
 
   return (
     <span {...hold} className="relative inline">
@@ -29,7 +28,7 @@ export function Footnote({ id, label }: { id: string; label?: string }) {
         aria-expanded={open}
         className="inline border-b border-dotted border-accent/60 text-inherit transition-colors hover:border-accent hover:text-fg"
       >
-        <Txt>{label ?? term.title}</Txt>
+        {label ?? term.title}
         {/* `data-nosnippet`: keeps the footnote number out of search snippets ("Harare 1"). */}
         <span data-nosnippet>
           <sup className="mono ml-0.5 text-[0.6em] text-accent">{term.n}</sup>
@@ -51,12 +50,8 @@ export function Footnote({ id, label }: { id: string; label?: string }) {
                 <span className="label">{term.kind}</span>
                 <span className="mono text-[11px] text-accent">Note {pad(term.n)}</span>
               </span>
-              <span className="serif mt-3 block text-[26px]">
-                <Txt>{term.title}</Txt>
-              </span>
-              <span className="mt-3 block font-sans text-[13px] leading-relaxed text-muted">
-                <Txt>{term.summary}</Txt>
-              </span>
+              <span className="serif mt-3 block text-[26px]">{term.title}</span>
+              <span className="mt-3 block font-sans text-[13px] leading-relaxed text-muted">{term.summary}</span>
               {term.link && (
                 <a href={term.link} target="_blank" rel="noreferrer" className="label link-draw mt-4 inline-block !text-accent">
                   Read further
