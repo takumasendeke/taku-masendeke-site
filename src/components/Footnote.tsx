@@ -31,7 +31,7 @@ export function Footnote({ id, label }: { id: string; label?: string }) {
         {label ?? term.title}
         {/* `data-nosnippet`: keeps the footnote number out of search snippets ("Harare 1"). */}
         <span data-nosnippet>
-          <sup className="mono ml-0.5 text-[0.6em] text-accent">{term.n}</sup>
+          <sup className="mono ml-0.5 text-[max(0.6em,12px)] text-accent">{term.n}</sup>
         </span>
       </button>
       <AnimatePresence>
@@ -48,7 +48,7 @@ export function Footnote({ id, label }: { id: string; label?: string }) {
             <span className="block p-5">
               <span className="flex items-baseline justify-between">
                 <span className="label">{term.kind}</span>
-                <span className="mono text-[11px] text-accent">Note {pad(term.n)}</span>
+                <span className="mono text-[12px] text-accent">Note {pad(term.n)}</span>
               </span>
               <span className="serif mt-3 block text-[26px]">{term.title}</span>
               <span className="mt-3 block font-sans text-[13px] leading-relaxed text-muted">{term.summary}</span>

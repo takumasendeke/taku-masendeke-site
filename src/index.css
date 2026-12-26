@@ -20,7 +20,8 @@
   /* Light studio canvas, near-black ink, one electric accent (Life); Worldview turns the same
      names to warm paper and ink, Engineer to their night side. The values of all three sides
      are in :root below, and these names are what the utilities use. Never `@theme inline`: the
-     flip relies on utilities reading these variables. */
+     flip relies on utilities reading these variables. `faint` is as light as small type may get:
+     at least 4.5:1 on its canvas. Nothing is set under 12px. */
   --color-canvas: var(--light-canvas);
   --color-surface: var(--light-surface);
   --color-surface-2: var(--light-surface-2);
@@ -65,7 +66,7 @@
     --light-fg: #0e0f12;
     --light-fg-soft: #2a2c31;
     --light-muted: #5e6168;
-    --light-faint: #8d9096;
+    --light-faint: #686b72;
     --light-accent: #2b3bff;
     --light-line: rgba(14, 15, 18, 0.1);
     --light-line-2: rgba(14, 15, 18, 0.18);
@@ -78,7 +79,7 @@
     --dark-fg: #ecebe6;
     --dark-fg-soft: #c9c8c2;
     --dark-muted: #9a9da4;
-    --dark-faint: #6c6f76;
+    --dark-faint: #7d8087;
     --dark-accent: #7381ff;
     --dark-line: rgba(236, 235, 230, 0.1);
     --dark-line-2: rgba(236, 235, 230, 0.18);
@@ -93,7 +94,7 @@
     --paper-fg: #101114;
     --paper-fg-soft: #2b2c31;
     --paper-muted: #5b5c62;
-    --paper-faint: #8c8b8d;
+    --paper-faint: #6b6a6c;
     --paper-accent: #c93117;
     --paper-line: rgba(16, 17, 20, 0.12);
     --paper-line-2: rgba(16, 17, 20, 0.2);
@@ -194,7 +195,7 @@
 @layer components {
   /* Tracked uppercase sub-label. */
   .label {
-    @apply font-sans text-[11px] font-medium tracking-[0.2em] uppercase text-muted;
+    @apply font-sans text-[12px] font-medium tracking-[0.16em] uppercase text-muted;
   }
   /* Display face: tight neo-grotesk, set large. */
   .serif {
@@ -292,4 +293,79 @@
   text-transform: uppercase;
   letter-spacing: 0.01em;
   line-height: 1;
+}
+
+/* On paper (or saved as a PDF): the words of the page, black on white, with nothing waiting to be
+   scrolled to. What is only for the screen hides itself (`print:hidden` on its component), and
+   PrintHead stands in for the landing. An open record or chapter prints open. */
+@media print {
+  @page {
+    margin: 14mm;
+  }
+  :root,
+  :root[data-theme],
+  :root[data-flip] {
+    color-scheme: light;
+    --color-canvas: #fff;
+    --color-surface: #fff;
+    --color-surface-2: #fff;
+    --color-fg: #000;
+    --color-fg-soft: #1c1c1c;
+    --color-muted: #333;
+    --color-faint: #4a4a4a;
+    --color-accent: #1f2ed1;
+    --color-line: #ccc;
+    --color-line-2: #999;
+    --spacing: 0.2rem;
+    --spacing-rhythm: 1.5rem;
+    font-size: 12px; /* spacing and display type come down; copy is set in px and stays */
+  }
+  /* The reveals: motion's inline styles hold what has not been scrolled to yet. */
+  main,
+  main [style] {
+    opacity: 1 !important;
+    transform: none !important;
+    clip-path: none !important;
+  }
+  main img {
+    opacity: 1 !important;
+    filter: none !important;
+  }
+  /* Browsers leave backgrounds out; hairlines drawn as fills and the small coloured dots are worth the ink. */
+  .bg-line,
+  .rounded-full[class*='bg-vivid-'] {
+    print-color-adjust: exact;
+  }
+  main .mx-auto {
+    padding-inline: 0; /* the sheet has its own margins */
+  }
+  h2:is(.serif, .wide) {
+    font-size: 28px;
+  }
+  h3:is(.serif, .wide) {
+    font-size: 22px;
+  }
+  /* The name-left, copy-right parts are a plain stack here: a grid would not break across sheets. */
+  main [class*='lg:grid-cols-['] {
+    display: block;
+  }
+  main [class*='lg:grid-cols-['] > * + * {
+    margin-top: 1rem;
+  }
+  /* A name keeps its label, and stays with what it names: an unseen tail under it has to fit on the
+     same sheet (`break-after: avoid` is Chrome's alone, and Chrome drops it before a grid). */
+  main :is(header, h2, h3, figure, li, dl > div),
+  main :has(> :is(h2, h3):last-child) {
+    break-inside: avoid;
+  }
+  main :is(h2, h3)::after {
+    content: '';
+    display: block;
+    align-self: flex-start;
+    height: 9rem;
+    margin-bottom: -9rem;
+  }
+  p.label {
+    break-after: avoid;
+  }
 }

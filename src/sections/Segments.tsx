@@ -16,10 +16,10 @@ export function Segments({ onNavigate, mode }: { onNavigate: (m: Mode, anchor?: 
   const [active, setActive] = useState<number | null>(null)
   const parts = segments.filter((s) => s.mode === mode)
   return (
-    <section id={`${mode}-contents`} className="mx-auto max-w-[1600px] scroll-mt-24 px-5 pt-rhythm pb-rhythm-2 md:px-10">
+    <section id={`${mode}-contents`} className="mx-auto max-w-[1600px] scroll-mt-24 px-5 pt-rhythm pb-rhythm-2 md:px-10 print:hidden">
       <div className="flex items-baseline justify-between gap-6">
         <IndexTag n="00">Contents</IndexTag>
-        <span className="mono text-[11px] text-faint">{pad(parts.length)} PARTS</span>
+        <span className="mono text-[12px] text-faint">{pad(parts.length)} PARTS</span>
       </div>
       <PlusRule className="mt-4" />
       <ol className="mt-rhythm flex flex-col gap-3 md:h-[min(76vh,760px)] md:flex-row" onMouseLeave={() => setActive(null)}>
@@ -49,7 +49,7 @@ export function Segments({ onNavigate, mode }: { onNavigate: (m: Mode, anchor?: 
                 </span>
                 {/* Legibility wash, stronger on narrowed cards. */}
                 <span className={`absolute inset-0 bg-gradient-to-t from-night/80 via-night/20 to-transparent transition-opacity duration-700 ${dim ? 'opacity-100' : 'opacity-80'}`} />
-                <span className="mono absolute left-5 top-5 rounded-full bg-canvas/90 px-3 py-1.5 text-[10px] text-fg">{pad(i + 1)}</span>
+                <span className="mono absolute left-5 top-5 rounded-full bg-canvas/90 px-3 py-1.5 text-[12px] text-fg">{pad(i + 1)}</span>
 
                 {/* Narrowed: the title turns to run up the card. */}
                 <span

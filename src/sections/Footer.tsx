@@ -7,7 +7,7 @@ import { SPECTRUM } from '../poster/palette'
 import type { Mode } from '../lib/useHashRoute'
 
 /** Dark closing panel: one big invitation, then the index. Rises into place as it arrives. */
-export function Footer({ mode, onNavigate }: { mode: Mode; onNavigate: (m: Mode, anchor?: string) => void }) {
+export function Footer({ mode, onNavigate, onTop }: { mode: Mode; onNavigate: (m: Mode, anchor?: string) => void; onTop: () => void }) {
   const ref = useRef<HTMLElement>(null)
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end end'] })
   const y = useTransform(scrollYProgress, [0, 1], ['18%', '0%'])
@@ -23,10 +23,10 @@ export function Footer({ mode, onNavigate }: { mode: Mode; onNavigate: (m: Mode,
   const vivid = mode === 'worldview'
 
   return (
-    <footer ref={ref} className="relative z-10 bg-canvas p-2 md:p-3">
+    <footer ref={ref} className="relative z-10 bg-canvas p-2 md:p-3 print:hidden">
       <div className="overflow-hidden rounded-[2rem] bg-night text-white md:rounded-[3rem]">
         <motion.div style={{ y }} className="mx-auto max-w-[1600px] px-6 pt-24 pb-10 md:px-12 md:pt-36">
-          <p className="label flex items-center gap-3 !text-white/50">
+          <p className="label flex items-center gap-3 !text-white/60">
             {vivid ? (
               <span aria-hidden className="flex gap-1">
                 {SPECTRUM.map((c) => (
@@ -48,7 +48,7 @@ export function Footer({ mode, onNavigate }: { mode: Mode; onNavigate: (m: Mode,
 
           <div className="mt-20 grid gap-10 border-t border-white/10 pt-10 sm:grid-cols-3">
             <div>
-              <p className="label mb-5 !text-white/40">Sections</p>
+              <p className="label mb-5 !text-white/60">Sections</p>
               <ul className="flex flex-wrap gap-2">
                 {links.map(([t, m, a]) => (
                   <li key={t}>
@@ -60,7 +60,7 @@ export function Footer({ mode, onNavigate }: { mode: Mode; onNavigate: (m: Mode,
               </ul>
             </div>
             <div>
-              <p className="label mb-5 !text-white/40">Elsewhere</p>
+              <p className="label mb-5 !text-white/60">Elsewhere</p>
               <ul className="space-y-2 text-[15px] text-white/70">
                 <li>{profile.location}</li>
                 {profile.contact.email && (
@@ -85,7 +85,7 @@ export function Footer({ mode, onNavigate }: { mode: Mode; onNavigate: (m: Mode,
               </ul>
             </div>
             <div className="sm:text-right">
-              <button type="button" onClick={() => onNavigate(mode)} className={`${pill()} !border-white/15 !bg-transparent !text-white hover:!border-white`}>
+              <button type="button" onClick={onTop} className={`${pill()} !border-white/15 !bg-transparent !text-white hover:!border-white`}>
                 <Roll>Back to top</Roll>
               </button>
             </div>
@@ -96,9 +96,9 @@ export function Footer({ mode, onNavigate }: { mode: Mode; onNavigate: (m: Mode,
               MASENDEKE
             </p>
           </div>
-          <div className="mt-6 flex justify-between text-white/40">
-            <span className="mono text-[10px]">© {new Date().getFullYear()} T. A. MASENDEKE</span>
-            <span className="mono text-[10px]">CAPE TOWN</span>
+          <div className="mt-6 flex justify-between text-white/60">
+            <span className="mono text-[12px]">© {new Date().getFullYear()} T. A. MASENDEKE</span>
+            <span className="mono text-[12px]">CAPE TOWN</span>
           </div>
         </motion.div>
       </div>

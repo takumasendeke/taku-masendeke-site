@@ -202,7 +202,7 @@ export function Cover({ children, label, note }: { children: ReactNode; label: R
   }, [reduce, lenis, paint, scrollYProgress])
 
   return (
-    <section id="cover" ref={stage} className="relative" style={{ height: `calc(100svh + ${reduce ? RUN_REDUCED : RUN}svh)` }}>
+    <section id="cover" ref={stage} className="relative print:hidden" style={{ height: `calc(100svh + ${reduce ? RUN_REDUCED : RUN}svh)` }}>
       <div className="sticky top-0 isolate h-[100svh] overflow-hidden bg-canvas text-fg">
         {/* Name, set across the portrait. The blend sits on the layer: the layer's z-index makes it a
             stacking context, so a blend on the h1 inside would only see the empty layer. */}
@@ -213,7 +213,7 @@ export function Cover({ children, label, note }: { children: ReactNode; label: R
               <RiseLine delay={0.55}>Takudzwa</RiseLine>
             </span>
             <span aria-hidden className="editorial absolute right-5 bottom-[17%] text-right text-[clamp(3.4rem,12.5vw,13rem)] leading-[0.85] md:right-10 md:bottom-[14%]">
-              <RiseLine delay={0.75} className="text-[0.22em] italic tracking-[0.02em]">
+              <RiseLine delay={0.75} className="text-[max(0.22em,14px)] italic tracking-[0.02em]">
                 Antony
               </RiseLine>
               <RiseLine delay={0.7}>Masendeke</RiseLine>
@@ -221,17 +221,17 @@ export function Cover({ children, label, note }: { children: ReactNode; label: R
           </h1>
         </div>
 
-        {/* Corner notes */}
+        {/* Corner notes; the left one and the hint give way to the name where the screen is short (as in LidarHero) */}
         <div ref={notes} className="pointer-events-none absolute inset-0 z-40 mx-auto max-w-[1600px] px-5 mix-blend-difference md:px-10">
-          <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={lux(1.4, 1)} className="label absolute left-5 top-20 text-white md:left-10 md:top-24">
+          <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={lux(1.4, 1)} className="label absolute left-5 top-20 text-white md:left-10 md:top-24 [@media(max-height:780px)_and_(orientation:landscape)]:hidden">
             {label}
           </motion.p>
           <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={lux(1.4, 1.1)} className="label absolute right-5 top-20 text-right text-white md:right-10 md:top-24">
             {note}
           </motion.p>
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={lux(1.4, 1.4)} className="absolute inset-x-5 bottom-0 flex items-end justify-between py-5 sm:grid sm:grid-cols-[1fr_auto_1fr] md:inset-x-10">
-            <span className="mono hidden text-[10px] tracking-[0.12em] text-white sm:inline">33.9249° S · 18.4241° E</span>
-            <span className="flex flex-col items-start gap-3 sm:items-center">
+            <span className="mono hidden text-[12px] tracking-[0.12em] text-white sm:inline">33.9249° S · 18.4241° E</span>
+            <span className="flex flex-col items-start gap-3 sm:items-center [@media(max-height:520px)]:invisible">
               <span className="label text-white">
                 <span className="hidden [@media(hover:hover)]:inline">Move to clear the glass</span>
                 <span className="[@media(hover:hover)]:hidden">Touch to clear the glass</span>
@@ -240,7 +240,7 @@ export function Cover({ children, label, note }: { children: ReactNode; label: R
                 <motion.span className="absolute inset-x-0 top-0 h-1/2 bg-white" animate={{ y: ['-100%', '200%'] }} transition={{ duration: 2.4, repeat: Infinity, ease: [0.16, 1, 0.3, 1] }} />
               </span>
             </span>
-            <span className="mono text-right text-[10px] tracking-[0.12em] text-white">MMXXVI</span>
+            <span className="mono text-right text-[12px] tracking-[0.12em] text-white">MMXXVI</span>
           </motion.div>
         </div>
 

@@ -32,7 +32,7 @@ export function Cursor() {
 
   if (!enabled) return null
   return (
-    <motion.div aria-hidden className="pointer-events-none fixed left-0 top-0 z-[95]" style={{ x: sx, y: sy }}>
+    <motion.div aria-hidden className="pointer-events-none fixed left-0 top-0 z-[95] print:hidden" style={{ x: sx, y: sy }}>
       <AnimatePresence>
         {label && (
           <motion.div
@@ -41,7 +41,7 @@ export function Cursor() {
             animate={{ scale: 1 }}
             exit={{ scale: 0 }}
             transition={{ type: 'spring', stiffness: 420, damping: 30 }}
-            className="-ml-11 -mt-11 flex h-22 w-22 items-center justify-center rounded-full bg-paper text-[11px] font-medium tracking-[0.14em] text-ink uppercase shadow-[0_12px_40px_-8px_rgba(11,12,15,0.35)]"
+            className="-ml-11 -mt-11 flex h-22 w-22 items-center justify-center rounded-full bg-paper text-[12px] font-medium tracking-[0.14em] text-ink uppercase shadow-[0_12px_40px_-8px_rgba(11,12,15,0.35)]"
           >
             {label}
           </motion.div>

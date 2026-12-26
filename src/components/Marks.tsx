@@ -11,7 +11,7 @@ import { lux } from '../lib/motion'
 /** A small `+`, centred on the point given by `className` (e.g. `left-0 top-0`) or by `left` (a CSS length). */
 export function Cross({ className = '', left }: { className?: string; left?: string }) {
   return (
-    <span aria-hidden style={left ? { left } : undefined} className={`pointer-events-none absolute z-10 h-[11px] w-[11px] -translate-x-1/2 -translate-y-1/2 ${className}`}>
+    <span aria-hidden style={left ? { left } : undefined} className={`pointer-events-none absolute z-10 print:hidden h-[11px] w-[11px] -translate-x-1/2 -translate-y-1/2 ${className}`}>
       <span className="absolute left-1/2 top-0 h-full w-px -translate-x-1/2 bg-fg/40" />
       <span className="absolute left-0 top-1/2 h-px w-full -translate-y-1/2 bg-fg/40" />
     </span>

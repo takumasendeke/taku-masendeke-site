@@ -118,7 +118,7 @@ export function Loops({ seed = 0, variant = 'head', tone = 0.5, bands, target }:
   useMotionValueEvent(scrollYProgress, 'change', paint)
 
   return (
-    <div ref={box} aria-hidden className="pointer-events-none absolute inset-x-0 -inset-y-10 md:-inset-y-16">
+    <div ref={box} aria-hidden className="pointer-events-none absolute inset-x-0 -inset-y-10 md:-inset-y-16 print:hidden">
       <svg className="pointer-events-none absolute inset-0 z-0 h-full w-full overflow-visible">
         {(bands?.slice(0, BAND_W.length) ?? [null]).map((c, i) => (
           <path key={i} pathLength={1} fill="none" className={c ?? undefined} stroke={c ? undefined : shade(tone)} strokeLinecap="round" strokeLinejoin="round" strokeDasharray="1 1" style={{ strokeDashoffset: 1, visibility: 'hidden' }} />

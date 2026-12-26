@@ -17,7 +17,7 @@ export function GalleryTeaser({ entries, total, onOpen }: { entries: StreamEntry
       onClick={(ev) => onOpen({ x: ev.clientX, y: ev.clientY })}
       data-gallery-teaser
       data-cursor="Open"
-      className="group relative mt-rhythm grid w-full overflow-hidden rounded-[1.75rem] bg-night text-left text-white md:min-h-[440px] md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] md:rounded-[2.25rem]"
+      className="group relative mt-rhythm grid w-full print:hidden overflow-hidden rounded-[1.75rem] bg-night text-left text-white md:min-h-[440px] md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] md:rounded-[2.25rem]"
     >
       <span className="relative z-10 flex flex-col justify-between gap-10 p-8 md:p-14">
         <span className="label !text-white/50">The full stream</span>
@@ -25,7 +25,7 @@ export function GalleryTeaser({ entries, total, onOpen }: { entries: StreamEntry
           <span className="serif block text-[clamp(2.6rem,5vw,5rem)] leading-[0.95]">
             {total} plates.
             <br />
-            <span className="text-white/45">{total - 6} more to see.</span>
+            <span className="text-white/60">{total - 6} more to see.</span>
           </span>
           <span className="mt-8 inline-flex h-12 items-center gap-3 rounded-full bg-white pl-6 pr-2 text-[12px] font-medium tracking-[0.08em] text-night uppercase">
             View all photographs

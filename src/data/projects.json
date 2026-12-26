@@ -1,5 +1,6 @@
 {
   "_todo": "The four RF projects, from the owner's CV (Dec 2026); the Yagi from his Feko report (the figures in public/media/projects/yagi). 'How it works' explains the method each tool's listed features rest on; add app screenshots (shots/cover) and repository links when available.",
+  "updated": "2026-12-26",
   "projects": [
     {
       "id": "yagi-array",
@@ -62,7 +63,7 @@
       "category": "RF",
       "year": "2026",
       "summary": "A MATLAB tool that designs quarter-wave, lumped-element and single-stub matching networks, then turns them into microstrip dimensions and real E12/E24 parts.",
-      "description": "Designs quarter-wave, lumped-element and single-stub matching networks; plots input impedance against frequency, sizes the microstrip and picks E12/E24 parts. TODO: POPULATE_USER_DATA — screenshots of the app and a worked example.",
+      "description": "TODO: POPULATE_USER_DATA — a worked example and what came out of it; screenshots of the app go in shots",
       "stack": ["MATLAB"],
       "art": "match",
       "shots": [],
@@ -113,7 +114,7 @@
       "category": "RF",
       "year": "2026",
       "summary": "A MATLAB calculator for coaxial, two-wire, parallel-plate and microstrip lines: line parameters, impedance, reflection coefficient and VSWR.",
-      "description": "Computes line parameters, impedance, reflection coefficient and VSWR for coaxial, two-wire, parallel-plate and microstrip lines. TODO: POPULATE_USER_DATA — screenshots of the app and a worked example.",
+      "description": "TODO: POPULATE_USER_DATA — a worked example and what came out of it; screenshots of the app go in shots",
       "stack": ["MATLAB"],
       "art": "line",
       "shots": [],
@@ -159,7 +160,7 @@
       "category": "RF",
       "year": "2026",
       "summary": "A Python model of radio coverage that adds the direct ray to the one reflected off lossy, sloping ground, for both polarisations, and draws the result as a heatmap.",
-      "description": "Combines direct and ground-reflected paths using Fresnel coefficients, models both polarisations over lossy, sloping ground and draws a coverage heatmap. TODO: POPULATE_USER_DATA — screenshots of the heatmap and the inputs used.",
+      "description": "TODO: POPULATE_USER_DATA — a worked example (the inputs used and the coverage found); screenshots of the heatmap go in shots",
       "stack": ["Python"],
       "art": "tworay",
       "shots": [],

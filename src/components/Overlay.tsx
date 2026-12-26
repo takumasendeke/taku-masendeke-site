@@ -4,10 +4,8 @@ import { createPortal } from 'react-dom'
 import { useLenis } from '../lib/lenis'
 import { lux } from '../lib/motion'
 
-type Variant = 'full' | 'right'
-
-/** Full-screen layer or right slide-over dossier. Pauses Lenis while open. */
-export function Overlay({ open, onClose, label, variant = 'full', children, className = '' }: { open: boolean; onClose: () => void; label: string; variant?: Variant; children: ReactNode; className?: string }) {
+/** Full-screen layer. Pauses Lenis while open. */
+export function Overlay({ open, onClose, label, children, className = '' }: { open: boolean; onClose: () => void; label: string; children: ReactNode; className?: string }) {
   const lenis = useLenis()
   const panel = useRef<HTMLDivElement>(null)
 
@@ -28,29 +26,18 @@ export function Overlay({ open, onClose, label, variant = 'full', children, clas
     }
   }, [open, onClose, lenis])
 
-  const anim = {
-    full: { initial: { clipPath: 'inset(0 0 100% 0)' }, animate: { clipPath: 'inset(0 0 0% 0)' }, exit: { clipPath: 'inset(100% 0 0 0)' } },
-    right: { initial: { x: '105%' }, animate: { x: 0 }, exit: { x: '105%' } },
-  }[variant]
-
   return createPortal(
     <AnimatePresence>
       {open && (
-        <div className="fixed inset-0 z-[80]" role="dialog" aria-modal="true" aria-label={label}>
-          {variant !== 'full' && (
-            <motion.div className="absolute inset-0 bg-ink/40" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={lux(0.6)} onClick={onClose} />
-          )}
+        <div className="fixed inset-0 z-[80] print:hidden" role="dialog" aria-modal="true" aria-label={label}>
           <motion.div
             ref={panel}
             data-lenis-prevent
-            {...anim}
-            transition={lux(variant === 'full' ? 1 : 0.9)}
-            className={
-              {
-                full: 'absolute inset-0 overflow-y-auto bg-canvas',
-                right: 'absolute inset-y-2 right-2 w-[calc(100%-1rem)] max-w-[640px] overflow-y-auto rounded-[1.75rem] bg-canvas',
-              }[variant] + ` ${className}`
-            }
+            initial={{ clipPath: 'inset(0 0 100% 0)' }}
+            animate={{ clipPath: 'inset(0 0 0% 0)' }}
+            exit={{ clipPath: 'inset(100% 0 0 0)' }}
+            transition={lux(1)}
+            className={`absolute inset-0 overflow-y-auto bg-canvas ${className}`}
           >
             {children}
           </motion.div>

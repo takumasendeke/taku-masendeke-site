@@ -1,12 +1,15 @@
 import { motion, useReducedMotion } from 'motion/react'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { CvPill } from '../components/CvPill'
 import { Cross } from '../components/Marks'
 import { Photo } from '../components/Photo'
 import { RiseLine } from '../components/Reveal'
+import { pill, Roll } from '../components/Roll'
 import { profile } from '../data'
 import { mediaSrc } from '../lib/media'
 import { lux } from '../lib/motion'
 import { afterFlip } from '../lib/theme'
+import { follow, hrefOf, type Mode } from '../lib/useHashRoute'
 import { webgl2 } from '../lib/webgl'
 import { FACE, frame } from '../lidar/frame'
 
@@ -17,7 +20,8 @@ const MAPS = { geometry: 'media/lidar/face-geometry.png', surface: 'media/lidar/
 /**
  * The Engineer page's landing (the dark side): the owner's portrait as a point cloud lit by the
  * pointer (src/lidar/lidar.ts, loaded on demand), with glyphs falling behind it and a contour
- * terrain below. The canvas is fixed behind the page: scrolling on, the intro comes up over the
+ * terrain below. Over it the name, and the title with the ways to the projects and the CV, for
+ * whoever has ten seconds. The canvas is fixed behind the page: scrolling on, the intro comes up over the
  * cloud as it falls back and fades, so there is no gap between the two.
  *
  * The cloud fades in once the theme flip has landed; no photograph shows before it. The still
@@ -25,7 +29,7 @@ const MAPS = { geometry: 'media/lidar/face-geometry.png', surface: 'media/lidar/
  * only the stand-in: under reduced motion, without WebGL 2, or if the engine fails or loses its
  * context, it shows instead, crisp.
  */
-export function LidarHero() {
+export function LidarHero({ onNavigate }: { onNavigate: (m: Mode, anchor?: string) => void }) {
   const reduce = !!useReducedMotion()
   const hero = useRef<HTMLElement>(null)
   const still = useRef<HTMLDivElement>(null)
@@ -79,7 +83,7 @@ export function LidarHero() {
   }, [scan])
 
   return (
-    <section ref={hero} id="cover" className="relative h-[100svh]">
+    <section ref={hero} id="cover" className="relative h-[100svh] print:hidden">
       {/* The box is always there: it measures the frame for the crosshairs. */}
       <div ref={still} className="absolute inset-x-0 top-0 h-[100lvh] overflow-hidden">
         {!scan && (
@@ -101,8 +105,8 @@ export function LidarHero() {
           <span aria-hidden className="editorial absolute left-5 top-[19%] text-[clamp(3.4rem,12.5vw,13rem)] leading-[0.85] md:left-10 md:top-[16%]">
             <RiseLine delay={0.35}>Takudzwa</RiseLine>
           </span>
-          <span aria-hidden className="editorial absolute right-5 bottom-[17%] text-right text-[clamp(3.4rem,12.5vw,13rem)] leading-[0.85] md:right-10 md:bottom-[14%]">
-            <RiseLine delay={0.55} className="text-[0.22em] italic tracking-[0.02em]">
+          <span aria-hidden className="editorial absolute right-5 bottom-[max(17%,13rem)] text-right sm:bottom-[17%] text-[clamp(3.4rem,12.5vw,13rem)] leading-[0.85] md:right-10 md:bottom-[14%]">
+            <RiseLine delay={0.55} className="text-[max(0.22em,14px)] italic tracking-[0.02em]">
               Antony
             </RiseLine>
             <RiseLine delay={0.5}>Masendeke</RiseLine>
@@ -110,7 +114,8 @@ export function LidarHero() {
         </h1>
       </div>
 
-      {/* Instrument marks and corner notes */}
+      {/* Instrument marks and corner notes. On a short, wide screen the first name reaches up to the left one, and on a
+          sideways phone the surname down to the hint: there they give way. */}
       <div className="pointer-events-none absolute inset-x-0 top-0 z-10 mx-auto h-[100svh] max-w-[1600px] px-5 mix-blend-difference md:px-10">
         <motion.div aria-hidden initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={lux(1.4, 1.2)} className="absolute inset-x-5 md:inset-x-10" style={{ top: 'var(--eye, 46%)' }}>
           <Cross left="0%" className="[&>span]:bg-white/45" />
@@ -129,7 +134,7 @@ export function LidarHero() {
           )}
         </motion.div>
 
-        <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={lux(1.4, 0.8)} className="label absolute left-5 top-20 text-white md:left-10 md:top-24">
+        <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={lux(1.4, 0.8)} className="label absolute left-5 top-20 text-white md:left-10 md:top-24 [@media(max-height:780px)_and_(orientation:landscape)]:hidden">
           <span className="text-white">Monograph</span> — Vol. I
         </motion.p>
         <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={lux(1.4, 0.9)} className="label absolute right-5 top-20 text-right text-white md:right-10 md:top-24">
@@ -140,16 +145,16 @@ export function LidarHero() {
               <span className="mono text-white">{count ? count.toLocaleString('en-GB') : '—'}</span> returns
             </>
           ) : (
-            <>
-              {profile.title}
-              <br />
-              <span className="text-white">Cape Town</span>
-            </>
+            profile.location.split(', ').map((l) => (
+              <span key={l} className="block">
+                {l}
+              </span>
+            ))
           )}
         </motion.p>
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={lux(1.4, 1.1)} className="absolute inset-x-5 bottom-0 flex items-end justify-between py-5 sm:grid sm:grid-cols-[1fr_auto_1fr] md:inset-x-10">
-          <span className="mono hidden text-[10px] tracking-[0.12em] text-white sm:inline">33.9249° S · 18.4241° E</span>
-          <span className="flex flex-col items-start gap-3 sm:items-center">
+          <span className="mono hidden text-[12px] tracking-[0.12em] text-white sm:inline">33.9249° S · 18.4241° E</span>
+          <span className="flex flex-col items-start gap-3 sm:items-center [@media(max-height:520px)]:invisible">
             <span className="label text-white">
               {scan ? (
                 <>
@@ -164,9 +169,22 @@ export function LidarHero() {
               <motion.span className="absolute inset-x-0 top-0 h-1/2 bg-white" animate={reduce ? undefined : { y: ['-100%', '200%'] }} transition={{ duration: 2.4, repeat: Infinity, ease: [0.16, 1, 0.3, 1] }} />
             </span>
           </span>
-          <span className="mono text-right text-[10px] tracking-[0.12em] text-white">MMXXVI</span>
+          <span className="mono text-right text-[12px] tracking-[0.12em] text-white">MMXXVI</span>
         </motion.div>
       </div>
+
+      {/* Outside the blend, so the pills keep their colours; beside the surname where there is room, under it on a phone. */}
+      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={lux(1.4, 0.9)} className="pointer-events-none absolute inset-x-0 top-0 z-10 mx-auto h-[100svh] max-w-[1600px]">
+        <div className="absolute bottom-24 left-5 sm:bottom-[17%] md:bottom-[14%] md:left-10">
+          <p className="serif text-[clamp(1.75rem,2.6vw,2.5rem)] text-fg">{profile.title}</p>
+          <div className="pointer-events-auto mt-4 flex gap-2">
+            <a href={hrefOf('engineer', 'monograph')} onClick={follow(() => onNavigate('engineer', 'monograph'))} className={pill(true)}>
+              <Roll>Projects</Roll>
+            </a>
+            <CvPill>CV</CvPill>
+          </div>
+        </div>
+      </motion.div>
     </section>
   )
 }

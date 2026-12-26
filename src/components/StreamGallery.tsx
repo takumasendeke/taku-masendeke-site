@@ -79,14 +79,14 @@ export function StreamGallery({
                     key={t}
                     type="button"
                     onClick={() => setTab(t)}
-                    className={`relative isolate shrink-0 rounded-full border px-4 py-2 text-[11px] font-medium tracking-[0.08em] uppercase transition-colors duration-500 ${tab === t ? 'border-white text-night' : 'border-white/20 text-white/60 hover:text-white'}`}
+                    className={`relative isolate shrink-0 rounded-full border px-4 py-2 text-[12px] font-medium tracking-[0.08em] uppercase transition-colors duration-500 ${tab === t ? 'border-white text-night' : 'border-white/20 text-white/60 hover:text-white'}`}
                   >
                     {t === 'all' ? 'All' : t}
                     {tab === t && <motion.span layoutId="gallery-tab" transition={lux(0.7)} className="absolute inset-0 -z-10 rounded-full bg-white" />}
                   </button>
                 ))}
               </div>
-              <button type="button" onClick={onClose} data-autofocus className="ml-auto flex h-10 items-center gap-2 rounded-full bg-white px-4 text-[11px] font-medium tracking-[0.08em] text-night uppercase transition-colors hover:bg-accent hover:text-white">
+              <button type="button" onClick={onClose} data-autofocus className="ml-auto flex h-10 items-center gap-2 rounded-full bg-white px-4 text-[12px] font-medium tracking-[0.08em] text-night uppercase transition-colors hover:bg-accent hover:text-white">
                 Close <X className="h-4 w-4" strokeWidth={1.25} />
               </button>
             </div>
@@ -108,9 +108,9 @@ export function StreamGallery({
                     </span>
                   </span>
                   <span className="mt-3 flex items-baseline gap-3">
-                    <span className="mono text-[10px] text-accent">{String(plateNo.get(e.id)).padStart(3, '0')}</span>
+                    <span className="mono text-[12px] text-[color:var(--dark-accent)]">{String(plateNo.get(e.id)).padStart(3, '0')}</span>
                     <span className="text-[15px] text-white/90">{e.title}</span>
-                    {e.location && <span className="ml-auto truncate text-[12px] text-white/40">{e.location}</span>}
+                    {e.location && <span className="ml-auto truncate text-[12px] text-white/60">{e.location}</span>}
                   </span>
                 </button>
               </motion.li>

@@ -42,7 +42,7 @@ function ChapterIndex() {
             <li key={c.id} className="relative border-b border-line">
               {on && <motion.span layoutId="chapter-mark" transition={lux(0.8)} className="absolute inset-y-0 -left-px w-px bg-accent" />}
               <button type="button" onClick={() => scrollToId(lenis, c.id)} className="grid w-full grid-cols-[2.5rem_1fr] py-3 pl-4 text-left">
-                <span className={`mono text-[11px] ${on ? 'text-accent' : 'text-faint'}`}>{c.n}</span>
+                <span className={`mono text-[12px] ${on ? 'text-accent' : 'text-faint'}`}>{c.n}</span>
                 <span className={`text-[13px] transition-colors duration-500 ${on ? 'text-fg' : 'text-muted'}`}>{c.title}</span>
               </button>
             </li>
@@ -59,13 +59,13 @@ function Dossier() {
     <aside>
       <div className="flex items-baseline justify-between pb-4">
         <span className="label !text-fg">Dossier</span>
-        <span className="mono text-[10px] text-accent">TAKU/001</span>
+        <span className="mono text-[12px] text-accent">TAKU/001</span>
       </div>
       <dl className="relative border-y border-line-2">
         <Corners />
         {profile.infobox.map((r) => (
           <div key={r.label} className="grid grid-cols-[7.5rem_1fr] gap-4 border-b border-line py-3.5 text-[13px] last:border-b-0">
-            <dt className="label !text-[10px] self-center">{r.label}</dt>
+            <dt className="label self-center">{r.label}</dt>
             <dd className="text-fg">{r.value}</dd>
           </div>
         ))}
@@ -77,14 +77,14 @@ function Dossier() {
 function Chapter({ c, i, open, onToggle }: { c: (typeof wiki.chapters)[number]; i: number; open: boolean; onToggle: () => void }) {
   return (
     <section id={c.id} className="scroll-mt-24 border-b border-line">
-      <button type="button" onClick={onToggle} aria-expanded={open} className="group grid w-full grid-cols-[3.5rem_1fr_auto] items-baseline gap-4 py-8 text-left md:grid-cols-[5rem_1fr_auto_2rem]">
+      <button type="button" onClick={onToggle} aria-expanded={open} className="group grid w-full grid-cols-[3.5rem_minmax(0,1fr)_auto] items-baseline gap-4 py-8 text-left max-[360px]:grid-cols-[2.5rem_minmax(0,1fr)_auto] md:grid-cols-[5rem_1fr_auto_2rem] print:grid-cols-[5rem_1fr_auto] print:py-3">
         <span className="serif text-[28px] text-accent">{roman(i + 1)}.</span>
         <span className="flex items-center gap-4 md:gap-6">
           {c.logo && <Photo path={c.logo} alt="" width={64} height={64} className="h-12 w-12 shrink-0 rounded-xl bg-white object-contain p-1 md:h-16 md:w-16 md:rounded-2xl md:p-1.5" />}
-          <span className="serif text-[clamp(2rem,3.6vw,3.25rem)] transition-colors duration-500 group-hover:text-fg-soft">{c.title}</span>
+          <span className="serif text-[clamp(1.6rem,8.2vw,2rem)] transition-colors duration-500 group-hover:text-fg-soft md:text-[clamp(2rem,3.6vw,3.25rem)]">{c.title}</span>
         </span>
-        <span className="mono hidden text-[11px] text-muted md:block">{c.period}</span>
-        <span className="relative h-3 w-3 self-center" aria-hidden>
+        <span className="mono hidden text-[12px] text-muted md:block print:block">{c.period}</span>
+        <span className="relative h-3 w-3 self-center print:hidden" aria-hidden>
           <span className="absolute left-0 top-1/2 h-px w-3 bg-fg" />
           <motion.span className="absolute left-1/2 top-0 h-3 w-px bg-fg" animate={{ scaleY: open ? 0 : 1 }} transition={lux(0.6)} />
         </span>
@@ -103,7 +103,7 @@ function Chapter({ c, i, open, onToggle }: { c: (typeof wiki.chapters)[number]; 
                 <dl className="mt-10 grid border-t border-line sm:grid-cols-3">
                   {c.facts.map((f) => (
                     <div key={f.label} className="border-b border-line py-4 sm:border-r sm:pr-4 sm:last:border-r-0 sm:[&:not(:first-child)]:pl-4">
-                      <dt className="label !text-[10px]">{f.label}</dt>
+                      <dt className="label">{f.label}</dt>
                       <dd className="mt-1.5 text-[14px] text-fg">{f.value}</dd>
                     </div>
                   ))}

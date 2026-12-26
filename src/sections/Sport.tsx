@@ -10,7 +10,7 @@ function Stat({ label, value, unit, big = false }: { label: string; value: strin
       <dt className="text-[13px] text-muted">{label}</dt>
       <dd className={`mono text-fg ${big ? 'text-[clamp(1.6rem,2.4vw,2.1rem)]' : 'text-[20px]'}`}>
         {value}
-        {unit && <span className="ml-1.5 text-[11px] text-faint">{unit}</span>}
+        {unit && <span className="ml-1.5 text-[12px] text-faint">{unit}</span>}
       </dd>
     </div>
   )
@@ -45,7 +45,7 @@ function Numbers() {
         <Fade className="lg:col-span-2">
           <div className="mb-5 flex items-baseline justify-between">
             <p className="label">Training · 52 weeks</p>
-            <span className="mono text-[10px] text-faint">MON → SUN</span>
+            <span className="mono text-[12px] text-faint">MON → SUN</span>
           </div>
           <div className="border-t border-line-2 pt-6">
             <Heatmap sessions={t.sessions} />
@@ -71,7 +71,7 @@ function Journey() {
         {j.map((s, i) => (
           <li key={s.stage} className="border-b border-line py-8 sm:pr-6 last:border-b-0 lg:border-b-0 lg:border-r lg:px-6 lg:first:pl-0 lg:last:border-r-0">
             <Fade delay={i * 0.06}>
-              <span className="mono text-[11px] text-accent">{pad(i + 1)}</span>
+              <span className="mono text-[12px] text-accent">{pad(i + 1)}</span>
               <p className="serif mt-3 text-[26px]">{s.stage}</p>
               <p className="label mt-1 !normal-case !tracking-normal !text-[12px]">{s.place}</p>
               <ul className="mt-5 space-y-2 text-[14px] text-fg-soft">

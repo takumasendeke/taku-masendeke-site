@@ -32,6 +32,6 @@ export function scrollToId(lenis: Lenis | null, id: string, immediate = false) {
     // Life arriving under a deep link) would still have its old scroll limit, and the target
     // would be clamped to it (to the top). Measure now.
     lenis.resize()
-    lenis.scrollTo(el, { duration: immediate ? 0 : 1.6, immediate, force: true }) // force: a dossier opened by the same link has stopped Lenis
+    lenis.scrollTo(el, { duration: immediate ? 0 : 1.6, immediate, force: true }) // force: an overlay that is still closing has stopped Lenis
   } else el.scrollIntoView({ behavior: immediate ? 'auto' : 'smooth' })
 }

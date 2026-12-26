@@ -60,7 +60,7 @@ export function SearchOverlay({ open, onClose, onSelect }: { open: boolean; onCl
       <div className="mx-auto max-w-5xl px-5 md:px-10">
         <div className="flex h-16 items-center justify-between border-b border-line">
           <p className="label">Search the archive</p>
-          <button type="button" onClick={onClose} className="flex items-center gap-3 text-[11px] font-medium tracking-[0.2em] uppercase">
+          <button type="button" onClick={onClose} className="flex items-center gap-3 text-[12px] font-medium tracking-[0.16em] uppercase">
             Close <X className="h-4 w-4" strokeWidth={1.25} />
           </button>
         </div>

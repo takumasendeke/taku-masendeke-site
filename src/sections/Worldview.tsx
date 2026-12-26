@@ -28,7 +28,7 @@ function Disc({ i, label, className = '' }: { i: number; label: string; classNam
 /** One block of the page: `0n / Label` over a hairline, then a wide title. */
 function Head({ n, label, title, children }: { n: number; label: string; title: React.ReactNode; children?: React.ReactNode }) {
   return (
-    <>
+    <header>
       <div className="flex items-baseline justify-between gap-6">
         <IndexTag n={pad(n)}>{label}</IndexTag>
         {children}
@@ -37,7 +37,7 @@ function Head({ n, label, title, children }: { n: number; label: string; title: 
       <MaskText as="h2" className="wide mt-rhythm text-[clamp(2.4rem,5.4vw,5.2rem)]">
         {title}
       </MaskText>
-    </>
+    </header>
   )
 }
 
@@ -128,7 +128,7 @@ function Tensions({ n }: { n: number }) {
   const pairs = [0, 4, 2][tensions.length % 3]
   const span = (i: number) => (i < tensions.length - pairs ? 'lg:col-span-2' : 'lg:col-span-3')
   return (
-    <section id="tensions" className="scroll-mt-24 pb-rhythm-2">
+    <section id="tensions" className="scroll-mt-24 pb-rhythm-2 print:break-inside-avoid">
       <Head n={n} label="Contradictions" title="Where it pulls apart" />
       <Fade delay={0.1}>
         <p className="mt-8 max-w-2xl text-[17px] leading-[1.75] text-muted">The friction, not a sanitised bio.</p>
@@ -136,8 +136,8 @@ function Tensions({ n }: { n: number }) {
       <ol className="mt-rhythm grid gap-3 md:grid-cols-2 lg:grid-cols-6">
         {tensions.map((t, i) => (
           <li key={t.title} className={`md:max-lg:last:odd:col-span-2 ${span(i)}`}>
-            <Fade delay={i * 0.08} className={`flex h-full flex-col rounded-[1.75rem] p-7 text-vivid-ink md:rounded-[2rem] md:p-8 ${fill(i)}`}>
-              <span className="mono self-start rounded-full bg-vivid-ink px-2.5 py-1 text-[10px] text-vivid-paper">{pad(i + 1)}</span>
+            <Fade delay={i * 0.08} className={`flex h-full flex-col rounded-[1.75rem] p-7 text-vivid-ink md:rounded-[2rem] md:p-8 print:border print:border-line-2 ${fill(i)}`}>
+              <span className="mono self-start rounded-full bg-vivid-ink px-2.5 py-1 text-[12px] text-vivid-paper">{pad(i + 1)}</span>
               <p className="wide mt-10 text-[clamp(1.5rem,2vw,1.9rem)] leading-[1.05]">{t.title}</p>
               <p className="mt-6 max-w-[56ch] border-t border-vivid-ink/25 pt-5 text-[15px] leading-relaxed">{t.body}</p>
             </Fade>
@@ -186,12 +186,12 @@ function Matrix({ n }: { n: number }) {
   return (
     <section id="matrix" className="scroll-mt-24 pb-rhythm-2">
       <Head n={n} label="By domain" title="The matrix">
-        <span className="mono text-right text-[11px] text-faint uppercase" aria-live="polite">
+        <span className="mono text-right text-[12px] text-faint uppercase" aria-live="polite">
           {count < TOTAL ? `${count} of ${TOTAL}` : TOTAL} positions · {shown.length} {shown.length === 1 ? 'domain' : 'domains'}
         </span>
       </Head>
 
-      <div className="mt-rhythm flex flex-col gap-4">
+      <div className="mt-rhythm flex flex-col gap-4 print:hidden">
         <label className="flex h-12 max-w-xl items-center gap-3 rounded-full border border-line-2 bg-canvas px-5 transition-colors duration-500 focus-within:border-fg">
           <Search className="h-4 w-4 shrink-0 text-muted" strokeWidth={1.5} aria-hidden />
           <span className="sr-only">Search the positions</span>
@@ -206,7 +206,7 @@ function Matrix({ n }: { n: number }) {
           {[{ id: null, title: 'All' }, ...domains].map((d, i) => {
             const on = dom === d.id
             return (
-              <button key={d.id ?? 'all'} type="button" aria-pressed={on} onClick={() => setDom(d.id)} className={`flex shrink-0 items-center gap-2 rounded-full border px-4 py-2 text-[11px] font-medium tracking-[0.08em] uppercase transition-colors duration-500 ${on ? 'border-fg bg-fg text-canvas' : 'border-line-2 text-muted hover:text-fg'}`}>
+              <button key={d.id ?? 'all'} type="button" aria-pressed={on} onClick={() => setDom(d.id)} className={`flex shrink-0 items-center gap-2 rounded-full border px-4 py-2 text-[12px] font-medium tracking-[0.08em] uppercase transition-colors duration-500 ${on ? 'border-fg bg-fg text-canvas' : 'border-line-2 text-muted hover:text-fg'}`}>
                 {d.id && <span aria-hidden className={`h-2 w-2 rounded-full ${fill(i - 1)}`} />}
                 {d.title.split(/,| &/)[0]}
               </button>
@@ -248,7 +248,7 @@ function Matrix({ n }: { n: number }) {
 
 function Shelf({ title, books, read = false }: { title: string; books: Book[]; read?: boolean }) {
   return (
-    <div className={`${SPLIT} gap-4 border-t border-line-2 pt-8 pb-rhythm last:pb-0`}>
+    <div className={`${SPLIT} gap-4 border-t border-line-2 pt-8 pb-rhythm last:pb-0 print:break-inside-avoid`}>
       <h3 className="wide text-[clamp(1.6rem,2.4vw,2.4rem)] leading-[1.02]">{title}</h3>
       <ol className="lg:-mt-6">
         {books.map((b, i) => (
@@ -260,7 +260,7 @@ function Shelf({ title, books, read = false }: { title: string; books: Book[]; r
               <span className="mt-1 block text-[13px] text-muted">{b.author}</span>
               {b.note && <span className="mt-3 block max-w-[56ch] text-[15px] leading-relaxed text-fg">{b.note}</span>}
             </span>
-            <span className="mono text-[11px] text-faint">{b.year}</span>
+            <span className="mono text-[12px] text-faint">{b.year}</span>
           </li>
         ))}
       </ol>
@@ -317,7 +317,7 @@ export function Worldview({ onNavigate }: { onNavigate: (m: Mode, anchor?: strin
     <>
       {/* The landing: the side profile as a psychedelic poster. */}
       <PosterHero onNavigate={onNavigate} />
-      <div className="mx-auto max-w-[1600px] px-5 pt-24 pb-20 md:px-10 md:pt-32">
+      <div className="mx-auto max-w-[1600px] px-5 pt-24 pb-20 md:px-10 md:pt-32 print:py-0">
         <header className="pb-rhythm-2">
           <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
             <p className="label">
@@ -328,10 +328,10 @@ export function Worldview({ onNavigate }: { onNavigate: (m: Mode, anchor?: strin
             </p>
           </div>
           <Rule className="mt-5" />
-          <div ref={headRef} className="relative isolate mt-14 grid grid-cols-[minmax(0,1fr)] items-end gap-10 md:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] lg:gap-16">
+          <div ref={headRef} className="relative isolate mt-14 grid grid-cols-[minmax(0,1fr)] items-end gap-10 md:grid-cols-[minmax(0,1fr)_34%] lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] lg:gap-16">
             <Loops target={headRef} seed={3} bands={bands(0)} />
             <div className="relative z-10">
-              <h2 className="wide text-[clamp(3rem,8vw,7.5rem)] leading-[0.92]">
+              <h2 className="wide text-[clamp(2.7rem,8vw,7.5rem)] leading-[0.92]">
                 <MaskText>First</MaskText>
                 <MaskText delay={0.12}>
                   principles<span className="text-vivid-red">.</span>
@@ -342,7 +342,7 @@ export function Worldview({ onNavigate }: { onNavigate: (m: Mode, anchor?: strin
                 <p className="mt-12 max-w-2xl text-[18px] leading-[1.8] text-fg">{philosophy.intro}</p>
               </Fade>
             </div>
-            <SettlePlate className="relative z-10 aspect-[4/5] rounded-[1.75rem] md:rounded-[2rem]">
+            <SettlePlate className="relative z-10 aspect-[4/5] rounded-[1.75rem] md:rounded-[2rem] print:hidden">
               <SegmentImage s={segment('worldview')} />
             </SettlePlate>
           </div>

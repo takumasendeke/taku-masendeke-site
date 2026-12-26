@@ -103,8 +103,12 @@ export function MenuDrawer({ open, onClose, mode, onNavigate }: { open: boolean;
     <Overlay open={open} onClose={onClose} label="Menu">
       <div className="mx-auto flex min-h-full max-w-[1600px] flex-col px-5 md:px-10">
         <div className="flex h-20 items-center justify-between">
-          <button type="button" onClick={onClose} data-autofocus className="group flex h-10 items-center gap-2 rounded-full bg-fg pl-3.5 pr-4 text-[11px] font-medium tracking-[0.08em] text-canvas uppercase transition-colors hover:bg-accent">
-            <X className="h-4 w-4 transition-transform duration-500 group-hover:rotate-90" strokeWidth={1.5} /> <Roll>Close</Roll>
+          <button type="button" onClick={onClose} data-autofocus className="group flex h-10 items-center gap-2 rounded-full bg-fg px-3 text-[12px] sm:pl-3.5 sm:pr-4 font-medium tracking-[0.08em] text-canvas uppercase transition-colors hover:bg-accent">
+            <X className="h-4 w-4 transition-transform duration-500 group-hover:rotate-90" strokeWidth={1.5} />
+            <span className="hidden sm:inline">
+              <Roll>Close</Roll>
+            </span>
+            <span className="sr-only sm:hidden">Close</span>
           </button>
           <ModeSwitch mode={mode} onMode={(m) => (onClose(), onNavigate(m))} />
         </div>
@@ -115,7 +119,7 @@ export function MenuDrawer({ open, onClose, mode, onNavigate }: { open: boolean;
               {ITEMS.map((item, i) => (
                 <li key={item.id} className="border-b border-line first:border-t">
                   {/* Each page's first item carries the page's name. */}
-                  {ITEMS[i - 1]?.mode !== item.mode && <p className="label pt-5 !text-[10px] md:pt-6">{GROUP[item.mode]}</p>}
+                  {ITEMS[i - 1]?.mode !== item.mode && <p className="label pt-5 md:pt-6">{GROUP[item.mode]}</p>}
                   <button
                     type="button"
                     onMouseEnter={() => setHover(item.id)}
@@ -126,12 +130,13 @@ export function MenuDrawer({ open, onClose, mode, onNavigate }: { open: boolean;
                     <motion.span initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={lux(1, 0.3 + i * 0.06)} className="mono w-10 shrink-0 text-[12px] text-accent">
                       {roman(i + 1)}
                     </motion.span>
-                    <span className="block overflow-hidden">
+                    {/* The mask reaches below the line, so that the g of Engineer and the p of Sport stay whole. */}
+                    <span className="-mb-3 block overflow-hidden pb-3">
                       <motion.span
-                        initial={{ y: '105%' }}
+                        initial={{ y: '130%' }}
                         animate={{ y: 0 }}
                         transition={lux(1.1, 0.25 + i * 0.07)}
-                        className={`serif block text-[clamp(2.25rem,4.4vw,4.25rem)] transition-colors duration-500 ${hover === item.id ? 'text-fg' : 'text-faint/70 group-hover:text-fg'}`}
+                        className={`serif block text-[clamp(2.25rem,4.4vw,4.25rem)] transition-colors duration-500 ${hover === item.id ? 'text-fg' : 'text-faint/80 group-hover:text-fg'}`}
                       >
                         {item.title}
                       </motion.span>

@@ -3,25 +3,12 @@ import academicsJson from './academics.json'
 import projectsJson from './projects.json'
 import segmentsJson from './segments.json'
 import streamJson from './stream.json'
-import { TODO, type Academics, type Profile, type Projects, type Segment, type SegmentId, type Segments, type Stream, type Wiki } from './types'
+import { finished } from './finished'
+import type { Academics, Profile, Projects, Segment, SegmentId, Segments, Stream, Wiki } from './types'
 import wikiJson from './wiki.json'
 
-/**
- * What the owner still has to supply waits in the JSON and stays off the site: a placeholder (TODO)
- * takes its whole sentence and whatever follows it along. A skill, a paragraph or a photograph with
- * nothing left to show is not listed at all.
- */
-const finished = <T>(v: unknown): T =>
-  (typeof v === 'string'
-    ? v.includes(TODO)
-      ? v.slice(0, v.lastIndexOf('. ', v.indexOf(TODO)) + 1)
-      : v
-    : Array.isArray(v)
-      ? v.map((x) => finished(x))
-      : v && typeof v === 'object'
-        ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, finished(x)]))
-        : v) as T
-
+// Placeholders for what the owner still has to supply stay off the site (finished.ts). A skill, a paragraph
+// or a photograph with nothing left to show is not listed at all.
 const me = finished<Profile>(profileJson)
 const story = finished<Wiki>(wikiJson)
 const photos = finished<Stream>(streamJson)

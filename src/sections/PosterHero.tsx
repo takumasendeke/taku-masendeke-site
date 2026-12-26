@@ -89,7 +89,7 @@ export function PosterHero({ onNavigate }: { onNavigate: (m: Mode, anchor?: stri
   const alt = `${profile.name} in profile, drawn as a psychedelic poster: copies of his head nested into the ear in bands of colour, with the word enigmatic lettered around them`
 
   return (
-    <section ref={hero} aria-labelledby="worldview-title" className="relative h-[100svh] min-h-[560px] overflow-hidden">
+    <section ref={hero} aria-labelledby="worldview-title" className="relative h-[100svh] min-h-[560px] overflow-hidden print:hidden">
       <div ref={box} className="absolute inset-0">
         {live ? (
           <canvas ref={canvas} role="img" aria-label={alt} className="absolute inset-0 block h-full w-full" />
@@ -126,7 +126,7 @@ export function PosterHero({ onNavigate }: { onNavigate: (m: Mode, anchor?: stri
                 <button
                   type="button"
                   onClick={() => onNavigate('worldview', p.id)}
-                  className="group flex items-center gap-2.5 rounded-full border border-line-2 bg-canvas px-4 py-2.5 text-[11px] font-medium tracking-[0.08em] text-fg uppercase transition-colors duration-500 hover:border-fg"
+                  className="group flex items-center gap-2.5 rounded-full border border-line-2 bg-canvas px-4 py-2.5 text-[12px] font-medium tracking-[0.08em] text-fg uppercase transition-colors duration-500 hover:border-fg"
                 >
                   <span className={`h-2 w-2 rounded-full ${SPECTRUM[i % SPECTRUM.length]}`} aria-hidden />
                   <Roll>{p.label}</Roll>
@@ -152,7 +152,7 @@ export function PosterHero({ onNavigate }: { onNavigate: (m: Mode, anchor?: stri
               <motion.span className="absolute inset-x-0 top-0 h-1/2 bg-fg" animate={reduce ? undefined : { y: ['-100%', '200%'] }} transition={{ duration: 2.4, repeat: Infinity, ease: [0.16, 1, 0.3, 1] }} />
             </span>
           </span>
-          <span className="mono text-right text-[10px] leading-relaxed tracking-[0.12em] text-fg">
+          <span className="mono text-right text-[12px] leading-relaxed tracking-[0.12em] text-fg">
             33.9249° S · 18.4241° E
             <br />
             MMXXVI

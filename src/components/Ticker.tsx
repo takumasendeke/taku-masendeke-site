@@ -40,7 +40,7 @@ function Row({ items, dir, tilt }: { items: string[]; dir: 'left' | 'right'; til
 export function Ticker({ rows }: { rows: string[][] }) {
   const [t] = useState(() => tilts(rows.length))
   return (
-    <div className="overflow-x-clip py-[max(1.5rem,3vw)]">
+    <div className="overflow-x-clip py-[max(1.5rem,3vw)] print:hidden">
       <ul className="sr-only">
         {rows.flat().map((s) => (
           <li key={s}>{s}</li>

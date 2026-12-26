@@ -63,7 +63,7 @@ export function LogoBand() {
   const half = (h: number) =>
     [0, 1, 2].flatMap((r) => LOGOS.map((l) => <Tile key={`${h}-${r}-${l.id}`} l={l} copy={h > 0 || r > 0} />))
   return (
-    <div className="logo-band relative overflow-x-clip py-rhythm" role="region" aria-label="Tools, skills and links">
+    <div className="logo-band relative overflow-x-clip py-rhythm print:hidden" role="region" aria-label="Tools, skills and links">
       <div className="ticker-track flex w-max items-start" style={{ ['--ticker-s' as string]: '90s' }}>
         {half(0)}
         {half(1)}

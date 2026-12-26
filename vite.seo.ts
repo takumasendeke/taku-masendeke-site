@@ -1,18 +1,19 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { Plugin } from 'vite'
-import { siteTitle, WORLDVIEW_PATH, worldviewTitle } from './src/lib/pages.ts'
+import { finished } from './src/data/finished.ts'
+import { projectPath, projectTitle, siteTitle, WORLDVIEW_PATH, worldviewTitle } from './src/lib/pages.ts'
 
 /**
- * Search and link-preview metadata, written into the two pages at build time from the site's own
- * data (src/data/profile.json, projects.json and philosophy.json), so every fact lives in one
- * place. The home page (Engineer and Life) is index.html; Worldview has a file of its own at
- * /worldview/, the same app under its own head, since link previews ignore everything after a #.
- * Each page gets:
+ * Search and link-preview metadata, written into the pages at build time from the site's own data
+ * (src/data/profile.json, projects.json and philosophy.json), so every fact lives in one place.
+ * The home page (Engineer and Life) is index.html; Worldview (/worldview/) and each RF project
+ * (/projects/<id>/) have a file of their own, the same app under its own head, since link previews
+ * ignore everything after a #. Each page gets:
  *
  *  - title, description, canonical, Open Graph and Twitter card tags, with absolute URLs
  *  - JSON-LD: WebSite, ProfilePage and Person (alternate names, links, school, skills) on the home
- *    page, WebPage on Worldview
+ *    page, WebPage on Worldview, WebPage with the project and its breadcrumb on a project's page
  *  - a plain copy of the essentials inside #root, for crawlers and readers without JavaScript;
  *    React replaces it on its first render, and it only fades in if that render is slow
  *
@@ -51,7 +52,19 @@ interface Profile {
     googleSiteVerification?: string
   }
 }
-interface Projects { projects: { title: string; summary: string }[] }
+interface Project {
+  id: string
+  title: string
+  year: string
+  summary: string
+  description: string
+  stack: string[]
+  art: keyof typeof DRAWN
+  how: { title: string; body: string; math?: string }[]
+  specs: { label: string; value: string }[]
+  tags: string[]
+}
+interface Projects { updated: string; projects: Project[] }
 interface Philosophy {
   lede: string
   updated: string
@@ -59,9 +72,21 @@ interface Philosophy {
   essay: { title: string; body: string[] }[]
 }
 
+/** What each project's drawing (src/components/ProjectArt.tsx) shows, for the alt text of its preview. */
+const DRAWN = {
+  yagi: 'a line drawing of the five-element antenna and its beam',
+  match: 'a Smith chart with a load brought to the centre',
+  line: 'a standing wave along a transmission line',
+  tworay: 'the direct ray and the ground-reflected ray between two antennas',
+}
+
 /** What a page says about itself. */
 interface Page {
+  /** Its folder under the site's address, with a trailing slash; empty for the home page. */
+  path: string
   url: string
+  /** YYYY-MM-DD, for the sitemap. */
+  updated: string
   title: string
   /** The title of its card in a chat, where the site's name stands beside it. */
   card: string
@@ -71,21 +96,23 @@ interface Page {
   graph: object[]
   /** Tags of this page alone. */
   extra?: string
+  /** The plain copy inside #root. */
+  shell: string
 }
 
-const read = <T,>(path: string): T => JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8')) as T
+/** A data file, without what the owner still has to supply. */
+const read = <T,>(path: string) => finished<T>(JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8')))
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
-const real = (s?: string) => !!s && !s.includes('TODO')
 
 export function seo(site: string, base: string): Plugin {
   const profile = read<Profile>('./src/data/profile.json')
-  const { projects } = read<Projects>('./src/data/projects.json')
+  const { projects, updated } = read<Projects>('./src/data/projects.json')
   const worldview = read<Philosophy>('./src/data/philosophy.json')
   const { seo: s } = profile
   const city = profile.location.split(',')[0].trim()
   const title = siteTitle(profile)
-  const sameAs = [profile.contact.linkedin, profile.contact.github].filter(real) as string[]
+  const sameAs = [profile.contact.linkedin, profile.contact.github].filter(Boolean) as string[]
   const today = new Date().toISOString().slice(0, 10)
 
   const person = {
@@ -110,22 +137,74 @@ export function seo(site: string, base: string): Plugin {
     knowsAbout: s.knowsAbout,
     sameAs,
   }
+  const links = [
+    `<li><a href="${base}${WORLDVIEW_PATH}">Worldview</a></li>`,
+    profile.cvUrl && `<li><a href="${base}${profile.cvUrl}">Curriculum vitae (PDF)</a></li>`,
+    profile.contact.linkedin && `<li><a href="${profile.contact.linkedin}">LinkedIn</a></li>`,
+    profile.contact.github && `<li><a href="${profile.contact.github}">GitHub</a></li>`,
+  ].filter(Boolean)
+  const toProject = (p: Project) => `<a href="${base}${projectPath(p.id)}">${esc(p.title)}</a>`
+  const shell = `<main id="shell">
+        <p class="eyebrow">${esc(`${profile.title} — ${city}`)}</p>
+        <h1>${esc(profile.name)}</h1>
+        <p>${esc(profile.bio)}</p>${profile.seeking ? `\n        <p>${esc(profile.seeking)}</p>` : ''}
+        <h2>Projects</h2>
+        <ul>${projects.map((p) => `\n          <li>${toProject(p)} — ${esc(p.summary)}</li>`).join('')}
+        </ul>
+        <ul class="links">${links.map((l) => `\n          ${l}`).join('')}
+        </ul>
+      </main>`
+  const viewShell = `<main id="shell">
+        <p class="eyebrow">${esc(profile.name)}</p>
+        <h1>Worldview</h1>
+        <p>${esc(worldview.lede)}</p>${worldview.essay.map((e) => `\n        <h2>${esc(e.title)}</h2>${e.body.map((t) => `\n        <p>${esc(t)}</p>`).join('')}`).join('')}
+        <h2>Synthesis</h2>
+        <p>${esc(worldview.thesis)}</p>
+        <ul class="links">
+          <li><a href="${base}">${esc(title)}</a></li>
+        </ul>
+      </main>`
+  const projectShell = (p: Project) => `<main id="shell">
+        <p class="eyebrow">${esc(`RF project — ${p.stack.join(', ')}, ${p.year}`)}</p>
+        <h1>${esc(p.title)}</h1>
+        <p>${esc(p.summary)}</p>${p.description && `\n        <p>${esc(p.description)}</p>`}
+        <h2>At a glance</h2>
+        <ul>${p.specs.map((r) => `\n          <li><strong>${esc(r.label)}:</strong> ${esc(r.value)}</li>`).join('')}
+        </ul>
+        <h2>How it works</h2>${p.how.map((h) => `\n        <p><strong>${esc(h.title)}.</strong> ${esc(h.body)}${h.math ? ` ${esc(h.math)}` : ''}</p>`).join('')}
+        <h2>More</h2>
+        <ul class="links">
+          <li><a href="${base}">${esc(title)}</a></li>${projects.filter((x) => x !== p).map((x) => `\n          <li>${toProject(x)}</li>`).join('')}
+        </ul>
+      </main>`
+
   const home: Page = {
+    path: '',
     url: site,
+    updated: today,
     title,
     card: `${profile.name} — ${profile.title}`,
     description: s.description,
     image: `${site}og.jpg`,
-    imageAlt: `Portrait of ${profile.name} as a lit point cloud, his name set across it`,
+    imageAlt: `${profile.name}, ${profile.title}: a portrait as a lit point cloud with the name set across it`,
     extra: s.googleSiteVerification && `<meta name="google-site-verification" content="${esc(s.googleSiteVerification)}" />`,
     graph: [
       { '@type': 'WebSite', '@id': `${site}#website`, url: site, name: profile.name, alternateName: s.alternateNames, inLanguage: 'en', publisher: { '@id': `${site}#person` } },
       { '@type': 'ProfilePage', '@id': `${site}#profile`, url: site, name: title, isPartOf: { '@id': `${site}#website` }, mainEntity: { '@id': `${site}#person` }, dateModified: today },
       person,
     ],
+    shell,
+  }
+  /** Every page but the home page names the site and its owner by reference, with enough to stand alone. */
+  const partOf = {
+    inLanguage: 'en',
+    isPartOf: { '@type': 'WebSite', '@id': `${site}#website`, url: site, name: profile.name },
+    author: { '@type': 'Person', '@id': `${site}#person`, name: profile.name, url: site },
   }
   const view: Page = {
+    path: WORLDVIEW_PATH,
     url: site + WORLDVIEW_PATH,
+    updated: worldview.updated,
     title: worldviewTitle(profile),
     card: worldviewTitle(profile),
     description: worldview.lede,
@@ -138,13 +217,50 @@ export function seo(site: string, base: string): Plugin {
         url: site + WORLDVIEW_PATH,
         name: worldviewTitle(profile),
         description: worldview.lede,
-        inLanguage: 'en',
-        isPartOf: { '@type': 'WebSite', '@id': `${site}#website`, url: site, name: profile.name },
-        author: { '@type': 'Person', '@id': `${site}#person`, name: profile.name, url: site },
+        ...partOf,
         dateModified: worldview.updated,
       },
     ],
+    shell: viewShell,
   }
+  const projectPage = (p: Project): Page => {
+    const path = projectPath(p.id)
+    const url = site + path
+    return {
+      path,
+      url,
+      updated,
+      title: projectTitle(p.title, profile),
+      card: p.title,
+      description: p.summary,
+      image: `${site}og-${p.id}.jpg`,
+      imageAlt: `${p.title}, an RF project by ${profile.name}: ${DRAWN[p.art]}`,
+      graph: [
+        {
+          '@type': 'WebPage',
+          '@id': `${url}#webpage`,
+          url,
+          name: projectTitle(p.title, profile),
+          description: p.summary,
+          ...partOf,
+          dateModified: updated,
+          breadcrumb: { '@id': `${url}#breadcrumb` },
+          mainEntity: { '@type': 'CreativeWork', name: p.title, description: p.summary, creator: { '@id': `${site}#person` }, dateCreated: p.year, keywords: p.tags.join(', ') },
+        },
+        {
+          '@type': 'BreadcrumbList',
+          '@id': `${url}#breadcrumb`,
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: profile.name, item: site },
+            { '@type': 'ListItem', position: 2, name: p.title, item: url },
+          ],
+        },
+      ],
+      shell: projectShell(p),
+    }
+  }
+  /** The pages with a file of their own, beside the home page. */
+  const pages = [view, ...projects.map(projectPage)]
 
   const head = (p: Page) =>
     [
@@ -177,36 +293,6 @@ export function seo(site: string, base: string): Plugin {
       .filter(Boolean)
       .join('\n    ')
 
-  const links = [
-    `<li><a href="${base}${WORLDVIEW_PATH}">Worldview</a></li>`,
-    real(profile.cvUrl) && `<li><a href="${base}${profile.cvUrl}">Curriculum vitae (PDF)</a></li>`,
-    real(profile.contact.linkedin) && `<li><a href="${profile.contact.linkedin}">LinkedIn</a></li>`,
-    real(profile.contact.github) && `<li><a href="${profile.contact.github}">GitHub</a></li>`,
-  ].filter(Boolean)
-  const shell = `<main id="shell">
-        <p class="eyebrow">${esc(`${profile.title} — ${city}`)}</p>
-        <h1>${esc(profile.name)}</h1>
-        <p>${esc(profile.bio)}</p>${profile.seeking ? `\n        <p>${esc(profile.seeking)}</p>` : ''}
-        <h2>Projects</h2>
-        <ul>${projects
-          .filter((p) => real(p.title) && real(p.summary))
-          .map((p) => `\n          <li><strong>${esc(p.title)}</strong> — ${esc(p.summary)}</li>`)
-          .join('')}
-        </ul>
-        <ul class="links">${links.map((l) => `\n          ${l}`).join('')}
-        </ul>
-      </main>`
-  const viewShell = `<main id="shell">
-        <p class="eyebrow">${esc(profile.name)}</p>
-        <h1>Worldview</h1>
-        <p>${esc(worldview.lede)}</p>${worldview.essay.map((e) => `\n        <h2>${esc(e.title)}</h2>${e.body.map((t) => `\n        <p>${esc(t)}</p>`).join('')}`).join('')}
-        <h2>Synthesis</h2>
-        <p>${esc(worldview.thesis)}</p>
-        <ul class="links">
-          <li><a href="${base}">${esc(title)}</a></li>
-        </ul>
-      </main>`
-
   const root = base === '/'
   const forward = `<script>
       // The site's old address (OLD in vite.seo.ts): on to the same place at the root.
@@ -217,9 +303,9 @@ export function seo(site: string, base: string): Plugin {
     name: 'site-seo',
     transformIndexHtml(html, { originalUrl = '' }) {
       // The dev server renders each address as it is asked for; a build renders the home page here.
-      const own = `${originalUrl.split(/[?#]/)[0]}/`.startsWith(base + WORLDVIEW_PATH)
-      const page = html.replace('<!--seo-->', () => head(own ? view : home)).replace('<!--shell-->', () => (own ? viewShell : shell))
-      return root ? page.replace(/<meta charset[^>]*>/, (m) => `${m}\n    ${forward}`) : page
+      const page = pages.find((p) => `${originalUrl.split(/[?#]/)[0]}/`.startsWith(base + p.path)) ?? home
+      const out = html.replace('<!--seo-->', () => head(page)).replace('<!--shell-->', () => page.shell)
+      return root ? out.replace(/<meta charset[^>]*>/, (m) => `${m}\n    ${forward}`) : out
     },
     writeBundle({ dir }) {
       if (!dir) return
@@ -229,10 +315,10 @@ export function seo(site: string, base: string): Plugin {
       }
       const built = readFileSync(join(dir, 'index.html'), 'utf8')
       const swap = (html: string, from: string, to: string) => {
-        if (!html.includes(from)) throw new Error('vite.seo.ts: the home page was changed after its head was written, so Worldview’s page cannot be made from it')
+        if (!html.includes(from)) throw new Error('vite.seo.ts: the home page was changed after its head was written, so the other pages cannot be made from it')
         return html.replace(from, () => to)
       }
-      write(WORLDVIEW_PATH, swap(swap(built, head(home), head(view)), shell, viewShell))
+      for (const p of pages) write(p.path, swap(swap(built, head(home), head(p)), shell, p.shell))
       if (root) write(OLD, built)
     },
     generateBundle() {
@@ -245,7 +331,7 @@ export function seo(site: string, base: string): Plugin {
       this.emitFile({
         type: 'asset',
         fileName: 'sitemap.xml',
-        source: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url>\n    <loc>${home.url}</loc>\n    <lastmod>${today}</lastmod>\n  </url>\n  <url>\n    <loc>${view.url}</loc>\n    <lastmod>${worldview.updated}</lastmod>\n  </url>\n</urlset>\n`,
+        source: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${[home, ...pages].map((p) => `  <url>\n    <loc>${p.url}</loc>\n    <lastmod>${p.updated}</lastmod>\n  </url>\n`).join('')}</urlset>\n`,
       })
     },
   }

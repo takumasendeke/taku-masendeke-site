@@ -27,7 +27,7 @@ export function Tag({ name, meaning }: { name: string; meaning: string }) {
       <button
         type="button"
         onClick={onClick}
-        className={`rounded-full border px-3 py-1.5 text-[12px] leading-[1.4] transition-colors duration-500 md:py-1 md:text-[11px] ${open ? 'border-fg bg-fg text-canvas' : 'border-line-2 text-muted hover:border-fg hover:text-fg'}`}
+        className={`rounded-full border px-3 py-1.5 text-[12px] leading-[1.4] transition-colors duration-500 md:py-1 md:text-[12px] ${open ? 'border-fg bg-fg text-canvas' : 'border-line-2 text-muted hover:border-fg hover:text-fg'}`}
       >
         {name}
         <span className="sr-only">, what it means</span>

@@ -115,7 +115,7 @@ export function SectionHead({ index, label, title, lede, id, segment: seg, aside
           )}
         </div>
         {s && (
-          <SettlePlate className="relative z-10 aspect-[4/5] rounded-[1.75rem] md:rounded-[2rem]">
+          <SettlePlate className="relative z-10 aspect-[4/5] rounded-[1.75rem] md:rounded-[2rem] print:hidden">
             <SegmentImage s={s} />
           </SettlePlate>
         )}

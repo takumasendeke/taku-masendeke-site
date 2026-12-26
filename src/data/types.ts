@@ -1,10 +1,8 @@
 /**
  * Content model for every JSON file in src/data.
- * "TODO: POPULATE_USER_DATA" marks what the owner still has to supply; index.ts keeps it off the site.
+ * "TODO: POPULATE_USER_DATA" marks what the owner still has to supply; finished.ts keeps it off the site.
  * JSON has no comments, so each file also carries a top-level "_todo" note.
  */
-
-export const TODO = 'TODO: POPULATE_USER_DATA'
 
 // ---------- profile.json ----------
 export interface InfoboxRow {
@@ -119,14 +117,15 @@ export interface Project {
   category: ProjectCategory
   year: string
   summary: string
+  /** What came out of it, for the page's closing "In short"; left out while it would only repeat the summary. */
   description: string
-  /** What it is built in (tool or language), shown as chips on the tile and in the dossier. */
+  /** What it is built in (tool or language), shown as chips on the tile and on its page. */
   stack: string[]
   /** The tile's generated cover until a screenshot is chosen as `cover`. */
   art: 'yagi' | 'match' | 'line' | 'tworay'
   /** Optional cover image under public/ (e.g. the app's home page). */
   cover?: string
-  /** Screenshots under public/, the app's home page first. The dossier leaves the strip out until there are some. */
+  /** Figures and screenshots under public/, the app's home page first. The project's page leaves the part out until there are some. */
   shots?: { src: string; caption: string }[]
   /** How it works, in order. */
   how: HowStep[]
@@ -139,6 +138,8 @@ export interface Project {
 
 export interface Projects {
   _todo?: string
+  /** YYYY-MM-DD, when any project last changed: the sitemap's date for their pages (vite.seo.ts). */
+  updated: string
   projects: Project[]
 }
 
